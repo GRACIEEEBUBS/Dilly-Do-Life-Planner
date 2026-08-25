@@ -1,0 +1,24 @@
+kind = "mobile"
+previewPath = "/"
+title = "Dilly Do"
+description = "A cozy AI-powered life planner that helps people turn overwhelming days, hobbies, projects, and free time into simple actionable plans."
+version = "1.0.0"
+id = "artifacts/dilly-do"
+router = "expo-domain"
+
+[[services]]
+name = "expo"
+ensurePreviewReachable = "/status"
+paths = [ "/" ]
+localPort = 22186
+
+[services.development]
+run = "pnpm --filter @workspace/dilly-do run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/dilly-do", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/dilly-do", "run", "serve" ]
+
+[services.env]
+PORT = "22186"
+BASE_PATH = "/"
