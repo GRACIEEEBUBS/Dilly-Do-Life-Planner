@@ -1,0 +1,1313 @@
+IMPORTANT — BUILD DILLY DO WITHOUT AN OPENAI API KEY
+
+Build the COMPLETE FUNCTIONAL DILLY DO APP described in the PRD.
+
+DO NOT STOP DEVELOPMENT because an OpenAI API key is unavailable.
+
+DO NOT remove features.
+DO NOT replace the app with a static prototype.
+DO NOT create fake buttons.
+DO NOT make core features depend on OpenAI.
+
+The goal is to build as much of the COMPLETE PRODUCT as possible using normal application logic, a database, local algorithms, licensed APIs, and device capabilities.
+
+OpenAI should be treated as an OPTIONAL AI ENHANCEMENT that can be connected later.
+
+==================================================
+1. CORE RULE
+==================================================
+
+The app must remain fully usable without an OpenAI API key.
+
+Build all non-AI functionality now.
+
+Where the original PRD says "AI", determine whether the feature can be implemented using normal logic.
+
+If it can, BUILD IT NOW.
+
+If it genuinely requires an AI model, build the complete UI, data structures, backend interface, loading states, error states, and provider abstraction so an AI API can be connected later.
+
+Do NOT make the entire application unusable just because AI is not connected.
+
+==================================================
+2. AI ARCHITECTURE
+==================================================
+
+Create a clean AI service layer such as:
+
+AIService
+
+The application should call this service rather than directly calling OpenAI from the Expo client.
+
+Example architecture:
+
+Expo App
+↓
+Secure Backend
+↓
+AI Provider
+
+The OpenAI API key must NEVER be placed inside the Expo/React Native client.
+
+Use an environment variable such as:
+
+OPENAI_API_KEY
+
+on the secure server/backend only.
+
+For now, if OPENAI_API_KEY is unavailable:
+
+- The app must still run.
+- Non-AI features must work normally.
+- AI-dependent features should use structured local fallback logic where possible.
+- Do not crash.
+- Do not show raw API errors.
+- Clearly indicate when an advanced AI feature requires connection.
+
+When an AI API is added later, the same UI should automatically be able to use it.
+
+==================================================
+3. DAY PLANNER WITHOUT AI
+==================================================
+
+Build the complete Day Planner using normal application logic.
+
+Users must be able to:
+
+- Create tasks
+- Edit tasks
+- Delete tasks
+- Complete tasks
+- Uncomplete tasks
+- Reorder tasks
+- Change times
+- Change dates
+- Add descriptions
+- Add categories
+- Add icons
+- Add colors
+- Add priorities
+- Add reminders
+- Repeat tasks
+- Duplicate tasks
+
+Use real persistent storage.
+
+The planner must continue working offline where possible.
+
+==================================================
+4. WEEK PLANNER
+==================================================
+
+Build a real weekly planner.
+
+Use the SAME task database as Day Planner.
+
+Users must be able to:
+
+- Add tasks
+- Move tasks
+- Edit tasks
+- Delete tasks
+- Complete tasks
+- Create recurring tasks
+- View free time
+- View busy periods
+
+Changes made in Week view must immediately appear in Day and Month views.
+
+==================================================
+5. MONTH PLANNER
+==================================================
+
+Build a real calendar.
+
+Users can:
+
+- Change months
+- Select dates
+- Add tasks
+- Add events
+- Add deadlines
+- View schedules
+
+Do not make this a visual-only calendar.
+
+All calendar information must come from persistent data.
+
+==================================================
+6. BASIC SCHEDULING ENGINE WITHOUT AI
+==================================================
+
+Create a local scheduling algorithm.
+
+The scheduler should:
+
+1. Identify fixed events.
+2. Identify flexible tasks.
+3. Estimate task durations.
+4. Sort by priority.
+5. Respect fixed commitments.
+6. Avoid overlapping tasks.
+7. Add breaks.
+8. Leave free time.
+9. Avoid scheduling every minute.
+10. Return an editable schedule.
+
+Example input:
+
+School 9–3
+Guitar 4–5
+Homework
+Clean room
+Free time
+
+The local scheduler should generate a sensible schedule.
+
+This does NOT need OpenAI.
+
+Make the scheduling engine modular so an AI planner can replace or enhance it later.
+
+==================================================
+7. PROJECT ORGANIZER WITHOUT AI
+==================================================
+
+Build real projects and subtasks.
+
+Users can create:
+
+ROOM RESET
+
+Then manually add subtasks.
+
+Also create a LOCAL PROJECT TEMPLATE SYSTEM.
+
+For common projects, provide templates such as:
+
+Room Cleaning
+School Project
+Packing
+Party Preparation
+Closet Organization
+Study Session
+Trip Preparation
+Garden Project
+Creative Project
+
+Each template should contain logical steps.
+
+Users can edit every step.
+
+Track:
+
+- Progress
+- Priority
+- Deadline
+- Completion
+- Subtasks
+
+Progress must automatically update.
+
+==================================================
+8. HOBBY FINDER WITHOUT AI
+==================================================
+
+The Hobby Finder MUST WORK without OpenAI.
+
+Create a structured hobby database.
+
+Include hobbies with attributes such as:
+
+- Indoor/outdoor
+- Alone/group
+- Creative/practical
+- Budget
+- Time
+- Difficulty
+- Space required
+- Materials
+- Skill development
+- Seasonal suitability
+- Boredom level
+- Long-term potential
+
+Create a scoring algorithm.
+
+Example:
+
+User chooses:
+
+Creative
+Indoor
+Alone
+Low budget
+Short activities
+Small space
+
+The system scores every hobby against those preferences.
+
+Return the TOP 10 ONLY.
+
+Sort by compatibility score.
+
+Each result must show:
+
+- Name
+- Real image where available
+- Why it matches
+- Cost
+- Time
+- Difficulty
+- Materials
+- Indoor/outdoor
+- Save
+- Try This
+
+AI can later improve the explanation, but the recommendation engine itself must work now.
+
+==================================================
+9. HOBBY DATABASE
+==================================================
+
+Create an expandable content structure.
+
+Example hobbies:
+
+Air-dry clay
+Drawing
+Painting
+Baking
+Photography
+Origami
+Bracelet making
+Scrapbooking
+Gardening
+Collage
+Knitting
+Crochet
+Birdwatching
+Cooking
+Woodworking
+Model building
+Calligraphy
+Journaling
+Dance
+Music
+Sewing
+Embroidery
+Pottery
+Coding
+Robotics
+
+Add appropriate metadata to each hobby.
+
+The system must be designed so more hobbies can be added later without changing the app architecture.
+
+==================================================
+10. REAL-WORLD IMAGES
+==================================================
+
+This is CRITICAL.
+
+Do NOT use AI-generated images as the main images for crafts, hobbies, baking, activities, treats or DIY projects.
+
+Use a legitimate licensed image provider/API.
+
+A provider such as Pexels can be used if appropriate.
+
+Build an ImageService abstraction:
+
+ImageService
+↓
+Licensed Image Provider
+
+Do not scrape:
+
+- Google Images
+- Pinterest
+- Instagram
+- TikTok
+- Random websites
+
+Store:
+
+- Image URL
+- Provider
+- Photographer/creator attribution if required
+- Source information
+
+If the API is unavailable:
+
+Use a clearly labeled placeholder or simple illustration.
+
+Do NOT generate a fake AI craft photo.
+
+The real-photo system should be reusable throughout:
+
+- Hobby Finder
+- Activity Search
+- Treat Search
+- Seasonal activities
+- Bucket List
+- Crazy Day
+- Party Mode
+
+Maximum 10 visual recommendations at once.
+
+==================================================
+11. ACTIVITY DISCOVERY WITHOUT AI
+==================================================
+
+Create an activity database.
+
+Each activity should contain:
+
+- Name
+- Description
+- Category
+- Indoor/outdoor
+- Time
+- Difficulty
+- Cost
+- Materials
+- Group size
+- Season
+- Image/search terms
+
+Create search and filtering using normal logic.
+
+Support searches such as:
+
+Things to do when bored
+Rainy day activities
+Creative activities
+Outdoor activities
+Things to do with friends
+Activities at home
+Activities under $10
+
+Return MAXIMUM 10 results.
+
+==================================================
+12. TREAT SEARCH WITHOUT AI
+==================================================
+
+Create a structured treat database.
+
+Include:
+
+- Name
+- Ingredients
+- Instructions
+- Difficulty
+- Time
+- Season
+- Image/search terms
+- Safety notes
+
+Allow filtering and searching.
+
+Return maximum 10 results.
+
+AI is optional.
+
+==================================================
+13. SEASONAL ENGINE
+==================================================
+
+Build the seasonal system using date and region.
+
+Support:
+
+Spring
+Summer
+Autumn/Fall
+Winter
+
+Use the season to filter:
+
+- Hobbies
+- Activities
+- Treats
+- Crazy Day
+- Bucket List
+- Themes
+- Icons
+
+Allow manual season override.
+
+Do not require AI.
+
+==================================================
+14. CRAZY DAY WITHOUT AI
+==================================================
+
+Build the Crazy Day generator using normal randomization and rules.
+
+It must consider:
+
+- Existing commitments
+- Available time
+- User preferences
+- Season
+- Budget
+- Indoor/outdoor
+- Social preference
+
+Never overwrite fixed appointments.
+
+Generate a structured day from the activity database.
+
+Allow:
+
+- Accept
+- Regenerate
+- Edit
+- Replace activity
+- Delete activity
+
+Allow individual activities to be regenerated without replacing the entire day.
+
+==================================================
+15. PRO CRAZY DAY
+==================================================
+
+Create modes:
+
+Cozy
+Adventure
+Creative
+Social
+Productive
+Seasonal
+Completely Chaotic
+
+Use category filters and scoring.
+
+Do NOT require AI for these modes.
+
+==================================================
+16. PARTY MODE WITHOUT AI
+==================================================
+
+Build Party Mode using structured templates and rules.
+
+Inputs:
+
+Guests
+Age range
+Theme
+Location
+Duration
+Budget
+Food preferences
+Indoor/outdoor
+
+Use party templates.
+
+Generate:
+
+- Schedule
+- Games
+- Activities
+- Food ideas
+- Decorations
+- Setup checklist
+- Cleanup checklist
+
+Everything must be editable.
+
+Create a data structure so additional party themes can easily be added.
+
+==================================================
+17. MORNING ROUTINE
+==================================================
+
+Build a complete Morning Routine system.
+
+Users can:
+
+- Create routines
+- Add tasks
+- Reorder tasks
+- Set durations
+- Set reminders
+- Start routine
+- Complete steps
+- Track completion
+
+Include optional sounds.
+
+This does NOT require OpenAI.
+
+==================================================
+18. MORNING FOCUS
+==================================================
+
+Build Morning Focus using capabilities actually available to Expo/iOS.
+
+Include:
+
+- Start time
+- End time
+- Countdown
+- Morning routine
+- Today's first task
+- Optional sound
+- Reminder
+
+Do NOT falsely claim that Dilly Do can block other apps.
+
+If app blocking is not available through the current implementation:
+
+Show guidance for using Apple's own Focus features.
+
+==================================================
+19. NOTIFICATIONS WITHOUT OPENAI
+==================================================
+
+Use Expo Notifications / Apple's supported notification mechanisms.
+
+Implement:
+
+- Task reminders
+- Routine reminders
+- Project deadlines
+- Bucket list reminders
+- Journal reminders
+- Morning Focus reminders
+- Party preparation reminders
+
+Users must be able to turn notifications on/off.
+
+Do not spam.
+
+AI smart reminders are OPTIONAL.
+
+Normal reminders must work without OpenAI.
+
+==================================================
+20. OUTFIT PLANNER WITHOUT AI
+==================================================
+
+Build a fully functional wardrobe database.
+
+Users can add:
+
+- Photo
+- Type
+- Color
+- Season
+- Style
+- Tags
+
+Create outfit-combination logic.
+
+Example:
+
+Top + Bottom + Shoes + Optional Accessory
+
+Use:
+
+- Color compatibility
+- Season
+- Occasion
+- Style
+
+to create outfits.
+
+Users can:
+
+- Save
+- Favorite
+- Delete
+- Regenerate
+
+This MUST work without AI.
+
+AI can later provide more advanced suggestions.
+
+==================================================
+21. BUCKET LIST
+==================================================
+
+Build a complete Bucket List.
+
+Categories:
+
+Travel
+Creative
+Food
+Friends
+Nature
+Skills
+Experiences
+Seasonal
+
+Users can:
+
+- Add
+- Edit
+- Delete
+- Complete
+- Uncomplete
+- Add deadline
+- Add location
+- Add image
+
+Persist everything.
+
+==================================================
+22. JOURNAL
+==================================================
+
+Build the complete private journal.
+
+Users can:
+
+- Create entry
+- Edit
+- Delete
+- Add title
+- Add date
+- Add mood
+- Add tags
+- Add photos
+
+Show entries in:
+
+- Timeline
+- Calendar
+
+Persist journal entries.
+
+Use device photo permissions appropriately.
+
+Do not upload private journal information unnecessarily.
+
+==================================================
+23. JOURNAL PROMPTS WITHOUT AI
+==================================================
+
+Create a built-in journal prompt library.
+
+Examples:
+
+What made you smile today?
+What was the best part of today?
+What are you looking forward to?
+What is something you learned?
+What is something you want to remember?
+
+Randomly select prompts.
+
+AI prompts can be added later.
+
+==================================================
+24. AI WELLBEING COMPANION FALLBACK
+==================================================
+
+If OpenAI is unavailable, do NOT remove the entire wellbeing section.
+
+Provide a safe non-AI version containing:
+
+- Reflection prompts
+- Routine ideas
+- Simple organization prompts
+- Activity suggestions
+- Journaling prompts
+
+Clearly label advanced conversational AI as requiring an AI provider.
+
+Do not pretend a scripted system is an AI model.
+
+==================================================
+25. UNIVERSAL SEARCH
+==================================================
+
+Build search across local user/content databases.
+
+Search:
+
+Tasks
+Projects
+Hobbies
+Activities
+Treats
+Journal entries
+Bucket List
+Outfits
+
+Add useful filters.
+
+Do not require AI.
+
+==================================================
+26. THEMES
+==================================================
+
+Build the entire theme engine without AI.
+
+Free:
+
+CLASSIC
+Pink
+Cream
+Sage
+
+Pro:
+
+Cotton Candy
+Pastel Garden
+Lemon Cream
+Lavender
+Ocean
+Strawberry
+
+Include custom palette architecture.
+
+Theme changes must update the entire UI.
+
+Persist selected theme.
+
+==================================================
+27. ICON SYSTEM
+==================================================
+
+Build the icon library using local assets/SF Symbols/custom licensed assets.
+
+Free icons:
+
+Calendar
+Star
+Heart
+Book
+Paintbrush
+Camera
+Music
+Food
+Cleaning
+Exercise
+Nature
+School
+Home
+Shopping
+Friends
+
+Create the Pro icon architecture.
+
+Do not require AI to display icons.
+
+==================================================
+28. PROFILE
+==================================================
+
+Build the complete Profile section.
+
+Users can change:
+
+Name
+Preferences
+Favorite activities
+Hobbies
+Budget
+Indoor/outdoor
+Social/alone
+Favorite seasons
+Theme
+Notifications
+Privacy settings
+
+Persist everything.
+
+==================================================
+29. DATABASE
+==================================================
+
+Use a REAL persistent database/storage system appropriate for Expo/React Native.
+
+Create models for:
+
+User
+Task
+Event
+Project
+ProjectSubtask
+Routine
+HobbyProfile
+Hobby
+Activity
+Treat
+BucketListItem
+JournalEntry
+Outfit
+ClothingItem
+PartyPlan
+Theme
+Icon
+Notification
+AIRequest
+Subscription
+
+Every important record needs:
+
+- Unique ID
+- Created timestamp
+- Updated timestamp
+
+Do not store important information only in temporary React state.
+
+==================================================
+30. OFFLINE FUNCTIONALITY
+==================================================
+
+The following should work without internet whenever possible:
+
+- View tasks
+- Add tasks
+- Edit tasks
+- Complete tasks
+- View calendar
+- View projects
+- View bucket list
+- View journal
+- View saved outfits
+- View saved hobbies
+- Change themes
+
+AI and live external data can require internet.
+
+==================================================
+31. PRO SUBSCRIPTION ARCHITECTURE
+==================================================
+
+Build the Free/Pro architecture even if App Store products have not yet been configured.
+
+Create an entitlement system:
+
+isPro
+
+Pro features should be protected through centralized entitlement checks.
+
+Do not hard-code random Pro locks throughout the UI.
+
+Create a single subscription/access-control layer.
+
+When actual Apple subscription products are connected later, the entitlement layer should be able to use the real StoreKit result.
+
+Do NOT create fake purchases.
+
+==================================================
+32. LOCAL ACTIVITY FINDER
+==================================================
+
+Build the Near Me architecture separately from OpenAI.
+
+It may require:
+
+- Location permission
+- Places API
+- Events API
+- Maps integration
+
+Do not invent local businesses or events.
+
+If the external places API is not configured:
+
+Allow manual location entry.
+
+Clearly show that live local discovery requires the external provider.
+
+The rest of the app must remain functional.
+
+Never expose exact location publicly.
+
+==================================================
+33. WEATHER
+==================================================
+
+If weather-based recommendations are included:
+
+Create a WeatherService abstraction.
+
+Weather should be separate from OpenAI.
+
+Use a legitimate weather API when configured.
+
+If unavailable, use season and user preferences instead.
+
+Do not invent current weather.
+
+==================================================
+34. IMAGE PROVIDER
+==================================================
+
+Create:
+
+ImageService
+
+with a provider interface.
+
+Do not hard-code the app around one provider.
+
+The provider should be configurable through secure environment variables.
+
+Images must be legally usable.
+
+Do not expose provider secrets in the Expo client.
+
+==================================================
+35. ERROR HANDLING
+==================================================
+
+Every external service needs:
+
+Loading
+Success
+Error
+Retry
+
+If AI isn't connected:
+
+Do not crash.
+
+Show:
+
+“Dilly Do's advanced AI isn't connected yet.”
+
+Then provide a useful fallback whenever possible.
+
+If image search fails:
+
+Use a placeholder.
+
+If notifications fail:
+
+Explain that notification permission needs to be enabled.
+
+If location is denied:
+
+Allow manual location.
+
+==================================================
+36. LOADING STATES
+==================================================
+
+Every asynchronous operation needs a proper loading state.
+
+Examples:
+
+“Planning your day…”
+
+“Finding hobbies…”
+
+“Looking for activities…”
+
+“Building your party plan…”
+
+“Loading your memories…”
+
+Do not freeze the interface.
+
+==================================================
+37. EMPTY STATES
+==================================================
+
+Create proper empty states for every section.
+
+Examples:
+
+NO TASKS
+“Your day is wide open.
+Add your first task or let Dilly Do plan it.”
+
+NO PROJECTS
+“Got something big to tackle?
+Let's break it into smaller steps.”
+
+NO JOURNAL
+“Your memories will live here.
+Write about your day or add a photo.”
+
+NO OUTFITS
+“Add a few clothes and we'll help you put together an outfit.”
+
+NO BUCKET LIST
+“What is something you've always wanted to do?”
+
+==================================================
+38. ACCESSIBILITY
+==================================================
+
+Implement:
+
+- Dynamic font sizing
+- VoiceOver labels
+- Large touch targets
+- Good contrast
+- Text alternatives
+- Accessible buttons
+- Do not rely only on color
+
+==================================================
+39. PERFORMANCE
+==================================================
+
+Optimize for:
+
+- Fast launch
+- Smooth scrolling
+- Efficient image loading
+- Cached images where appropriate
+- Efficient database queries
+- Minimal unnecessary network requests
+
+Do not load hundreds of images at once.
+
+Remember:
+
+MAXIMUM 10 recommendation cards at a time.
+
+==================================================
+40. SECURITY
+==================================================
+
+NEVER put these in Expo client code:
+
+- OpenAI API keys
+- Image provider private keys
+- Places API secret keys
+- Database admin credentials
+- Payment secrets
+
+Use secure backend/environment variables.
+
+Do not log private journal entries or sensitive user information.
+
+==================================================
+41. FINAL AI INTEGRATION PLAN
+==================================================
+
+The following features should have AI-ready architecture but MUST NOT prevent the app from working without AI:
+
+AI Day Planner
+AI Life Organizer
+Advanced Hobby Finder
+AI Project Breakdown
+AI Party Planning
+AI Outfit Suggestions
+Smart Reminders
+AI Wellbeing Companion
+Natural-language search/planning
+
+Where possible, create local fallback logic.
+
+For example:
+
+AI Day Planner
+→ Local scheduling engine now
+→ OpenAI enhancement later
+
+Hobby Finder
+→ Scoring algorithm now
+→ AI explanations/personalization later
+
+Crazy Day
+→ Randomization engine now
+→ AI personalization later
+
+Party Mode
+→ Template engine now
+→ AI customization later
+
+Outfit Planner
+→ Combination engine now
+→ AI stylist later
+
+Journal
+→ Prompt library now
+→ AI prompts/summaries later
+
+==================================================
+42. DO NOT FAKE AI
+==================================================
+
+If OpenAI is not connected:
+
+Do NOT call a scripted response “AI.”
+
+Instead say:
+
+“Advanced AI isn't connected yet.”
+
+Then provide the normal non-AI functionality.
+
+==================================================
+43. BUILD ORDER
+==================================================
+
+Build in this order:
+
+PHASE 1
+Navigation
+Database
+Home
+Tasks
+Day Planner
+Week Planner
+Month Planner
+
+PHASE 2
+Projects
+Recurring Tasks
+Reminders
+Morning Routine
+Bucket List
+Journal
+Outfit Planner
+
+PHASE 3
+Hobby database
+Hobby quiz
+Recommendation scoring
+Activity database
+Activity search
+Treat search
+Seasonal engine
+
+PHASE 4
+Crazy Day
+Party Mode
+Themes
+Icons
+
+PHASE 5
+Real licensed image integration
+Image caching
+Search
+Accessibility
+Offline behavior
+
+PHASE 6
+Pro entitlement architecture
+Subscription architecture
+Pro themes
+Pro icons
+Pro features
+
+PHASE 7
+AI service layer
+Secure backend
+AI endpoints
+OpenAI integration placeholder/configuration
+
+PHASE 8
+Local discovery
+Weather
+External APIs
+App Store configuration
+
+==================================================
+44. MOST IMPORTANT REQUIREMENT
+==================================================
+
+DO NOT RESPOND:
+
+“Dilly Do cannot be built because there is no OpenAI API key.”
+
+Instead:
+
+BUILD EVERYTHING THAT DOES NOT REQUIRE OPENAI.
+
+Create the correct architecture for everything that WILL require OpenAI later.
+
+The absence of an OpenAI API key must NOT prevent the application from:
+
+- Opening
+- Navigating
+- Saving data
+- Creating tasks
+- Planning days
+- Managing calendars
+- Managing projects
+- Finding hobbies
+- Finding activities
+- Generating Crazy Days
+- Creating parties
+- Managing routines
+- Managing outfits
+- Managing bucket lists
+- Journaling
+- Changing themes
+- Using licensed images
+- Sending normal reminders
+- Working offline where possible
+
+==================================================
+45. FINAL ACCEPTANCE TEST
+==================================================
+
+Before declaring the app complete, test the actual application.
+
+Verify:
+
+1. App launches.
+2. Navigation works.
+3. Onboarding works.
+4. User data saves.
+5. Tasks save after restarting.
+6. Day planner works.
+7. Week planner works.
+8. Month planner works.
+9. Task CRUD works.
+10. Recurring tasks work.
+11. Reminders work where permissions are available.
+12. Projects work.
+13. Project progress updates.
+14. Hobby quiz works.
+15. Hobby scoring works.
+16. Maximum 10 recommendations are shown.
+17. Activity search works.
+18. Treat search works.
+19. Seasonal system works.
+20. Real/licensed image system works when configured.
+21. Crazy Day works.
+22. Party Mode works.
+23. Morning Routine works.
+24. Outfit Planner works without AI.
+25. Bucket List works.
+26. Journal works.
+27. Photos work with permission.
+28. Themes work.
+29. Theme selection persists.
+30. Free/Pro architecture works.
+31. AI service layer exists.
+32. Missing AI key does not crash the app.
+33. Missing image API does not crash the app.
+34. Missing location permission does not crash the app.
+35. Offline basic functionality works.
+36. Loading states work.
+37. Error states work.
+38. Empty states work.
+39. Accessibility labels exist.
+40. No API secrets are exposed in the Expo client.
+
+FINAL INSTRUCTION:
+
+BUILD THE PRODUCT, NOT A DEMO.
+
+Use real application logic wherever possible.
+
+Use real persistent storage.
+
+Use real device capabilities.
+
+Use legitimate external APIs where necessary.
+
+Use secure backend architecture for secrets.
+
+Do not remove features simply because OpenAI is not connected.
+
+Dilly Do should be a genuinely usable planner/lifestyle app BEFORE AI is connected.
+
+AI should make Dilly Do smarter later — it should not be the thing keeping the entire app alive.
