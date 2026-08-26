@@ -139,7 +139,7 @@ type ContextValue = State & {
   addJournal: (entry: Omit<JournalEntry, 'id'>) => void; deleteJournal: (id: string) => void; toggleBucket: (id: string) => void; addBucket: (title: string) => void; deleteBucket: (id: string) => void; saveHobby: (id: string) => void; setDisplayName: (name: string) => void; setTheme: (theme: string) => void;
   addRoutine: (name: string, wakeTime: string) => void; updateRoutine: (id: string, routine: Partial<Omit<Routine, 'id'>>) => void; deleteRoutine: (id: string) => void; addRoutineStep: (routineId: string, title: string, minutes: number) => void; toggleRoutineStep: (routineId: string, stepId: string) => void; setFocusSettings: (settings: Partial<FocusSettings>) => void;
   requestNotificationPermission: () => Promise<boolean>; scheduleTaskReminder: (task: Task) => Promise<boolean>; cancelTaskReminder: (task: Task) => Promise<void>; scheduleRoutineReminder: (routine: Routine) => Promise<boolean>; cancelRoutineReminder: (routine: Routine) => Promise<void>;
-  completeOnboarding: (ids: string[]) => void;
+  completeOnboarding: (ids: string[]) => void; updateActivityChoices: (ids: string[]) => void;
   generateCrazyDay: () => Activity[];
 };
 const Ctx = createContext<ContextValue | null>(null);
@@ -236,6 +236,7 @@ export function DillyDoProvider({ children }: { children: ReactNode }) {
       chosenActivityIds,
       savedHobbies: Array.from(new Set([...s.savedHobbies, ...chosenActivityIds.filter(item => item.startsWith('hobby:')).map(item => item.slice(6))])),
     })),
+     updateActivityChoices: chosenActivityIds => update(s => ({ ...s, chosenActivityIds })),
     addRoutine: (name, wakeTime) => update(s => ({ ...s, routines: [...s.routines, { id: id(), name, wakeTime, reminder: false, steps: [] }] })),
     updateRoutine: (routineId, routine) => update(s => ({ ...s, routines: s.routines.map(item => item.id === routineId ? { ...item, ...routine } : item) })),
     deleteRoutine: routineId => update(s => ({ ...s, routines: s.routines.filter(item => item.id !== routineId) })),

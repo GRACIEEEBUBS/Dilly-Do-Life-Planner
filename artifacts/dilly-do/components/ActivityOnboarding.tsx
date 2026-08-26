@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DoodleScene } from '@/components/DoodleIllustration';
@@ -9,28 +9,47 @@ import { useColors } from '@/hooks/useColors';
 
 type Choice = { id: string; name: string; detail: string; doodle?: DoodleScene };
 
-export function ActivityOnboarding() {
+type ActivityOnboardingProps = {
+  visible?: boolean;
+  initialSelected?: string[];
+  mode?: 'onboarding' | 'edit';
+  onSave?: (ids: string[]) => void;
+  onClose?: () => void;
+};
+
+export function ActivityOnboarding({ visible, initialSelected, mode = 'onboarding', onSave, onClose }: ActivityOnboardingProps = {}) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { loading, onboardingComplete, hobbies, activities, completeOnboarding } = useDillyDo();
+  const { loading, onboardingComplete, hobbies, activities, chosenActivityIds, completeOnboarding } = useDillyDo();
   const [query, setQuery] = useState('');
-  const [selected, setSelected] = useState<string[]>([]);
+  const [selected, setSelected] = useState<string[]>(initialSelected ?? chosenActivityIds);
+  const isEdit = mode === 'edit';
+  const modalVisible = visible ?? (!loading && !onboardingComplete);
   const choices = useMemo<Choice[]>(() => [
     ...hobbies.map(item => ({ id: `hobby:${item.id}`, name: item.name, detail: `${item.time} · ${item.difficulty}`, doodle: item.doodle })),
     ...activities.map(item => ({ id: `activity:${item.id}`, name: item.name, detail: `${item.time} · ${item.category}`, doodle: item.doodle })),
   ], [hobbies, activities]);
-  const visible = choices.filter(item => `${item.name} ${item.detail}`.toLowerCase().includes(query.trim().toLowerCase())).slice(0, query.trim() ? 80 : 36);
+  const visibleChoices = choices.filter(item => `${item.name} ${item.detail}`.toLowerCase().includes(query.trim().toLowerCase())).slice(0, query.trim() ? 80 : 36);
   const toggle = (id: string) => setSelected(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id]);
+  const save = () => {
+    if (isEdit) onSave?.(selected);
+    else completeOnboarding(selected);
+  };
 
-  return <Modal visible={!loading && !onboardingComplete} animationType="slide">
+  useEffect(() => {
+    if (modalVisible) setSelected(initialSelected ?? (isEdit ? chosenActivityIds : []));
+  }, [modalVisible, initialSelected, isEdit, chosenActivityIds]);
+
+  return <Modal visible={modalVisible} animationType="slide" onRequestClose={onClose}>
     <View style={[local.screen, { backgroundColor: colors.background, paddingTop: Math.max(insets.top, 24), paddingBottom: Math.max(insets.bottom, 22) }]}>
-      <Text style={[local.eyebrow, { color: colors.primary }]}>WELCOME TO DILLY DO</Text>
-      <Text style={[local.title, { color: colors.foreground }]}>What would you actually like to try?</Text>
-      <Text style={[local.copy, { color: colors.mutedForeground }]}>Choose your own interests. Nothing will be added to your schedule unless you press an Add button later.</Text>
+      {isEdit && <Pressable accessibilityLabel="Close activity choices" onPress={onClose} style={local.closeButton}><Ionicons name="close" size={25} color={colors.foreground} /></Pressable>}
+      <Text style={[local.eyebrow, { color: colors.primary }]}>{isEdit ? 'YOUR INTERESTS' : 'WELCOME TO DILLY DO'}</Text>
+      <Text style={[local.title, { color: colors.foreground }]}>{isEdit ? 'What would you like to explore now?' : 'What would you actually like to try?'}</Text>
+      <Text style={[local.copy, { color: colors.mutedForeground }]}>{isEdit ? 'Update your interests anytime. These choices shape suggestions, but never add anything to your plan.' : 'Choose your own interests. Nothing will be added to your schedule unless you press an Add button later.'}</Text>
       <Field value={query} onChangeText={setQuery} placeholder="Search activities, hobbies, music, crafts…" />
       <View style={local.selectionRow}><Text style={{ color: colors.foreground, fontWeight: '800' }}>{selected.length} selected</Text><Text style={{ color: colors.mutedForeground, fontSize: 12 }}>Pick at least one</Text></View>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={local.grid} showsVerticalScrollIndicator={false}>
-        {visible.map(item => {
+         {visibleChoices.map(item => {
           const active = selected.includes(item.id);
           return <Pressable key={item.id} onPress={() => toggle(item.id)} style={[local.choice, { backgroundColor: colors.card, borderColor: active ? colors.primary : colors.border }]}>
             <VisualImage doodle={item.doodle} style={local.thumb} />
@@ -39,8 +58,8 @@ export function ActivityOnboarding() {
           </Pressable>;
         })}
       </ScrollView>
-      <Pressable disabled={!selected.length} onPress={() => completeOnboarding(selected)} style={[local.continueButton, { backgroundColor: colors.primary, opacity: selected.length ? 1 : .45 }]}>
-        <Text style={{ color: colors.primaryForeground, fontWeight: '900', fontSize: 16 }}>Save my choices</Text>
+      <Pressable disabled={!selected.length} onPress={save} style={[local.continueButton, { backgroundColor: colors.primary, opacity: selected.length ? 1 : .45 }]}>
+        <Text style={{ color: colors.primaryForeground, fontWeight: '900', fontSize: 16 }}>{isEdit ? 'Update my choices' : 'Save my choices'}</Text>
       </Pressable>
     </View>
   </Modal>;
@@ -48,6 +67,7 @@ export function ActivityOnboarding() {
 
 const local = StyleSheet.create({
   screen: { flex: 1, paddingHorizontal: 20 },
+  closeButton: { alignSelf: 'flex-end', padding: 5, marginBottom: 2 },
   eyebrow: { fontSize: 12, fontWeight: '900', letterSpacing: 1.3, marginTop: 8 },
   title: { fontSize: 31, lineHeight: 36, fontWeight: '900', marginTop: 7 },
   copy: { fontSize: 15, lineHeight: 21, marginTop: 9, marginBottom: 16 },
