@@ -2,3 +2,4 @@
 - [Animated pressables on web](animated-pressables-web.md) — Reanimated animated Pressables need direct style arrays; callback styles can drop layout in web preview.
 - [Catalog image direction](catalog-image-direction.md) — use calm, relevant, bundled editorial activity imagery; never restore the removed generic remote photo set.
 - [Routine timeline interaction](routine-timeline.md) — show explicit times in a friendly step list and select newly created routines immediately.
+- [Custom palette hydration](custom-palette-hydration.md) — async-restored palette values must hydrate editor-local swatch state after provider loading.

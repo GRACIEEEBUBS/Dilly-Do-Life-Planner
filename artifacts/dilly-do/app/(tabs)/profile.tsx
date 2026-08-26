@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useColors } from '@/hooks/useColors';
 import { useDillyDo } from '@/context/DillyDoContext';
@@ -17,6 +17,12 @@ export default function Profile() {
   const [customPrimary, setCustomPrimary] = useState(customPalette?.primary ?? customThemeSwatches.primaries[0]);
   const [customAccent, setCustomAccent] = useState(customPalette?.accent ?? customThemeSwatches.accents[0]);
   const selectedTheme = themeOptions.includes(theme as ThemeName) ? theme as ThemeName : 'classic';
+  useEffect(() => {
+    if (!customPalette) return;
+    setCustomBackground(customPalette.background);
+    setCustomPrimary(customPalette.primary);
+    setCustomAccent(customPalette.accent);
+  }, [customPalette]);
   const customPreview = { ...seasonalPalettes.spring, background: customBackground, card: customBackground, primary: customPrimary, primaryForeground: readableForeground(customPrimary), secondary: customAccent, accent: customAccent, border: customAccent, input: customAccent };
   return <>
     <Screen>

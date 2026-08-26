@@ -295,7 +295,7 @@ function HobbyDetail({ hobby, colors, saved, onClose, onSave, onAdd }: { hobby: 
 
 function ActivityCard({ activity, colors, onStart, onOpen }: { activity: Activity; colors: ReturnType<typeof useColors>; onStart: () => void; onOpen: () => void }) {
   const hasVisual = Boolean(activity.doodle || activity.image);
-  return <Card style={local.visualCard}>{hasVisual ? <VisualImage source={activity.image} doodle={activity.doodle} style={local.heroImage} icon={activity.icon as keyof typeof Ionicons.glyphMap} /> : null}<Text numberOfLines={2} style={[local.name, { color: colors.foreground, marginTop: 12 }]}>{activity.name}</Text><Text numberOfLines={2} style={{ color: colors.mutedForeground, lineHeight: 18, marginTop: 5 }}>{activity.description}</Text><View style={local.pills}><Pill>{activity.time}</Pill><Pill>{activity.cost}</Pill></View><BubbleButton onPress={onOpen} style={[local.detailLink, { borderColor: colors.border }]}><Text style={{ color: colors.primary, fontWeight: '900' }}>See the idea</Text><Ionicons name="arrow-forward" size={17} color={colors.primary} /></BubbleButton><BubbleButton onPress={onStart} style={[local.startButton, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, textAlign: 'center', fontWeight: '900' }}>Add to schedule</Text></BubbleButton></Card>;
+  return <Card style={local.activityCard}>{hasVisual ? <VisualImage source={activity.image} doodle={activity.doodle} style={local.heroImage} icon={activity.icon as keyof typeof Ionicons.glyphMap} /> : null}<Text numberOfLines={2} style={[local.name, { color: colors.foreground, marginTop: 12 }]}>{activity.name}</Text><Text numberOfLines={2} style={{ color: colors.mutedForeground, lineHeight: 18, marginTop: 5 }}>{activity.description}</Text><View style={local.pills}><Pill>{activity.time}</Pill><Pill>{activity.cost}</Pill></View><BubbleButton onPress={onOpen} style={[local.detailLink, { borderColor: colors.border }]}><Text style={{ color: colors.primary, fontWeight: '900' }}>See the idea</Text><Ionicons name="arrow-forward" size={17} color={colors.primary} /></BubbleButton><BubbleButton onPress={onStart} style={[local.startButton, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, textAlign: 'center', fontWeight: '900' }}>Add to schedule</Text></BubbleButton></Card>;
 }
 
 function ActivityDetail({ activity, colors, onClose, onAdd }: { activity: Activity; colors: ReturnType<typeof useColors>; onClose: () => void; onAdd: () => void }) {
@@ -317,6 +317,7 @@ const local = StyleSheet.create({
   heading: { fontSize: 21, fontWeight: '800', marginTop: 11, marginBottom: 12 },
   hobbyGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   visualCard: { padding: 12, width: '48.5%', marginBottom: 0 },
+  activityCard: { padding: 12, width: '100%' },
   heroImage: { width: '100%', height: 168, borderRadius: 17 },
   detailImage: { width: '100%', height: 190, borderRadius: 17 },
   heart: { position: 'absolute', right: 11, top: 11, width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
