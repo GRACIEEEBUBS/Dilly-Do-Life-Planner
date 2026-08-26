@@ -1,0 +1,578 @@
+DILLY DO — FULL APP IMPLEMENTATION & QUALITY UPGRADE
+
+IMPORTANT: This is a functional app update, NOT just a visual redesign. Implement everything below throughout the actual app. Do not leave placeholder buttons, fake interactions, dead screens, unfinished components, or mock functionality.
+
+1. MAKE ALL CORE ACCESS FREE
+
+Remove any fake or unnecessary paywalls.
+
+* All existing core Dilly Do features should be freely accessible.
+* Do not show fake “premium” locks if there is no real premium system.
+* Do not make users click through unnecessary upgrade screens.
+* Every important feature shown in the UI must actually work.
+* Remove any pricing, subscription, upgrade, or locked-feature UI that is not connected to a real working system.
+* The app should feel complete and usable without payment.
+
+2. REMOVE ALL FAKE, DEAD, AND NON-FUNCTIONAL BUTTONS
+
+Audit EVERY screen and interactive element.
+
+For every button, icon, card, tab, filter, toggle, navigation item, search control, and CTA:
+
+* It must perform a real action.
+* It must navigate somewhere meaningful OR modify real app state.
+* If an element does not have a useful function, REMOVE IT.
+* No buttons that do nothing.
+* No “coming soon” buttons.
+* No fake loading states.
+* No placeholder links.
+* No broken navigation.
+* No cards that look clickable but aren’t.
+* No empty pages reachable through navigation.
+* No fake settings.
+
+Test every interaction manually and programmatically where possible.
+
+3. ADD 200+ REAL ACTIVITIES & HOBBIES
+
+Expand the catalog to at least 200 genuinely different activities/hobbies.
+
+Do NOT create 200 slightly renamed versions of the same activity.
+
+Include a broad mixture of:
+
+Creative
+
+* Painting
+* Watercolor
+* Drawing
+* Sketching
+* Illustration
+* Collage
+* Scrapbooking
+* Origami
+* Printmaking
+* Pottery
+* Clay modeling
+* Jewelry making
+* Beading
+* Embroidery
+* Sewing
+* Crochet
+* Knitting
+* Macramé
+* Tie-dye
+* Paper crafts
+* Calligraphy
+* Lettering
+* Photography
+* Film photography
+* Digital art
+* Pixel art
+* etc.
+
+Music
+
+* Guitar
+* Piano
+* Ukulele
+* Singing
+* Songwriting
+* Drumming
+* Violin
+* Music production
+* DJing
+* Beat making
+* Learning music theory
+* etc.
+
+Nature & Outdoors
+
+* Gardening
+* Herb growing
+* Birdwatching
+* Nature photography
+* Hiking
+* Rock collecting
+* Stargazing
+* Cloud watching
+* Nature journaling
+* Plant identification
+* Beachcombing
+* Kayaking
+* Paddleboarding
+* Cycling
+* etc.
+
+Food
+
+* Baking
+* Bread making
+* Cookie decorating
+* Cake decorating
+* Smoothie making
+* Cooking
+* Pasta making
+* Pizza making
+* Jam making
+* Chocolate making
+* Tea tasting
+* Recipe creation
+* etc.
+
+Learning
+
+* Astronomy
+* History
+* Archaeology
+* Coding
+* Languages
+* Creative writing
+* Chess
+* Geography
+* Psychology
+* Science experiments
+* Architecture
+* Philosophy
+* Astronomy
+* etc.
+
+Active
+
+* Badminton
+* Tennis
+* Swimming
+* Dance
+* Yoga
+* Pilates
+* Skateboarding
+* Roller skating
+* Rock climbing
+* Martial arts
+* Running
+* Walking
+* Table tennis
+* Volleyball
+* etc.
+
+Relaxing
+
+* Reading
+* Journaling
+* Puzzles
+* Coloring
+* Meditation
+* Origami
+* Tea making
+* Pressing flowers
+* Scrapbooking
+* Listening to albums
+* etc.
+
+Social
+
+* Board games
+* Book clubs
+* Volunteering
+* Debate
+* Theater
+* Improv
+* Community gardening
+* Photography walks
+* Cooking with friends
+* Craft nights
+* etc.
+
+Every activity needs useful structured information rather than just a title.
+
+Each activity should have:
+
+* Name
+* Category
+* Short description
+* Longer description
+* Difficulty
+* Approximate time
+* Indoor/outdoor
+* Materials needed
+* Beginner-friendly indicator
+* “Try it” action
+* Proper image
+* Related activities
+
+Avoid duplicate entries.
+
+4. REPLACE ALL CURRENT PICTURES
+
+Audit the ENTIRE existing activity catalog.
+
+Replace generic, repetitive, irrelevant, or mismatched images.
+
+IMAGE RULE:
+
+The image must literally communicate the activity.
+
+If the activity is:
+
+Pottery
+→ show someone actually working with clay / a pottery wheel / pottery.
+
+Birdwatching
+→ show binoculars and birds/nature.
+
+Baking
+→ show baking ingredients, dough, or someone baking.
+
+Guitar
+→ show a guitar being played or clearly presented.
+
+Do NOT use vaguely aesthetic images that don’t actually represent the activity.
+
+Do NOT use the same image repeatedly across unrelated activities.
+
+Images should feel:
+
+* editorial
+* natural
+* sophisticated
+* calm
+* authentic
+* visually cohesive
+
+Avoid:
+
+* childish cartoon imagery
+* cheesy stock-photo poses
+* overly staged influencer photos
+* neon graphics
+* random AI-looking images
+* giant text over images
+* unrelated decorative pictures
+
+5. COLOR DIRECTION
+
+The palette should be sophisticated and soft.
+
+Use a combination of:
+
+* warm neutrals
+* cream
+* ivory
+* beige
+* soft brown
+* muted orange
+* peach
+* dusty pink
+* soft yellow
+* sage
+* muted green
+* warm terracotta
+
+Pastels are welcome, but they should be muted and mature, not candy-colored.
+
+Avoid:
+
+* neon
+* excessive bright white
+* aggressive gradients
+* overly saturated colors
+* rainbow interfaces
+* childish primary-color combinations
+
+The result should feel warm, creative, modern, calm, and editorial.
+
+6. ABSOLUTELY NOT CHILDISH
+
+This is extremely important.
+
+Dilly Do should feel suitable for teenagers and older users too.
+
+DO:
+
+* sophisticated typography
+* strong spacing
+* editorial photography
+* subtle rounded corners
+* soft textures
+* elegant cards
+* restrained illustrations
+* intentional animations
+* beautiful negative space
+
+DO NOT:
+
+* use childish cartoon characters everywhere
+* overload the interface with stars/hearts/rainbows
+* use excessive emojis
+* make every button bubbly
+* use babyish fonts
+* make it look like a children’s learning app
+* use excessive stickers
+
+The personality should come from the design, photography, typography, and copy, not childish decoration.
+
+7. OFFLINE-FIRST CATALOG BEHAVIOR
+
+The activity catalog should be designed to work offline first.
+
+Implement:
+
+* local catalog data
+* local activity metadata
+* local search
+* local filtering
+* local favorites
+* local completion state
+* local “try it” state
+* local weekly planning state where applicable
+
+The app should remain useful if there is no internet connection.
+
+If images can be safely cached, cache the necessary catalog imagery for previously accessed content.
+
+Do NOT make basic catalog browsing dependent on an API request.
+
+Use sensible local fallback states if something cannot load.
+
+8. NO UNNECESSARY API DEPENDENCIES
+
+Dilly Do’s core functionality should not depend on an API.
+
+The catalog should be bundled/local.
+
+Do not introduce API keys just to make the catalog work.
+
+If external services are not required, don’t add them.
+
+9. TYPECHECK EVERYTHING
+
+Before considering this update finished:
+
+* Run the project’s type checker.
+* Fix ALL TypeScript/type errors.
+* Fix incorrect props.
+* Fix undefined values.
+* Fix incorrect state types.
+* Fix navigation typing.
+* Fix catalog data typing.
+* Fix image data typing.
+* Fix filter/search typing.
+* Fix persistence typing.
+
+Do not simply suppress errors with any, @ts-ignore, or similar workarounds unless absolutely necessary and justified.
+
+The final project should typecheck cleanly.
+
+10. MOBILE FLOW VERIFICATION
+
+Test the entire app as a mobile user.
+
+Verify:
+
+Onboarding
+
+* App opens correctly.
+* Navigation works.
+* No dead buttons.
+* No accidental horizontal scrolling.
+
+Home
+
+* All cards work.
+* Recommendations work.
+* Activity navigation works.
+* Buttons have visible feedback.
+
+Explore / Catalog
+
+* 200+ activities load.
+* Search works.
+* Categories work.
+* Filters work.
+* Activity cards open correctly.
+* Images load correctly.
+* Offline behavior works.
+
+Activity page
+
+Every activity page must have:
+
+* Correct image
+* Correct title
+* Correct description
+* Useful information
+* Working “Try it” action
+* Working favorite/save action if included
+* Working back navigation
+* Related activities that actually work
+
+Planning
+
+* Adding an activity works.
+* Removing an activity works.
+* Completing an activity works.
+* State persists after closing/reopening the app.
+
+Settings
+
+Every setting shown must actually work.
+
+Remove anything that doesn’t.
+
+11. MOBILE UX RULES
+
+Everything must work comfortably on a phone.
+
+Check:
+
+* touch target sizes
+* scrolling
+* keyboard behavior
+* safe areas
+* bottom navigation
+* text wrapping
+* image cropping
+* modal behavior
+* back navigation
+* screen transitions
+* small-screen layouts
+* loading states
+* empty states
+* offline states
+
+Do not create desktop layouts that simply shrink down onto mobile.
+
+12. SEARCH
+
+Create a useful local activity search.
+
+Search should match:
+
+* activity name
+* category
+* description
+* tags
+* materials
+* mood
+
+For example, searching:
+
+“creative”
+
+should find creative activities.
+
+Searching:
+
+“outside”
+
+should find outdoor activities.
+
+Searching:
+
+“10 minutes”
+
+should find short activities where appropriate.
+
+Searching:
+
+“painting”
+
+should return painting-related activities.
+
+13. SMART FILTERS
+
+Allow users to discover activities by:
+
+Category
+Creative / Active / Learning / Music / Food / Nature / Social / Relaxing
+
+Time
+5–10 min / 15–30 min / 30–60 min / 1+ hour
+
+Difficulty
+Beginner / Intermediate / Advanced
+
+Location
+Indoor / Outdoor / Either
+
+Mood
+Calm / Creative / Energetic / Social / Curious / Productive
+
+Filters must actually change the displayed catalog.
+
+14. “TRY IT” EXPERIENCE
+
+The “Try It” button should have a real purpose.
+
+When pressed:
+
+* mark the activity as being tried/planned
+* provide the relevant instructions or next step
+* allow completion
+* update the user’s activity history/progress
+* persist the state locally
+
+Do not make it a button that only produces a visual animation.
+
+15. SUNDAY RESET
+
+Keep the existing Sunday Reset concept, but make it genuinely useful.
+
+Create a calm weekly reset experience where users can:
+
+* review activities they tried
+* see what they enjoyed
+* choose activities for the upcoming week
+* clear old plans
+* pick a few new things to try
+* see a simple weekly overview
+
+Keep it optional and relaxing — not a productivity dashboard.
+
+16. DESIGN CONSISTENCY AUDIT
+
+After implementing everything, inspect every screen together.
+
+Ask:
+
+Does this look like ONE app?
+
+Typography, spacing, colors, buttons, cards, images, navigation, icons, animations, and copy should all feel like the same design system.
+
+Remove anything visually inconsistent.
+
+17. FINAL QUALITY CHECK
+
+Before finishing, verify:
+
+* Core app is free
+* No fake paywalls
+* No dead buttons
+* No fake screens
+* 200+ unique activities
+* Every activity has accurate content
+* Every activity has a genuinely relevant image
+* Images are visually cohesive
+* Neutral + pastel + orange + pink + yellow + green palette
+* No childish visual style
+* Offline-first catalog works
+* Search works offline
+* Filters work
+* Favorites persist
+* Activity progress persists
+* Try It works
+* Sunday Reset works
+* Mobile layouts work
+* Navigation works
+* Typecheck passes
+* No TypeScript errors
+* No obvious runtime errors
+* No placeholder content
+* No unnecessary API dependencies
+* Every visible interactive element has a purpose
+
+MOST IMPORTANT:
+
+Do not stop after changing the colors or adding a few activities.
+
+This should be treated as a full product-quality pass on Dilly Do. The finished app should feel complete, intentional, polished, functional, offline-friendly, and genuinely useful — while still being visually minimal and distinctive.

@@ -1,14 +1,17 @@
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { useReducedMotion, useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import React, { ReactNode, useState } from 'react';
-import { Image, ImageSourcePropType, ImageStyle, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextInput, View, ViewStyle } from 'react-native';
+import { Image, ImageSourcePropType, ImageStyle, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextInput, View, ViewStyle } from 'react-native';
 import { useColors } from '@/hooks/useColors';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 export function Screen({ children, scroll = true }: { children: ReactNode; scroll?: boolean }) {
   const colors = useColors();
+  const insets = useSafeAreaInsets();
   const Body = scroll ? ScrollView : View;
-  return <View style={[styles.screen, { backgroundColor: colors.background }]}><View pointerEvents="none" style={[styles.seasonalMark, { backgroundColor: colors.secondary }]}><Ionicons name={colors.seasonalIcon as keyof typeof Ionicons.glyphMap} size={15} color={colors.primary} /></View><Body style={[styles.screen, { backgroundColor: 'transparent' }]} contentContainerStyle={scroll ? styles.content : undefined} showsVerticalScrollIndicator={false}>{children}</Body></View>;
+  const bottomPadding = Platform.OS === 'web' ? 128 : 104 + insets.bottom;
+  return <View style={[styles.screen, { backgroundColor: colors.background }]}><View pointerEvents="none" style={[styles.seasonalMark, { backgroundColor: colors.secondary }]}><Ionicons name={colors.seasonalIcon as keyof typeof Ionicons.glyphMap} size={15} color={colors.primary} /></View><Body style={[styles.screen, { backgroundColor: 'transparent' }]} contentContainerStyle={scroll ? [styles.content, { paddingBottom: bottomPadding }] : undefined} showsVerticalScrollIndicator={false}>{children}</Body></View>;
 }
 export function Header({ eyebrow, title, action, onAction }: { eyebrow?: string; title: string; action?: string; onAction?: () => void }) {
   const colors = useColors();

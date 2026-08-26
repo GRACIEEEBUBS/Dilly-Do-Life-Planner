@@ -8,6 +8,14 @@ import { BubbleButton, Card, Field, Header, IconButton, Pill, Screen, styles, Vi
 type Mode = 'hobbies' | 'activities';
 type FinderOption = { value: string; label: string; tags: string[] };
 type FinderQuestion = { key: string; title: string; detail: string; options: FinderOption[] };
+type Filters = { category: string; time: string; difficulty: string; place: string; mood: string };
+
+const emptyFilters: Filters = { category: 'All', time: 'Any', difficulty: 'Any', place: 'Either', mood: 'Any' };
+const categoryOptions = ['All', 'Creative', 'Active', 'Learning', 'Music', 'Food', 'Nature & Outdoors', 'Social', 'Relaxing'];
+const timeOptions = ['Any', '5–10 min', '15–30 min', '30–60 min', '1+ hour'];
+const difficultyOptions = ['Any', 'Beginner', 'Intermediate', 'Advanced'];
+const placeOptions = ['Either', 'Indoor', 'Outdoor'];
+const moodOptions = ['Any', 'Calm', 'Creative', 'Energetic', 'Social', 'Curious', 'Productive'];
 
 const finderQuestions: FinderQuestion[] = [
   { key: 'place', title: 'Where would you rather spend time?', detail: 'Choose the setting that feels easiest today.', options: [{ value: 'inside', label: 'Inside', tags: ['indoor'] }, { value: 'outside', label: 'Outside', tags: ['outdoor', 'nature'] }] },
@@ -31,6 +39,58 @@ function scoreHobbies(hobbies: Hobby[], answers: Record<string, FinderOption>) {
   }).sort((a, b) => b.score - a.score).slice(0, 10).map(item => item.id);
 }
 
+function categoryFor(item: Hobby | Activity) {
+  if (item.category) {
+    if (item.category === 'Cooking') return 'Food';
+    if (item.category === 'Outdoors') return 'Nature & Outdoors';
+    if (item.category === 'Relax') return 'Relaxing';
+    if (item.category === 'Friends') return 'Social';
+    if (item.category === 'Movement') return 'Active';
+    if (item.category === 'Productive') return 'Learning';
+    return item.category;
+  }
+  if (item.tags?.includes('nature')) return 'Nature & Outdoors';
+  if (item.tags?.includes('movement')) return 'Active';
+  if (item.tags?.includes('relaxation')) return 'Relaxing';
+  if (item.tags?.includes('social')) return 'Social';
+  return 'Creative';
+}
+
+function timeBucket(time: string) {
+  const minutes = Number(time.match(/\d+/)?.[0] ?? 30);
+  if (minutes <= 10) return '5–10 min';
+  if (minutes <= 30) return '15–30 min';
+  if (minutes <= 60) return '30–60 min';
+  return '1+ hour';
+}
+
+function normalizedDifficulty(difficulty?: string) {
+  if (difficulty === 'Easy') return 'Beginner';
+  if (difficulty === 'Medium') return 'Intermediate';
+  if (difficulty === 'Hard') return 'Advanced';
+  return difficulty ?? 'Beginner';
+}
+
+function durationSearchTerms(time: string) {
+  const minutes = Number(time.match(/\d+/)?.[0] ?? 30);
+  return [`${minutes} min`, `${minutes} mins`, `${minutes} minute`, `${minutes} minutes`, timeBucket(time).toLowerCase()];
+}
+
+function searchableText(item: Hobby | Activity) {
+  const description = 'reason' in item ? item.reason : item.description;
+  return [item.name, description, item.details, item.category, item.tags?.join(' '), item.materials?.join(' '), item.time, ...durationSearchTerms(item.time), normalizedDifficulty(item.difficulty), item.indoor ? 'indoor inside' : 'outdoor outside', item.group ? 'social friends' : 'solo alone'].filter(Boolean).join(' ').toLowerCase();
+}
+
+function matchesFilters(item: Hobby | Activity, filters: Filters) {
+  const tags = item.tags ?? [];
+  const mood = filters.mood.toLowerCase();
+  return (filters.category === 'All' || categoryFor(item) === filters.category)
+    && (filters.time === 'Any' || timeBucket(item.time) === filters.time)
+    && (filters.difficulty === 'Any' || normalizedDifficulty(item.difficulty) === filters.difficulty)
+    && (filters.place === 'Either' || (filters.place === 'Indoor') === item.indoor)
+    && (filters.mood === 'Any' || tags.includes(mood) || searchableText(item).includes(mood));
+}
+
 export default function Discover() {
   const colors = useColors();
   const { hobbies, activities, savedHobbies, saveHobby, addTask, today } = useDillyDo();
@@ -41,9 +101,12 @@ export default function Discover() {
   const [finderStep, setFinderStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, FinderOption>>({});
   const [finderResults, setFinderResults] = useState<string[] | null>(null);
+  const [filters, setFilters] = useState<Filters>(emptyFilters);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [showAll, setShowAll] = useState(false);
 
-  const searchHobbies = useMemo(() => hobbies.filter(hobby => `${hobby.name} ${hobby.reason} ${hobby.tags.join(' ')}`.toLowerCase().includes(query.toLowerCase())).slice(0, 10), [hobbies, query]);
-  const searchActivities = useMemo(() => activities.filter(activity => `${activity.name} ${activity.description} ${activity.category}`.toLowerCase().includes(query.toLowerCase())).slice(0, 10), [activities, query]);
+  const searchHobbies = useMemo(() => hobbies.filter(hobby => searchableText(hobby).includes(query.toLowerCase()) && matchesFilters(hobby, filters)), [hobbies, query, filters]);
+  const searchActivities = useMemo(() => activities.filter(activity => searchableText(activity).includes(query.toLowerCase()) && matchesFilters(activity, filters)), [activities, query, filters]);
   const recommended = finderResults ? hobbies.filter(hobby => finderResults.includes(hobby.id)).slice(0, 10) : searchHobbies;
   const chosen = hobbies.find(hobby => hobby.id === selectedHobby);
   const question = finderQuestions[finderStep];
@@ -76,8 +139,17 @@ export default function Discover() {
       <Header eyebrow="DISCOVER" title="Find your next little thing." />
       <Field value={query} onChangeText={setQuery} placeholder="Search hobbies and activities" />
       <View style={[local.segment, { backgroundColor: colors.secondary }]}>
-         {(['hobbies', 'activities'] as Mode[]).map(item => <BubbleButton key={item} onPress={() => setMode(item)} style={[local.segmentButton, mode === item && { backgroundColor: colors.card }]}><Text style={{ color: mode === item ? colors.foreground : colors.secondaryForeground, fontWeight: '800' }}>{item[0].toUpperCase() + item.slice(1)}</Text></BubbleButton>)}
+         {(['hobbies', 'activities'] as Mode[]).map(item => <BubbleButton key={item} onPress={() => { setMode(item); setShowAll(false); }} style={[local.segmentButton, mode === item && { backgroundColor: colors.card }]}><Text style={{ color: mode === item ? colors.foreground : colors.secondaryForeground, fontWeight: '800' }}>{item[0].toUpperCase() + item.slice(1)}</Text></BubbleButton>)}
       </View>
+       <BubbleButton onPress={() => setFiltersOpen(open => !open)} style={[local.filterToggle, { backgroundColor: colors.card, borderColor: colors.border }]}><Ionicons name="options-outline" size={18} color={colors.primary} /><Text style={{ color: colors.foreground, fontWeight: '800', marginLeft: 8 }}>{filtersOpen ? 'Hide filters' : 'Filter ideas'}</Text><Text style={{ color: colors.mutedForeground, marginLeft: 'auto', fontSize: 12 }}>{Object.values(filters).filter(value => !['All', 'Any', 'Either'].includes(value)).length || 'All'}</Text></BubbleButton>
+       {filtersOpen && <View style={[local.filterPanel, { backgroundColor: colors.card, borderColor: colors.border }]}>
+         <FilterGroup label="Category" options={categoryOptions} value={filters.category} onChange={category => { setFilters(current => ({ ...current, category })); setShowAll(false); }} />
+         <FilterGroup label="Time" options={timeOptions} value={filters.time} onChange={time => { setFilters(current => ({ ...current, time })); setShowAll(false); }} />
+         <FilterGroup label="Difficulty" options={difficultyOptions} value={filters.difficulty} onChange={difficulty => { setFilters(current => ({ ...current, difficulty })); setShowAll(false); }} />
+         <FilterGroup label="Place" options={placeOptions} value={filters.place} onChange={place => { setFilters(current => ({ ...current, place })); setShowAll(false); }} />
+         <FilterGroup label="Mood" options={moodOptions} value={filters.mood} onChange={mood => { setFilters(current => ({ ...current, mood })); setShowAll(false); }} />
+         <BubbleButton onPress={() => { setFilters(emptyFilters); setShowAll(false); }} style={local.clearFilters}><Text style={{ color: colors.primary, fontWeight: '800' }}>Clear filters</Text></BubbleButton>
+       </View>}
 
       {mode === 'hobbies' ? <>
         <Card style={{ backgroundColor: colors.accent, borderColor: colors.accent }}>
@@ -86,16 +158,23 @@ export default function Discover() {
            {finderResults && <BubbleButton onPress={() => setFinderResults(null)} style={{ marginTop: 12 }}><Text style={{ color: colors.accentForeground, fontWeight: '700' }}>Clear quiz results</Text></BubbleButton>}
         </Card>
         {chosen && <HobbyDetail hobby={chosen} colors={colors} saved={savedHobbies.includes(chosen.id)} onClose={() => setSelectedHobby(null)} onSave={() => saveHobby(chosen.id)} onAdd={() => addHobbyToPlan(chosen)} />}
-        <Text style={[local.heading, { color: colors.foreground }]}>{finderResults ? 'Your matches' : 'Top matches'} · {recommended.length}</Text>
-        {recommended.length === 0 ? <Card><Text style={{ color: colors.mutedForeground }}>No matches yet. Try a broader search or take the Hobby Finder quiz.</Text></Card> : recommended.map(hobby => <HobbyCard key={hobby.id} hobby={hobby} colors={colors} saved={savedHobbies.includes(hobby.id)} onSave={() => saveHobby(hobby.id)} onOpen={() => setSelectedHobby(hobby.id)} />)}
+         <Text style={[local.heading, { color: colors.foreground }]}>{finderResults ? 'Your matches' : 'Hobbies'} · {recommended.length}</Text>
+         {recommended.length === 0 ? <Card><Text style={{ color: colors.mutedForeground }}>No matches yet. Try a broader search, clear a filter, or take the Hobby Finder quiz.</Text></Card> : recommended.slice(0, showAll ? recommended.length : 24).map(hobby => <HobbyCard key={hobby.id} hobby={hobby} colors={colors} saved={savedHobbies.includes(hobby.id)} onSave={() => saveHobby(hobby.id)} onOpen={() => setSelectedHobby(hobby.id)} />)}
+         {!finderResults && recommended.length > 24 && !showAll ? <BubbleButton onPress={() => setShowAll(true)} style={[local.showAll, { borderColor: colors.primary }]}><Text style={{ color: colors.primary, fontWeight: '900' }}>Show all {recommended.length} hobbies</Text></BubbleButton> : null}
       </> : <>
-        <Text style={[local.heading, { color: colors.foreground }]}>Activities · {searchActivities.length}</Text>
-        {searchActivities.length === 0 ? <Card><Text style={{ color: colors.mutedForeground }}>Nothing matched that search. Try “creative”, “outside”, or “friends”.</Text></Card> : searchActivities.map(activity => <ActivityCard key={activity.id} activity={activity} colors={colors} onStart={() => addTask({ title: activity.name, date: today, time: 'Anytime', category: activity.category, priority: 'low', completed: false, notes: activity.description, image: activity.image })} />)}
+         <Text style={[local.heading, { color: colors.foreground }]}>Activities · {searchActivities.length}</Text>
+         {searchActivities.length === 0 ? <Card><Text style={{ color: colors.mutedForeground }}>Nothing matched that search. Try “creative”, “outside”, or “friends”.</Text></Card> : searchActivities.slice(0, showAll ? searchActivities.length : 24).map(activity => <ActivityCard key={activity.id} activity={activity} colors={colors} onStart={() => addTask({ title: activity.name, date: today, time: 'Anytime', category: activity.category, priority: 'low', completed: false, notes: activity.description, image: activity.image })} />)}
+         {searchActivities.length > 24 && !showAll ? <BubbleButton onPress={() => setShowAll(true)} style={[local.showAll, { borderColor: colors.primary }]}><Text style={{ color: colors.primary, fontWeight: '900' }}>Show all {searchActivities.length} activities</Text></BubbleButton> : null}
       </>}
 
       {finderOpen && <View style={[local.finderPanel, { backgroundColor: colors.card, borderColor: colors.border }]}><View style={styles.row}><View style={{ flex: 1 }}><Text style={[local.finderEyebrow, { color: colors.primary }]}>QUESTION {finderStep + 1} OF {finderQuestions.length}</Text><Text style={[local.finderTitle, { color: colors.foreground }]}>{question.title}</Text></View><IconButton name="close" onPress={() => setFinderOpen(false)} /></View><Text style={{ color: colors.mutedForeground, marginTop: 7, lineHeight: 20 }}>{question.detail}</Text><View style={local.finderProgress}><View style={[local.finderProgressFill, { backgroundColor: colors.primary, width: `${((finderStep + 1) / finderQuestions.length) * 100}%` }]} /></View>{question.options.map(option => <BubbleButton key={option.value} onPress={() => chooseFinderOption(option)} style={[local.finderOption, { backgroundColor: colors.secondary }]}><Text style={{ color: colors.foreground, fontSize: 16, fontWeight: '800' }}>{option.label}</Text><Ionicons name="arrow-forward" size={18} color={colors.primary} /></BubbleButton>)}{finderStep > 0 && <BubbleButton onPress={() => setFinderStep(step => step - 1)} style={{ alignSelf: 'center', marginTop: 9 }}><Text style={{ color: colors.mutedForeground, fontWeight: '700' }}>Back</Text></BubbleButton>}</View>}
     </Screen>
   );
+}
+
+function FilterGroup({ label, options, value, onChange }: { label: string; options: string[]; value: string; onChange: (value: string) => void }) {
+  const colors = useColors();
+  return <View style={local.filterGroup}><Text style={{ color: colors.mutedForeground, fontSize: 12, fontWeight: '800', marginBottom: 7 }}>{label}</Text><View style={local.filterOptions}>{options.map(option => <BubbleButton key={option} onPress={() => onChange(option)} style={[local.filterOption, { backgroundColor: value === option ? colors.primary : colors.secondary }]}><Text style={{ color: value === option ? colors.primaryForeground : colors.secondaryForeground, fontSize: 12, fontWeight: '800' }}>{option}</Text></BubbleButton>)}</View></View>;
 }
 
 function HobbyCard({ hobby, colors, saved, onSave, onOpen }: { hobby: Hobby; colors: ReturnType<typeof useColors>; saved: boolean; onSave: () => void; onOpen: () => void }) {
@@ -125,6 +204,13 @@ function ActivityCard({ activity, colors, onStart }: { activity: Activity; color
 const local = StyleSheet.create({
   segment: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: 17, marginBottom: 10 },
   segmentButton: { flex: 1, paddingVertical: 11, borderRadius: 13, alignItems: 'center' },
+  filterToggle: { minHeight: 45, borderWidth: 1, borderRadius: 15, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', marginBottom: 11 },
+  filterPanel: { borderWidth: 1, borderRadius: 18, padding: 13, marginBottom: 12 },
+  filterGroup: { marginBottom: 12 },
+  filterOptions: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
+  filterOption: { paddingHorizontal: 10, paddingVertical: 8, borderRadius: 12 },
+  clearFilters: { alignSelf: 'flex-start', paddingVertical: 5 },
+  showAll: { borderWidth: 1.5, borderRadius: 15, padding: 14, alignItems: 'center', marginBottom: 12 },
   cta: { marginTop: 17, borderRadius: 14, padding: 13, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   heading: { fontSize: 21, fontWeight: '800', marginTop: 11, marginBottom: 12 },
   visualCard: { padding: 12 },

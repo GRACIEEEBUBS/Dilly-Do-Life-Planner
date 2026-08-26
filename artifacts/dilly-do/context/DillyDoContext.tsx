@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import React, { createContext, ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 import { ImageSourcePropType, Platform } from 'react-native';
+import { additionalActivitySeeds, additionalHobbySeeds, catalogInstructions, catalogMaterials } from '../data/activityCatalog';
 
 export type Task = {
   id: string;
@@ -32,21 +33,19 @@ export type Project = {
 export type JournalEntry = { id: string; title: string; body: string; mood: string; date: string; tags?: string[] };
 export type BucketItem = { id: string; title: string; category: string; completed: boolean; deadline?: string; notes?: string };
 export type Hobby = {
-  id: string; name: string; reason: string; difficulty: string; time: string; cost: string; icon: string; tags: string[]; indoor: boolean; group: boolean;
-  image?: ImageSourcePropType; materials?: string[]; instructions?: string[];
+  id: string; name: string; reason: string; difficulty: string; time: string; cost: string; icon: string; tags: string[]; indoor: boolean; group: boolean; category?: string;
+  image?: ImageSourcePropType; materials?: string[]; instructions?: string[]; details?: string; beginnerFriendly?: boolean; relatedIds?: string[];
 };
 export type Activity = {
   id: string; name: string; description: string; category: string; time: string; cost: string; indoor: boolean; group: boolean; icon: string;
-  image?: ImageSourcePropType; materials?: string[]; instructions?: string[];
+  image?: ImageSourcePropType; materials?: string[]; instructions?: string[]; details?: string; difficulty?: string; beginnerFriendly?: boolean; tags?: string[]; relatedIds?: string[];
 };
 export type RoutineStep = { id: string; title: string; minutes: number; completed: boolean };
 export type Routine = { id: string; name: string; wakeTime: string; reminder: boolean; notificationId?: string; steps: RoutineStep[] };
 export type FocusSettings = { enabled: boolean; minutes: number; message: string };
-export type ProFeature = 'unlimitedProjects' | 'advancedThemes' | 'aiGuidance' | 'routineLibrary';
-
 type State = {
   tasks: Task[]; projects: Project[]; journal: JournalEntry[]; bucket: BucketItem[]; savedHobbies: string[];
-  displayName: string; theme: string; isPro: boolean; routines: Routine[]; focusSettings: FocusSettings;
+  displayName: string; theme: string; routines: Routine[]; focusSettings: FocusSettings;
 };
 const ThemeContext = createContext<string>('classic');
 
@@ -93,7 +92,6 @@ if (Platform.OS !== 'web') {
 const starter: State = {
   displayName: 'Gracie',
   theme: 'auto',
-  isPro: false,
   tasks: [
     { id: 'welcome-1', title: 'Make today feel a little easier', date: today, time: '10:30', category: 'Personal', priority: 'medium', completed: false, notes: 'Start with one small thing.' },
     { id: 'welcome-2', title: 'Take a proper break', date: today, time: '15:00', category: 'Relaxation', priority: 'low', completed: false },
@@ -106,7 +104,7 @@ const starter: State = {
   focusSettings: { enabled: false, minutes: 25, message: 'A little quiet space for what matters.' },
 };
 
-const hobbies: Hobby[] = [
+const starterHobbies: Hobby[] = [
   { id: 'pizza-making', name: 'Pizza making', reason: 'Turn a quiet afternoon into a warm, hands-on project with a delicious finish.', difficulty: 'Medium', time: '90 min', cost: '$5–15', icon: 'restaurant-outline', tags: ['creative', 'indoor', 'making', 'practical', 'long-term'], indoor: true, group: true, image: pizzaImage, materials: ['Pizza dough or flour and yeast', 'Tomato sauce', 'Cheese', 'Your favorite toppings', 'Baking tray or pizza stone'], instructions: ['Set the oven as hot as it safely goes and prepare your tray.', 'Stretch the dough gently into a round; it does not need to be perfect.', 'Spread a thin layer of sauce, then add cheese and a few toppings.', 'Bake until the crust is golden and the cheese is bubbling.', 'Let it cool briefly, slice, and write down one topping idea for next time.'] },
   { id: 'h1', name: 'Mini painting', reason: 'A creative, low-pressure way to make something with your hands.', difficulty: 'Easy', time: '20–45 min', cost: 'Under $10', icon: 'color-palette-outline', tags: ['creative', 'indoor', 'alone', 'short'], indoor: true, group: false, image: curatedImages.painting },
   { id: 'h2', name: 'Air-dry clay', reason: 'Perfect for tactile making when you want a small win quickly.', difficulty: 'Easy', time: '30–60 min', cost: '$5–15', icon: 'shapes-outline', tags: ['creative', 'indoor', 'alone', 'making'], indoor: true, group: false, image: curatedImages.clay },
@@ -120,7 +118,7 @@ const hobbies: Hobby[] = [
   { id: 'h10', name: 'Collage', reason: 'Turn scraps and old magazines into something entirely yours.', difficulty: 'Easy', time: '30–60 min', cost: 'Free', icon: 'albums-outline', tags: ['creative', 'indoor', 'alone', 'making'], indoor: true, group: false, image: curatedImages.collage },
   { id: 'h11', name: 'Dance practice', reason: 'A joyful movement hobby with no special equipment needed.', difficulty: 'Easy', time: '20–40 min', cost: 'Free', icon: 'musical-notes-outline', tags: ['movement', 'indoor', 'social'], indoor: true, group: true, image: curatedImages.dance },
 ];
-const activities: Activity[] = [
+const starterActivities: Activity[] = [
   { id: 'pizza-night', name: 'Make pizza from scratch', description: 'A cozy, hands-on kitchen project that ends in a meal you can share.', category: 'Cooking', time: '90 min', cost: '$5–15', indoor: true, group: true, icon: 'restaurant-outline', image: pizzaImage, materials: ['Dough', 'Sauce', 'Cheese', 'Toppings'], instructions: ['Prepare the dough and toppings.', 'Build a simple pizza.', 'Bake until golden and bubbling.', 'Enjoy it while it is warm.'] },
   { id: 'a1', name: 'Make a cozy drink flight', description: 'Choose three flavors from what you already have and taste-test them.', category: 'Creative', time: '20 min', cost: 'Free', indoor: true, group: false, icon: 'cafe-outline', image: curatedImages.drink },
   { id: 'a2', name: 'Neighborhood photo walk', description: 'Pick a color and photograph five things that match it.', category: 'Outdoors', time: '30 min', cost: 'Free', indoor: false, group: false, icon: 'camera-outline', image: curatedImages.photo },
@@ -133,6 +131,44 @@ const activities: Activity[] = [
   { id: 'a9', name: 'Stretch and reset', description: 'A gentle ten-minute movement break with slow breathing.', category: 'Movement', time: '10 min', cost: 'Free', indoor: true, group: false, icon: 'body-outline', image: curatedImages.movement },
 ];
 
+const catalogImage = (category: string): ImageSourcePropType => {
+  if (category === 'Creative') return curatedImages.painting;
+  if (category === 'Music') return curatedImages.music;
+  if (category === 'Nature & Outdoors') return curatedImages.nature;
+  if (category === 'Food') return curatedImages.baking;
+  if (category === 'Learning') return curatedImages.paper;
+  if (category === 'Active') return curatedImages.movement;
+  if (category === 'Relaxing') return curatedImages.reading;
+  if (category === 'Social') return curatedImages.friends;
+  return curatedImages.garden;
+};
+
+const hobbies: Hobby[] = [
+  ...starterHobbies,
+  ...additionalHobbySeeds.map(seed => ({
+    ...seed,
+    reason: `${seed.name} is a low-pressure ${seed.category.toLowerCase()} hobby you can begin with a simple first session and return to whenever you want a change of pace.`,
+    image: catalogImage(seed.category),
+    materials: catalogMaterials(seed.category),
+    instructions: catalogInstructions(seed.name, seed.category),
+    details: `A beginner-friendly way to explore ${seed.name.toLowerCase()} without needing a perfect setup.`,
+    beginnerFriendly: seed.difficulty === 'Beginner',
+  })),
+];
+
+const activities: Activity[] = [
+  ...starterActivities,
+  ...additionalActivitySeeds.map(seed => ({
+    ...seed,
+    description: `Try ${seed.name.toLowerCase()} as a small ${seed.category.toLowerCase()} reset with an easy first step.`,
+    image: catalogImage(seed.category),
+    materials: catalogMaterials(seed.category),
+    instructions: catalogInstructions(seed.name, seed.category),
+    details: `This is a practical, beginner-friendly invitation to explore ${seed.name.toLowerCase()} and notice what you enjoy.`,
+    beginnerFriendly: seed.difficulty === 'Beginner',
+  })),
+];
+
 type ContextValue = State & {
   loading: boolean; today: string; hobbies: Hobby[]; activities: Activity[]; notificationSupported: boolean;
   addTask: (task: Omit<Task, 'id'>) => string; updateTask: (id: string, task: Partial<Omit<Task, 'id'>>) => void; toggleTask: (id: string) => void; deleteTask: (id: string) => void; duplicateTask: (id: string) => void;
@@ -140,7 +176,7 @@ type ContextValue = State & {
   addJournal: (entry: Omit<JournalEntry, 'id'>) => void; deleteJournal: (id: string) => void; toggleBucket: (id: string) => void; addBucket: (title: string) => void; saveHobby: (id: string) => void; setDisplayName: (name: string) => void; setTheme: (theme: string) => void;
   addRoutine: (name: string, wakeTime: string) => void; updateRoutine: (id: string, routine: Partial<Omit<Routine, 'id'>>) => void; deleteRoutine: (id: string) => void; addRoutineStep: (routineId: string, title: string, minutes: number) => void; toggleRoutineStep: (routineId: string, stepId: string) => void; setFocusSettings: (settings: Partial<FocusSettings>) => void;
   requestNotificationPermission: () => Promise<boolean>; scheduleTaskReminder: (task: Task) => Promise<boolean>; cancelTaskReminder: (task: Task) => Promise<void>; scheduleRoutineReminder: (routine: Routine) => Promise<boolean>; cancelRoutineReminder: (routine: Routine) => Promise<void>;
-  hasProAccess: (feature: ProFeature) => boolean; generateCrazyDay: () => void;
+  generateCrazyDay: () => void;
 };
 const Ctx = createContext<ContextValue | null>(null);
 const id = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -231,7 +267,6 @@ export function DillyDoProvider({ children }: { children: ReactNode }) {
     toggleRoutineStep: (routineId, stepId) => update(s => ({ ...s, routines: s.routines.map(routine => routine.id === routineId ? { ...routine, steps: routine.steps.map(step => step.id === stepId ? { ...step, completed: !step.completed } : step) } : routine) })),
     setFocusSettings: settings => update(s => ({ ...s, focusSettings: { ...s.focusSettings, ...settings } })),
     requestNotificationPermission, scheduleTaskReminder, cancelTaskReminder, scheduleRoutineReminder, cancelRoutineReminder,
-    hasProAccess: feature => state.isPro || !['aiGuidance', 'advancedThemes'].includes(feature),
     generateCrazyDay: () => update(s => {
       const choices = activities.slice().sort(() => Math.random() - .5).slice(0, 3);
       const generated = choices.map((activity, index) => ({ id: id(), title: activity.name, date: today, time: index === 0 ? '11:00' : index === 1 ? '15:00' : '18:30', category: activity.category, priority: 'low' as const, completed: false, notes: activity.description, image: activity.image }));

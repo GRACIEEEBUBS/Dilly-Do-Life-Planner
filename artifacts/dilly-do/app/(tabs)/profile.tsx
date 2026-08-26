@@ -10,16 +10,13 @@ const themeOptions: SeasonName[] = ['auto', 'spring', 'summer', 'fall', 'winter'
 
 export default function Profile() {
   const colors = useColors();
-  const { displayName, setDisplayName, theme, setTheme, isPro, projects, bucket, savedHobbies, tasks } = useDillyDo();
+  const { displayName, setDisplayName, theme, setTheme, projects, bucket, savedHobbies, tasks } = useDillyDo();
   const selectedTheme = themeOptions.includes(theme as SeasonName) ? theme as SeasonName : 'classic';
   return <Screen>
     <Header eyebrow="YOUR SPACE" title="Make Dilly Do yours." />
     <Card style={{ backgroundColor: colors.accent, borderColor: colors.accent }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={[local.avatar, { backgroundColor: colors.card }]}><Text style={{ color: colors.primary, fontSize: 22, fontWeight: '800' }}>{displayName[0]?.toUpperCase()}</Text></View><View style={{ marginLeft: 13 }}><Text style={{ color: colors.foreground, fontSize: 19, fontWeight: '700' }}>Hi, {displayName}</Text><Text style={{ color: colors.mutedForeground, marginTop: 3 }}>{isPro ? 'Dilly Do Pro' : 'Classic member'}</Text></View></View>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={[local.avatar, { backgroundColor: colors.card }]}><Text style={{ color: colors.primary, fontSize: 22, fontWeight: '800' }}>{displayName[0]?.toUpperCase()}</Text></View><View style={{ marginLeft: 13 }}><Text style={{ color: colors.foreground, fontSize: 19, fontWeight: '700' }}>Hi, {displayName}</Text><Text style={{ color: colors.mutedForeground, marginTop: 3 }}>Your planner, your pace.</Text></View></View>
       <Field value={displayName} onChangeText={setDisplayName} placeholder="Your name" />
-    </Card>
-    <Card onPress={() => Alert.alert('Dilly Do Pro', isPro ? 'Your subscription status is active.' : 'Pro unlocks optional AI guidance. Purchases and restores will be verified by RevenueCat when the mobile subscription service is connected; until then, these features stay safely locked.')}>
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}><Ionicons name={isPro ? 'sparkles' : 'lock-closed-outline'} size={23} color={colors.primary} /><View style={{ marginLeft: 12, flex: 1 }}><Text style={{ color: colors.foreground, fontWeight: '700' }}>{isPro ? 'Dilly Do Pro active' : 'Dilly Do Pro access'}</Text><Text style={{ color: colors.mutedForeground, marginTop: 4 }}>{isPro ? 'Optional AI guidance is available.' : 'Optional AI guidance stays locked until an entitlement is verified.'}</Text></View><Ionicons name="chevron-forward" size={19} color={colors.mutedForeground} /></View>
     </Card>
     <Text style={[local.heading, { color: colors.foreground }]}>Seasonal themes</Text>
     <Text style={{ color: colors.mutedForeground, lineHeight: 20, marginBottom: 13 }}>Change the atmosphere without changing how Dilly Do works. Auto follows the time of year.</Text>
@@ -29,7 +26,7 @@ export default function Profile() {
     })}</View>
     <Text style={[local.heading, { color: colors.foreground }]}>Your Dilly Do</Text>
     <Card><Stat icon="checkmark-circle-outline" label="Tasks saved" value={String(tasks.length)} /><Stat icon="folder-open-outline" label="Projects" value={String(projects.length)} /><Stat icon="heart-outline" label="Saved hobbies" value={String(savedHobbies.length)} /><Stat icon="trophy-outline" label="Bucket list" value={String(bucket.length)} /></Card>
-    <Card onPress={() => Alert.alert('Privacy', 'Journal entries are stored locally on this device and are not public. AI content is sent only when you explicitly choose optional AI guidance.') }><View style={{ flexDirection: 'row', alignItems: 'center' }}><Ionicons name="shield-checkmark-outline" size={23} color={colors.primary} /><View style={{ marginLeft: 12, flex: 1 }}><Text style={{ color: colors.foreground, fontWeight: '700' }}>Privacy & permissions</Text><Text style={{ color: colors.mutedForeground, marginTop: 4 }}>Review how Dilly Do uses your data</Text></View><Ionicons name="chevron-forward" size={19} color={colors.mutedForeground} /></View></Card>
+    <Card onPress={() => Alert.alert('Privacy', 'Your tasks, journal, saved hobbies, and themes are stored locally on this device. An AI request is sent only when you choose Refine with AI.') }><View style={{ flexDirection: 'row', alignItems: 'center' }}><Ionicons name="shield-checkmark-outline" size={23} color={colors.primary} /><View style={{ marginLeft: 12, flex: 1 }}><Text style={{ color: colors.foreground, fontWeight: '700' }}>Privacy & permissions</Text><Text style={{ color: colors.mutedForeground, marginTop: 4 }}>Review how Dilly Do uses your data</Text></View><Ionicons name="chevron-forward" size={19} color={colors.mutedForeground} /></View></Card>
   </Screen>;
 }
 
