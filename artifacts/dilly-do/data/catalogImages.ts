@@ -52,10 +52,20 @@ const images = {
   calendar: require('../assets/images/catalog/user/IMG_1413_1787747572703.jpeg'),
   sewing: require('../assets/images/catalog/user/IMG_1403_1787747572703.jpeg'),
   calligraphy: require('../assets/images/catalog/user/IMG_1398_1787747614944.jpeg'),
+  berries: require('../assets/images/catalog/user/IMG_1483_1787748257138.jpeg'),
+  rockClimbing: require('../assets/images/catalog/user/IMG_1484_1787748257138.jpeg'),
+  clothingDesign: require('../assets/images/catalog/user/IMG_1485_1787748257138.jpeg'),
+  firstAid: require('../assets/images/catalog/user/IMG_1486_1787748257139.jpeg'),
+  colourByNumber: require('../assets/images/catalog/user/IMG_1487_1787748257139.jpeg'),
 } as const;
 
 export function catalogImageFor(name: string, _category = ''): ImageSourcePropType | undefined {
   const value = name.toLowerCase();
+  if (value.includes('berry')) return images.berries;
+  if (value.includes('rock climb') || value.includes('climbing')) return images.rockClimbing;
+  if (value.includes('design clothing') || value.includes('clothing design')) return images.clothingDesign;
+  if (value.includes('first aid') || value.includes('first-aid')) return images.firstAid;
+  if (value.includes('colour by number') || value.includes('color by number')) return images.colourByNumber;
   if (value.includes('piano')) return images.piano;
   if (value.includes('chess')) return images.chess;
   if (value.includes('vlog')) return images.vlogging;

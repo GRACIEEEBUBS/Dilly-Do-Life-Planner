@@ -110,6 +110,11 @@ const starter: State = {
 
 const materialsFor = (name: string): string[] => {
   const value = name.toLowerCase();
+  if (value.includes('berry')) return ['Basket or shallow container', 'Sun protection', 'Water', 'Comfortable shoes', 'A way to check which berries are ripe'];
+  if (value.includes('rock climb') || value.includes('climbing')) return ['Climbing gym or supervised climbing area', 'Harness and climbing shoes', 'Belay equipment from the facility', 'Water', 'Qualified instructor or experienced belayer'];
+  if (value.includes('design clothing') || value.includes('clothing design')) return ['Sketchbook or fashion templates', 'Pencil and eraser', 'Colored pencils or markers', 'Ruler', 'Fabric swatches (optional)'];
+  if (value.includes('first aid') || value.includes('first-aid')) return ['First-aid box or pouch', 'Plasters and sterile dressings', 'Disposable gloves', 'Antiseptic wipes', 'Emergency contact and local guidance'];
+  if (value.includes('colour by number') || value.includes('color by number')) return ['Colour-by-number page or canvas', 'Numbered paints or colored pencils', 'Small brushes or pencils', 'Water cup', 'Paper towel'];
   if (value.includes('piano')) return ['Piano or keyboard', 'A comfortable bench or chair', 'One beginner-friendly song'];
   if (value.includes('chess')) return ['Chess board and pieces', 'A clear table', 'Chess clock (optional)', 'Notebook (optional)'];
   if (value.includes('vlog')) return ['Phone or camera', 'Small tripod or steady surface', 'One simple idea', 'Charger or spare battery'];
@@ -320,6 +325,14 @@ const tutorialFor = (name: string): Tutorial => {
     details: 'A bulletin board works best when it mixes useful reminders with a few joyful things. Leave open space so it can keep changing.',
     instructions: ['Choose a board location away from heat, moisture, and a busy walkway.', 'Gather photos, notes, calendar pieces, clips, pins, and an optional border.', 'Lay everything on the floor first and group items by purpose or color.', 'Place the largest memory or heading first, then balance smaller pieces around it.', 'Secure paper with push pins or clips; avoid overloading one area.', 'Add a small “next” space for current reminders and a “memory” space for keepsakes.', 'Check the board monthly, remove outdated notes, and recycle anything no longer useful.'],
   };
+  if (value.includes('first aid') || value.includes('first-aid')) return {
+    details: 'A first-aid kit is most useful when it is easy to find and checked regularly. Learn hands-on skills from a qualified local course, and call emergency services for serious or uncertain injuries.',
+    instructions: ['Take a recognized first-aid course or use guidance from a trusted health service; do not rely on this activity alone for emergencies.', 'Sort the kit into simple groups such as wound care, gloves, cold packs, and personal medicines.', 'Check expiry dates, packaging, allergies, and household needs before adding anything.', 'Add emergency contacts, local emergency numbers, and a small instruction card.', 'Practice calling for help, putting on gloves, and finding the supplies without opening sterile packaging unnecessarily.', 'Store the kit somewhere dry, visible, and reachable, while keeping medicines and sharp items safely away from young children.', 'Review the kit after every use and on a regular schedule, replacing expired or missing supplies.'],
+  };
+  if (value.includes('rock climb') || value.includes('climbing')) return {
+    details: 'Indoor climbing should happen at a supervised facility with properly fitted equipment. A qualified instructor or trained belayer must handle safety systems; never climb or belay alone.',
+    instructions: ['Book an induction or beginner lesson and tell the instructor that you are new.', 'Check the harness fit, climbing shoes, and facility rules with staff before climbing.', 'Warm up your hands, shoulders, and legs with gentle movement.', 'Start on an easy route and use your legs more than pulling hard with your arms.', 'Climb only while the safety system is actively managed by trained staff or a qualified belayer.', 'Come down when you feel tired, shaky, or uncomfortable, and rest between attempts.', 'Return equipment as instructed and report any damaged gear or unsafe condition immediately.'],
+  };
   return {
     details: 'Keep this activity simple, safe, and sized to the time you have. Gather what you need first, then take a short break before deciding whether to continue.',
     instructions: ['Choose a clear surface and gather the listed materials.', 'Set a short timer and begin with the smallest visible step.', 'Work slowly enough to notice mistakes before they become difficult to fix.', 'Pause halfway to tidy the space and check how the activity feels.', 'Finish one small section rather than starting several unfinished sections.', 'Clean tools and return unused materials to storage.', 'Write down what you would change or repeat next time.'],
@@ -389,6 +402,11 @@ const curatedHobbies: Hobby[] = [
    makeHobby({ id: 'knitting', name: 'Knitting', reason: 'Practice a few calm rows and let the rhythm of the stitches do the work.', difficulty: 'Medium', time: '30–90 min', cost: 'Under $20', icon: 'hand-left-outline', tags: ['creative', 'indoor', 'calm'], indoor: true, group: false }),
    makeHobby({ id: 'sewing', name: 'Sewing', reason: 'Make or mend one small thing with fabric, thread, and a steady pace.', difficulty: 'Medium', time: '45–90 min', cost: 'Under $20', icon: 'cut-outline', tags: ['creative', 'indoor', 'making'], indoor: true, group: false }),
    makeHobby({ id: 'calligraphy', name: 'Calligraphy', reason: 'Practice beautiful letters slowly, focusing on pressure, spacing, and consistency.', difficulty: 'Easy', time: '20–45 min', cost: 'Under $10', icon: 'create-outline', tags: ['creative', 'indoor', 'calm'], indoor: true, group: false }),
+   makeHobby({ id: 'berry-picking', name: 'Berry picking', reason: 'Spend a sunny hour gathering ripe berries from a safe, known farm or picking spot.', difficulty: 'Easy', time: '60–120 min', cost: 'Under $20', icon: 'nutrition-outline', tags: ['outdoor', 'nature', 'food', 'social'], indoor: false, group: true }),
+   makeHobby({ id: 'rock-climbing', name: 'Rock climbing', reason: 'Try a beginner route at a supervised climbing gym and build confidence one hold at a time.', difficulty: 'Medium', time: '60–120 min', cost: 'Under $40', icon: 'trending-up-outline', tags: ['movement', 'indoor', 'social', 'learning'], indoor: true, group: true }),
+   makeHobby({ id: 'design-clothing', name: 'Design clothing', reason: 'Sketch outfits, experiment with shapes, and turn a clothing idea into a small collection.', difficulty: 'Easy', time: '30–90 min', cost: 'Free', icon: 'shirt-outline', tags: ['creative', 'indoor', 'fashion'], indoor: true, group: false }),
+   makeHobby({ id: 'first-aid-kit', name: 'Learn first aid and make a kit', reason: 'Build practical confidence with a recognized lesson and an organized household first-aid kit.', difficulty: 'Medium', time: '45–90 min', cost: 'Under $20', icon: 'medkit-outline', tags: ['learning', 'practical', 'indoor'], indoor: true, group: false }),
+   makeHobby({ id: 'colour-by-number', name: 'Colour by number', reason: 'Follow a numbered palette through a detailed page and enjoy a calm, guided finish.', difficulty: 'Easy', time: '30–90 min', cost: 'Under $20', icon: 'color-palette-outline', tags: ['creative', 'indoor', 'calm'], indoor: true, group: false }),
 ];
 
 const curatedActivities: Activity[] = [
@@ -444,6 +462,11 @@ const curatedActivities: Activity[] = [
    makeActivity({ id: 'knit-a-few-rows', name: 'Knit a few rows', description: 'Practice a calm knitting rhythm and make a few rows of a simple project.', category: 'Making', time: '30–90 min', cost: 'Under $20', indoor: true, group: false, icon: 'hand-left-outline' }),
    makeActivity({ id: 'sew-something-small', name: 'Sew something small', description: 'Make or mend one small thing with fabric, thread, and a steady pace.', category: 'Making', time: '45–90 min', cost: 'Under $20', indoor: true, group: false, icon: 'cut-outline' }),
    makeActivity({ id: 'practice-calligraphy', name: 'Practice calligraphy', description: 'Practice beautiful letters slowly, focusing on pressure, spacing, and consistency.', category: 'Creative', time: '20–45 min', cost: 'Under $10', indoor: true, group: false, icon: 'create-outline' }),
+   makeActivity({ id: 'go-berry-picking', name: 'Go berry picking', description: 'Spend a sunny hour gathering ripe berries from a safe, known farm or picking spot.', category: 'Outdoors', time: '60–120 min', cost: 'Under $20', indoor: false, group: true, icon: 'nutrition-outline' }),
+   makeActivity({ id: 'try-rock-climbing', name: 'Try rock climbing', description: 'Try a beginner route at a supervised climbing gym and build confidence one hold at a time.', category: 'Movement', time: '60–120 min', cost: 'Under $40', indoor: true, group: true, icon: 'trending-up-outline' }),
+   makeActivity({ id: 'design-an-outfit', name: 'Design clothing', description: 'Sketch outfits, experiment with shapes, and turn a clothing idea into a small collection.', category: 'Creative', time: '30–90 min', cost: 'Free', indoor: true, group: false, icon: 'shirt-outline' }),
+   makeActivity({ id: 'learn-first-aid-and-make-a-kit', name: 'Learn first aid and make a kit', description: 'Build practical confidence with a recognized lesson and an organized household first-aid kit.', category: 'Learning', time: '45–90 min', cost: 'Under $20', indoor: true, group: false, icon: 'medkit-outline' }),
+   makeActivity({ id: 'colour-by-number-page', name: 'Colour by number', description: 'Follow a numbered palette through a detailed page and enjoy a calm, guided finish.', category: 'Creative', time: '30–90 min', cost: 'Under $20', indoor: true, group: false, icon: 'color-palette-outline' }),
 ];
 
 type ContextValue = State & {
