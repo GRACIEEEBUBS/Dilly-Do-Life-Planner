@@ -23,6 +23,21 @@ const images = {
   makeup: require('../assets/images/catalog/user/IMG_1435_1787741103932.jpeg'),
   nails: require('../assets/images/catalog/user/IMG_1436_1787741103932.jpeg'),
   slime: require('../assets/images/catalog/user/IMG_1438_1787741103932.jpeg'),
+  altoid: require('../assets/images/catalog/user/IMG_1450_1787741626340.jpeg'),
+  stickers: require('../assets/images/catalog/user/IMG_1449_1787741626341.jpeg'),
+  tanning: require('../assets/images/catalog/user/IMG_1448_1787741626341.jpeg'),
+  scrub: require('../assets/images/catalog/user/IMG_1447_1787741626341.jpeg'),
+  selfcare: require('../assets/images/catalog/user/IMG_1444_1787741626341.jpeg'),
+  reading: require('../assets/images/catalog/user/IMG_1443_1787741626341.jpeg'),
+  gym: require('../assets/images/catalog/user/IMG_1442_1787741626341.jpeg'),
+  yoga: require('../assets/images/catalog/user/IMG_1441_1787741626341.jpeg'),
+  journaling: require('../assets/images/catalog/user/IMG_1440_1787741626341.jpeg'),
+  pillows: require('../assets/images/catalog/user/IMG_1451_1787741810292.jpeg'),
+  flags: require('../assets/images/catalog/user/IMG_1453_1787741810292.jpeg'),
+  frames: require('../assets/images/catalog/user/IMG_1454_1787741810291.jpeg'),
+  bookmarks: require('../assets/images/catalog/user/IMG_1452_1787741810292.jpeg'),
+  squishies: require('../assets/images/catalog/user/IMG_1456_1787741971759.jpeg'),
+  bulletin: require('../assets/images/catalog/user/IMG_1457_1787742060581.jpeg'),
 } as const;
 
 export function catalogImageFor(name: string, _category = ''): ImageSourcePropType | undefined {
@@ -43,6 +58,21 @@ export function catalogImageFor(name: string, _category = ''): ImageSourcePropTy
   if (value.includes('makeup')) return images.makeup;
   if (value.includes('nail')) return images.nails;
   if (value.includes('slime')) return images.slime;
+  if (value.includes('altoid') || /(^|\s)tin(s)?(\s|$)/.test(value)) return images.altoid;
+  if (value.includes('sticker')) return images.stickers;
+  if (value.includes('tan')) return images.tanning;
+  if (value.includes('scrub')) return images.scrub;
+  if (value.includes('self-care') || value.includes('self care')) return images.selfcare;
+  if (value.includes('read')) return images.reading;
+  if (value.includes('gym') || value.includes('workout')) return images.gym;
+  if (value.includes('yoga')) return images.yoga;
+  if (value.includes('journal')) return images.journaling;
+  if (value.includes('pillow')) return images.pillows;
+  if (value.includes('name flag') || value.includes('felt flag')) return images.flags;
+  if (value.includes('picture frame') || value.includes('painted frame')) return images.frames;
+  if (value.includes('bookmark')) return images.bookmarks;
+  if (value.includes('squish')) return images.squishies;
+  if (value.includes('bulletin board')) return images.bulletin;
   if (value.includes('paint')) return images.painting;
   if (value.includes('draw')) return images['face-drawing'];
   if (value.includes('garden') || value.includes('plant')) return images.garden;

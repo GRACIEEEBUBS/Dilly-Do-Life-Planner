@@ -255,7 +255,7 @@ function HobbyCard({ hobby, colors, saved, onSave, onOpen }: { hobby: Hobby; col
 
 function HobbyDetail({ hobby, colors, saved, onClose, onSave, onAdd }: { hobby: Hobby; colors: ReturnType<typeof useColors>; saved: boolean; onClose: () => void; onSave: () => void; onAdd: () => void }) {
   const steps = hobby.instructions ?? ['Gather what you already have.', `Set a ${hobby.time.toLowerCase()} timer.`, 'Make the simplest version, without aiming for perfect.'];
-  const isRecipe = /cook|bake|pizza|cookie|cinnamon/i.test(`${hobby.name} ${hobby.category ?? ''}`);
+  const isRecipe = /cook|bake|pizza|cookie|cinnamon|scrub/i.test(`${hobby.name} ${hobby.category ?? ''}`);
   return <Card style={{ backgroundColor: colors.secondary, borderColor: colors.secondary }}>
     {hobby.doodle || hobby.image ? <VisualImage source={hobby.image} doodle={hobby.doodle} style={local.detailImage} icon={hobby.icon as keyof typeof Ionicons.glyphMap} /> : null}
     <View style={[styles.row, hobby.doodle || hobby.image ? { marginTop: 15 } : undefined]}><Ionicons name={hobby.icon as keyof typeof Ionicons.glyphMap} size={28} color={colors.primary} /><Text style={[local.detailTitle, { color: colors.foreground }]}>{hobby.name}</Text><IconButton name="close-circle" onPress={onClose} color={colors.mutedForeground} /></View>
@@ -273,7 +273,7 @@ function ActivityCard({ activity, colors, onStart, onOpen }: { activity: Activit
 
 function ActivityDetail({ activity, colors, onClose, onAdd }: { activity: Activity; colors: ReturnType<typeof useColors>; onClose: () => void; onAdd: () => void }) {
   const steps = activity.instructions ?? ['Choose the simplest version.', 'Gather what you already have.', 'Start with a short, low-pressure session.'];
-  const isRecipe = /cook|bake|pizza|cookie|cinnamon/i.test(`${activity.name} ${activity.category}`);
+  const isRecipe = /cook|bake|pizza|cookie|cinnamon|scrub/i.test(`${activity.name} ${activity.category}`);
   return <Card><VisualImage source={activity.image} doodle={activity.doodle} style={local.detailImage} /><View style={[styles.row, { marginTop: 14 }]}><Text style={[local.detailTitle, { color: colors.foreground }]}>{activity.name}</Text><IconButton name="close-circle" onPress={onClose} /></View><Text style={{ color: colors.mutedForeground, lineHeight: 21, marginTop: 9 }}>{activity.description}</Text><Text style={[local.stepHeading, { color: colors.foreground }]}>Materials & estimated price</Text><Text style={{ color: colors.foreground, lineHeight: 21 }}>{(activity.materials ?? []).map(material => `• ${material}`).join('\n')}</Text><Text style={{ color: colors.mutedForeground, marginTop: 6 }}>Estimated price: {activity.cost}</Text><Text style={[local.stepHeading, { color: colors.foreground }]}>{isRecipe ? 'Recipe & tutorial' : 'Step-by-step tutorial'}</Text><Text style={{ color: colors.foreground, lineHeight: 22 }}>{steps.map((step, index) => `${index + 1}. ${step}`).join('\n')}</Text><BubbleButton onPress={onAdd} style={[local.startButton, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, textAlign: 'center', fontWeight: '900' }}>Add to my schedule</Text></BubbleButton></Card>;
 }
 
