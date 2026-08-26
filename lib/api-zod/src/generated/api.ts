@@ -35,3 +35,36 @@ export const CreateAiPlanResponse = zod.object({
 })
 
 
+/**
+ * @summary Generate fresh hobby or activity ideas
+ */
+export const createAiIdeasBodyPreferencesMax = 1500;
+
+export const createAiIdeasBodyExcludeMax = 100;
+
+
+
+export const CreateAiIdeasBody = zod.object({
+  "mode": zod.enum(['hobbies', 'activities']),
+  "preferences": zod.string().max(createAiIdeasBodyPreferencesMax),
+  "exclude": zod.array(zod.string()).max(createAiIdeasBodyExcludeMax)
+})
+
+export const CreateAiIdeasResponse = zod.object({
+  "ideas": zod.array(zod.object({
+  "name": zod.string(),
+  "description": zod.string(),
+  "category": zod.string(),
+  "time": zod.string(),
+  "difficulty": zod.string(),
+  "cost": zod.string(),
+  "indoor": zod.boolean(),
+  "group": zod.boolean(),
+  "tags": zod.array(zod.string()),
+  "materials": zod.array(zod.string()),
+  "instructions": zod.array(zod.string())
+})),
+  "provider": zod.enum(['openai'])
+})
+
+

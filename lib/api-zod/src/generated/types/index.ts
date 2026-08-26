@@ -7,6 +7,11 @@
  */
 
 export * from './aiError';
+export * from './aiIdea';
+export * from './aiIdeasRequest';
+export * from './aiIdeasRequestMode';
+export * from './aiIdeasResponse';
+export * from './aiIdeasResponseProvider';
 export * from './aiPlanRequest';
 export * from './aiPlanResponse';
 export * from './aiPlanResponseProvider';

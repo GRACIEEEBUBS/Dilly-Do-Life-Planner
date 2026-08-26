@@ -63,6 +63,48 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AiError"
+        "429":
+          description: Idea generation rate limit reached
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiError"
+  /ai/ideas:
+    post:
+      operationId: createAiIdeas
+      tags: [ai]
+      summary: Generate fresh hobby or activity ideas
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiIdeasRequest"
+      responses:
+        "200":
+          description: Fresh ideas generated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiIdeasResponse"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiError"
+        "502":
+          description: AI provider unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiError"
+        "503":
+          description: AI has not been configured
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiError"
 components:
   schemas:
     HealthStatus:
@@ -92,6 +134,56 @@ components:
       required:
         - plan
         - provider
+    AiIdeasRequest:
+      type: object
+      properties:
+        mode:
+          type: string
+          enum: [hobbies, activities]
+        preferences:
+          type: string
+          maxLength: 1500
+        exclude:
+          type: array
+          maxItems: 100
+          items:
+            type: string
+      required:
+        - mode
+        - preferences
+        - exclude
+    AiIdea:
+      type: object
+      properties:
+        name: { type: string }
+        description: { type: string }
+        category: { type: string }
+        time: { type: string }
+        difficulty: { type: string }
+        cost: { type: string }
+        indoor: { type: boolean }
+        group: { type: boolean }
+        tags:
+          type: array
+          items: { type: string }
+        materials:
+          type: array
+          items: { type: string }
+        instructions:
+          type: array
+          items: { type: string }
+      required: [name, description, category, time, difficulty, cost, indoor, group, tags, materials, instructions]
+    AiIdeasResponse:
+      type: object
+      properties:
+        ideas:
+          type: array
+          items:
+            $ref: "#/components/schemas/AiIdea"
+        provider:
+          type: string
+          enum: [openai]
+      required: [ideas, provider]
     AiError:
       type: object
       properties:

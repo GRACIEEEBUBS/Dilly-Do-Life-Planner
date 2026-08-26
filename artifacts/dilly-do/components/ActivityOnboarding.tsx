@@ -1,13 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ImageSourcePropType, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DoodleScene } from '@/components/DoodleIllustration';
 import { Field, VisualImage } from '@/components/ui';
 import { useDillyDo } from '@/context/DillyDoContext';
 import { useColors } from '@/hooks/useColors';
 
-type Choice = { id: string; name: string; detail: string; doodle?: DoodleScene };
+type Choice = { id: string; name: string; detail: string; doodle?: DoodleScene; image?: ImageSourcePropType };
 
 type ActivityOnboardingProps = {
   visible?: boolean;
@@ -26,8 +26,8 @@ export function ActivityOnboarding({ visible, initialSelected, mode = 'onboardin
   const isEdit = mode === 'edit';
   const modalVisible = visible ?? (!loading && !onboardingComplete);
   const choices = useMemo<Choice[]>(() => [
-    ...hobbies.map(item => ({ id: `hobby:${item.id}`, name: item.name, detail: `${item.time} · ${item.difficulty}`, doodle: item.doodle })),
-    ...activities.map(item => ({ id: `activity:${item.id}`, name: item.name, detail: `${item.time} · ${item.category}`, doodle: item.doodle })),
+    ...hobbies.map(item => ({ id: `hobby:${item.id}`, name: item.name, detail: `${item.time} · ${item.difficulty}`, doodle: item.doodle, image: item.image })),
+    ...activities.map(item => ({ id: `activity:${item.id}`, name: item.name, detail: `${item.time} · ${item.category}`, doodle: item.doodle, image: item.image })),
   ], [hobbies, activities]);
   const visibleChoices = choices.filter(item => `${item.name} ${item.detail}`.toLowerCase().includes(query.trim().toLowerCase())).slice(0, query.trim() ? 80 : 36);
   const toggle = (id: string) => setSelected(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id]);
@@ -52,8 +52,8 @@ export function ActivityOnboarding({ visible, initialSelected, mode = 'onboardin
          {visibleChoices.map(item => {
           const active = selected.includes(item.id);
            return <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: active }} accessibilityLabel={`Choose ${item.name}`} key={item.id} onPress={() => toggle(item.id)} style={[local.choice, { backgroundColor: colors.card, borderColor: active ? colors.primary : colors.border }]}>
-             <VisualImage doodle={item.doodle} accessibilityLabel={`${item.name} illustration`} style={local.thumb} />
-             <View style={{ flex: 1, marginTop: 8 }}><Text numberOfLines={3} style={{ color: colors.foreground, fontWeight: '900' }}>{item.name}</Text><Text style={{ color: colors.mutedForeground, fontSize: 12, marginTop: 3 }}>{item.detail}</Text></View>
+             <VisualImage source={item.image} doodle={item.doodle} accessibilityLabel={`${item.name} image`} style={local.thumb} />
+             <View style={{ flex: 1, marginTop: 8 }}><Text numberOfLines={2} style={{ color: colors.foreground, fontWeight: '900', lineHeight: 18 }}>{item.name}</Text><Text numberOfLines={1} style={{ color: colors.mutedForeground, fontSize: 12, marginTop: 3 }}>{item.detail}</Text></View>
              <View style={local.choiceCheck}><Ionicons name={active ? 'checkmark-circle' : 'ellipse-outline'} size={24} color={active ? colors.primary : colors.mutedForeground} /></View>
           </Pressable>;
         })}
@@ -73,7 +73,7 @@ const local = StyleSheet.create({
   copy: { fontSize: 15, lineHeight: 21, marginTop: 9, marginBottom: 16 },
   selectionRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 9, paddingBottom: 16 },
-  choice: { width: '48.5%', minHeight: 164, borderWidth: 1.5, borderRadius: 17, padding: 9, position: 'relative' },
+  choice: { width: '48.5%', minHeight: 158, borderWidth: 1.5, borderRadius: 17, padding: 9, position: 'relative' },
   thumb: { width: '100%', height: 76, borderRadius: 12 },
   choiceCheck: { position: 'absolute', top: 10, right: 10, borderRadius: 14 },
   continueButton: { minHeight: 54, borderRadius: 17, alignItems: 'center', justifyContent: 'center', marginTop: 9 },

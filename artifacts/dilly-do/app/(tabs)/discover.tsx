@@ -1,11 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useColors } from '@/hooks/useColors';
 import { getAutoSeason, seasonLabels } from '@/constants/colors';
 import { Activity, Hobby, useDillyDo } from '@/context/DillyDoContext';
 import { SeasonalTag } from '@/data/activityCatalog';
 import { BubbleButton, Card, Field, Header, IconButton, Pill, Screen, styles, VisualImage } from '@/components/ui';
+import { useCreateAiIdeas } from '@workspace/api-client-react';
+import { getDoodleScene } from '@/components/DoodleIllustration';
 
 type Mode = 'hobbies' | 'activities';
 type FinderOption = { value: string; label: string; tags: string[] };
@@ -99,7 +101,7 @@ type RecommendationProfile = {
   tags: Set<string>;
 };
 
-function buildRecommendationProfile(chosenActivityIds: string[], hobbies: Hobby[], activities: Activity[]): RecommendationProfile {
+function buildRecommendationProfile(chosenActivityIds: string[], hobbies: Hobby[], activities: Activity[], quizAnswers: Record<string, string[]>): RecommendationProfile {
   const selectedItems = chosenActivityIds.reduce<Array<Hobby | Activity>>((items, reference) => {
     const [type, id] = reference.split(':');
     if (type === 'hobby') {
@@ -116,7 +118,7 @@ function buildRecommendationProfile(chosenActivityIds: string[], hobbies: Hobby[
   return {
     selectedReferences: new Set(chosenActivityIds),
     categories: new Set(selectedItems.map(categoryFor)),
-    tags: new Set(selectedItems.flatMap(item => item.tags ?? [])),
+    tags: new Set([...selectedItems.flatMap(item => item.tags ?? []), ...Object.values(quizAnswers).flat()]),
   };
 }
 
@@ -130,7 +132,7 @@ function recommendationScore(item: Hobby | Activity, mode: Mode, profile: Recomm
 }
 
 function prioritizeRecommendations<T extends Hobby | Activity>(items: T[], mode: Mode, profile: RecommendationProfile, currentSeason: SeasonalTag) {
-  if (!profile.selectedReferences.size) return items;
+  if (!profile.selectedReferences.size && !profile.tags.size) return items;
   return items
     .map((item, index) => ({ item, index, score: recommendationScore(item, mode, profile, currentSeason) }))
     .sort((a, b) => b.score - a.score || a.index - b.index)
@@ -141,10 +143,12 @@ export default function Discover() {
   const colors = useColors();
   const currentSeason = getAutoSeason();
   const currentSeasonLabel = currentSeason === 'christmas' ? 'Winter & Christmas' : seasonLabels[currentSeason];
-  const { hobbies, activities, chosenActivityIds, savedHobbies, saveHobby, addTask, today } = useDillyDo();
+  const { hobbies, activities, chosenActivityIds, recommendationAnswers, updateRecommendationAnswers, addGeneratedIdeas, savedHobbies, saveHobby, addTask, today } = useDillyDo();
+  const aiIdeas = useCreateAiIdeas();
   const [query, setQuery] = useState('');
   const [mode, setMode] = useState<Mode>('hobbies');
   const [selectedHobby, setSelectedHobby] = useState<string | null>(null);
+  const [selectedActivity, setSelectedActivity] = useState<string | null>(null);
   const [finderOpen, setFinderOpen] = useState(false);
   const [finderStep, setFinderStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, FinderOption>>({});
@@ -153,7 +157,7 @@ export default function Discover() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [showAll, setShowAll] = useState(false);
 
-  const recommendationProfile = useMemo(() => buildRecommendationProfile(chosenActivityIds, hobbies, activities), [chosenActivityIds, hobbies, activities]);
+  const recommendationProfile = useMemo(() => buildRecommendationProfile(chosenActivityIds, hobbies, activities, recommendationAnswers), [chosenActivityIds, hobbies, activities, recommendationAnswers]);
   const searchHobbies = useMemo(() => hobbies.filter(hobby => searchableText(hobby).includes(query.toLowerCase()) && matchesFilters(hobby, filters)), [hobbies, query, filters]);
   const searchActivities = useMemo(() => activities.filter(activity => searchableText(activity).includes(query.toLowerCase()) && matchesFilters(activity, filters)), [activities, query, filters]);
   const prioritizedHobbies = useMemo(() => prioritizeRecommendations(searchHobbies, 'hobbies', recommendationProfile, currentSeason), [searchHobbies, recommendationProfile, currentSeason]);
@@ -165,6 +169,7 @@ export default function Discover() {
   const hasActiveFilters = Object.values(filters).some(value => !['All', 'Any', 'Either'].includes(value));
   const showingPersonalizedRecommendations = chosenActivityIds.length > 0 && !finderResults && !query.trim() && !hasActiveFilters;
   const chosen = hobbies.find(hobby => hobby.id === selectedHobby);
+  const chosenActivity = activities.find(activity => activity.id === selectedActivity);
   const question = finderQuestions[finderStep];
 
   const beginFinder = () => {
@@ -178,6 +183,7 @@ export default function Discover() {
     const nextAnswers = { ...answers, [question.key]: option };
     setAnswers(nextAnswers);
     if (finderStep === finderQuestions.length - 1) {
+      updateRecommendationAnswers(Object.fromEntries(Object.entries(nextAnswers).map(([key, answer]) => [key, answer.tags])));
       setFinderResults(scoreHobbies(hobbies, nextAnswers));
       setFinderOpen(false);
     } else {
@@ -185,12 +191,37 @@ export default function Discover() {
     }
   };
 
+  const generateMore = () => {
+    const quizPreferences = Object.entries(recommendationAnswers).map(([key, tags]) => `${key}: ${tags.join(', ')}`).join('; ');
+    const selectedPreferences = chosenActivityIds.map(reference => {
+      const item = reference.startsWith('hobby:')
+        ? hobbies.find(hobby => hobby.id === reference.slice(6))
+        : activities.find(activity => activity.id === reference.slice(9));
+      return item ? `${item.name} (${item.category ?? 'hobby'}; ${(item.tags ?? []).join(', ')})` : '';
+    }).filter(Boolean).join('; ');
+    const preferences = [selectedPreferences && `Chosen interests: ${selectedPreferences}`, quizPreferences && `Quiz: ${quizPreferences}`].filter(Boolean).join('. ');
+    const relevantCatalog = mode === 'hobbies' ? hobbies : activities;
+    aiIdeas.mutate({ data: { mode, preferences, exclude: relevantCatalog.slice(0, 100).map(item => item.name) } }, {
+      onSuccess: data => {
+        const ideas = data.ideas.map((idea, index) => ({
+          id: `ai-${Date.now()}-${index}`, name: idea.name, category: idea.category, time: idea.time, difficulty: idea.difficulty, cost: idea.cost,
+          indoor: idea.indoor, group: idea.group, tags: idea.tags, materials: idea.materials, instructions: idea.instructions,
+          icon: 'sparkles-outline', doodle: getDoodleScene(idea.name, idea.category), description: idea.description,
+        }));
+        if (mode === 'hobbies') addGeneratedIdeas(ideas.map(({ description, ...item }) => ({ ...item, reason: description })), []);
+        else addGeneratedIdeas([], ideas);
+        Alert.alert('Fresh ideas added', `Six new ${mode} are now at the top.`);
+      },
+      onError: () => Alert.alert('Fresh ideas are unavailable', 'The built-in catalog still works offline. Please try again later.'),
+    });
+  };
+
   const addHobbyToPlan = (hobby: Hobby) => {
     addTask({ title: `Try ${hobby.name}`, date: today, time: 'Anytime', category: 'Hobby', priority: 'low', completed: false, notes: hobby.reason, doodle: hobby.doodle });
     setSelectedHobby(null);
   };
 
-  return (
+  return (<>
     <Screen>
       <Header eyebrow="DISCOVER" title="Find your next little thing." />
       <Field value={query} onChangeText={setQuery} placeholder="Search hobbies and activities" />
@@ -210,10 +241,9 @@ export default function Discover() {
       {mode === 'hobbies' ? <>
         <Card style={{ backgroundColor: colors.accent, borderColor: colors.accent }}>
           <View style={styles.row}><Ionicons name="sparkles" size={25} color={colors.primary} /><View style={{ marginLeft: 12, flex: 1 }}><Text style={{ color: colors.foreground, fontSize: 17, fontWeight: '900' }}>Hobby Finder</Text><Text style={{ color: colors.mutedForeground, marginTop: 4 }}>Twelve tiny questions, then a short list matched to your energy, time, space, and interests.</Text></View></View>
-           <BubbleButton onPress={beginFinder} style={[local.cta, { backgroundColor: colors.card }]}><Text style={{ color: colors.foreground, fontWeight: '800' }}>{finderResults ? 'Take the quiz again' : 'Find my hobbies'}</Text><Ionicons name="arrow-forward" size={18} color={colors.primary} /></BubbleButton>
+           <BubbleButton onPress={beginFinder} style={[local.cta, { backgroundColor: colors.card }]}><Text style={{ color: colors.foreground, fontWeight: '800' }}>{Object.keys(recommendationAnswers).length ? 'Update my recommendation quiz' : 'Find my hobbies'}</Text><Ionicons name="arrow-forward" size={18} color={colors.primary} /></BubbleButton>
            {finderResults && <BubbleButton onPress={() => setFinderResults(null)} style={{ marginTop: 12 }}><Text style={{ color: colors.accentForeground, fontWeight: '700' }}>Clear quiz results</Text></BubbleButton>}
         </Card>
-        {chosen && <HobbyDetail hobby={chosen} colors={colors} saved={savedHobbies.includes(chosen.id)} onClose={() => setSelectedHobby(null)} onSave={() => saveHobby(chosen.id)} onAdd={() => addHobbyToPlan(chosen)} />}
           <Text style={[local.heading, { color: colors.foreground }]}>{finderResults ? 'Your matches' : showingPersonalizedRecommendations ? 'Picked for you' : 'Hobbies'} · {recommended.length}</Text>
           {!finderResults && <Text style={{ color: colors.mutedForeground, marginTop: -5, marginBottom: 12 }}>{currentSeasonLabel} ideas are gently shown first. Search anytime to explore everything.</Text>}
          {showingPersonalizedRecommendations && <Text style={{ color: colors.mutedForeground, marginTop: -5, marginBottom: 12 }}>Based on your activity choices. Search or filter to explore beyond them.</Text>}
@@ -223,13 +253,18 @@ export default function Discover() {
           <Text style={[local.heading, { color: colors.foreground }]}>{showingPersonalizedRecommendations ? 'Activities picked for you' : 'Activities'} · {prioritizedActivities.length}</Text>
           <Text style={{ color: colors.mutedForeground, marginTop: -5, marginBottom: 12 }}>{currentSeasonLabel} ideas are gently shown first. Search anytime to explore everything.</Text>
          {showingPersonalizedRecommendations && <Text style={{ color: colors.mutedForeground, marginTop: -5, marginBottom: 12 }}>Related to your activity choices. Search or filter to change the mix.</Text>}
-          {prioritizedActivities.length === 0 ? <Card><Text style={{ color: colors.mutedForeground }}>Nothing matched that search. Try “creative”, “outside”, or “friends”.</Text></Card> : prioritizedActivities.slice(0, showAll ? prioritizedActivities.length : 24).map(activity => <ActivityCard key={activity.id} activity={activity} colors={colors} onStart={() => addTask({ title: activity.name, date: today, time: 'Anytime', category: activity.category, priority: 'low', completed: false, notes: activity.description, doodle: activity.doodle })} />)}
+          {prioritizedActivities.length === 0 ? <Card><Text style={{ color: colors.mutedForeground }}>Nothing matched that search. Try “creative”, “outside”, or “friends”.</Text></Card> : prioritizedActivities.slice(0, showAll ? prioritizedActivities.length : 24).map(activity => <ActivityCard key={activity.id} activity={activity} colors={colors} onOpen={() => setSelectedActivity(activity.id)} onStart={() => addTask({ title: activity.name, date: today, time: 'Anytime', category: activity.category, priority: 'low', completed: false, notes: activity.description, image: activity.image })} />)}
          {prioritizedActivities.length > 24 && !showAll ? <BubbleButton onPress={() => setShowAll(true)} style={[local.showAll, { borderColor: colors.primary }]}><Text style={{ color: colors.primary, fontWeight: '900' }}>Show all {prioritizedActivities.length} activities</Text></BubbleButton> : null}
-      </>}
+       </>}
+       <BubbleButton disabled={aiIdeas.isPending} onPress={generateMore} style={[local.aiButton, { backgroundColor: colors.accent, opacity: aiIdeas.isPending ? .65 : 1 }]}><Ionicons name="sparkles-outline" size={19} color={colors.primary} /><View style={{ flex: 1, marginLeft: 10 }}><Text style={{ color: colors.foreground, fontWeight: '900' }}>{aiIdeas.isPending ? 'Dreaming up fresh ideas…' : `Generate 6 more ${mode} with AI`}</Text><Text style={{ color: colors.mutedForeground, fontSize: 12, marginTop: 2 }}>Optional · uses Replit credits · local catalog stays available</Text></View></BubbleButton>
 
       {finderOpen && <View style={[local.finderPanel, { backgroundColor: colors.card, borderColor: colors.border }]}><View style={styles.row}><View style={{ flex: 1 }}><Text style={[local.finderEyebrow, { color: colors.primary }]}>QUESTION {finderStep + 1} OF {finderQuestions.length}</Text><Text style={[local.finderTitle, { color: colors.foreground }]}>{question.title}</Text></View><IconButton name="close" onPress={() => setFinderOpen(false)} /></View><Text style={{ color: colors.mutedForeground, marginTop: 7, lineHeight: 20 }}>{question.detail}</Text><View style={local.finderProgress}><View style={[local.finderProgressFill, { backgroundColor: colors.primary, width: `${((finderStep + 1) / finderQuestions.length) * 100}%` }]} /></View>{question.options.map(option => <BubbleButton key={option.value} onPress={() => chooseFinderOption(option)} style={[local.finderOption, { backgroundColor: colors.secondary }]}><Text style={{ color: colors.foreground, fontSize: 16, fontWeight: '800' }}>{option.label}</Text><Ionicons name="arrow-forward" size={18} color={colors.primary} /></BubbleButton>)}{finderStep > 0 && <BubbleButton onPress={() => setFinderStep(step => step - 1)} style={{ alignSelf: 'center', marginTop: 9 }}><Text style={{ color: colors.mutedForeground, fontWeight: '700' }}>Back</Text></BubbleButton>}</View>}
     </Screen>
-  );
+    <Modal visible={Boolean(chosen || chosenActivity)} transparent animationType="slide" onRequestClose={() => { setSelectedHobby(null); setSelectedActivity(null); }}><View style={local.modalBackdrop}><View style={[local.modalSheet, { backgroundColor: colors.background }]}><ScrollView showsVerticalScrollIndicator={false}>
+      {chosen ? <HobbyDetail hobby={chosen} colors={colors} saved={savedHobbies.includes(chosen.id)} onClose={() => setSelectedHobby(null)} onSave={() => saveHobby(chosen.id)} onAdd={() => addHobbyToPlan(chosen)} /> : null}
+      {chosenActivity ? <ActivityDetail activity={chosenActivity} colors={colors} onClose={() => setSelectedActivity(null)} onAdd={() => { addTask({ title: chosenActivity.name, date: today, time: 'Anytime', category: chosenActivity.category, priority: 'low', completed: false, notes: chosenActivity.description, image: chosenActivity.image }); setSelectedActivity(null); }} /> : null}
+    </ScrollView></View></View></Modal>
+  </>);
 }
 
 function FilterGroup({ label, options, value, onChange }: { label: string; options: string[]; value: string; onChange: (value: string) => void }) {
@@ -258,9 +293,14 @@ function HobbyDetail({ hobby, colors, saved, onClose, onSave, onAdd }: { hobby: 
   </Card>;
 }
 
-function ActivityCard({ activity, colors, onStart }: { activity: Activity; colors: ReturnType<typeof useColors>; onStart: () => void }) {
+function ActivityCard({ activity, colors, onStart, onOpen }: { activity: Activity; colors: ReturnType<typeof useColors>; onStart: () => void; onOpen: () => void }) {
   const hasVisual = Boolean(activity.doodle || activity.image);
-  return <Card style={local.visualCard}>{hasVisual ? <VisualImage source={activity.image} doodle={activity.doodle} style={local.heroImage} icon={activity.icon as keyof typeof Ionicons.glyphMap} /> : null}<View style={[styles.row, hasVisual ? { marginTop: 15 } : undefined]}><View style={[local.icon, { backgroundColor: colors.secondary }]}><Ionicons name={activity.icon as keyof typeof Ionicons.glyphMap} size={24} color={colors.primary} /></View><View style={{ flex: 1, marginLeft: 13 }}><Text style={[local.name, { color: colors.foreground }]}>{activity.name}</Text><Text style={{ color: colors.mutedForeground, lineHeight: 20, marginTop: 5 }}>{activity.description}</Text><View style={local.pills}><Pill>{activity.category}</Pill><Pill>{activity.time}</Pill><Pill>{activity.cost}</Pill><Pill>{activity.indoor ? 'Indoor' : 'Outdoor'}</Pill></View></View></View><BubbleButton onPress={onStart} style={[local.startButton, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, textAlign: 'center', fontWeight: '900' }}>Add to my schedule</Text></BubbleButton></Card>;
+  return <Card style={local.visualCard}>{hasVisual ? <VisualImage source={activity.image} doodle={activity.doodle} style={local.heroImage} icon={activity.icon as keyof typeof Ionicons.glyphMap} /> : null}<Text numberOfLines={2} style={[local.name, { color: colors.foreground, marginTop: 12 }]}>{activity.name}</Text><Text numberOfLines={2} style={{ color: colors.mutedForeground, lineHeight: 18, marginTop: 5 }}>{activity.description}</Text><View style={local.pills}><Pill>{activity.time}</Pill><Pill>{activity.cost}</Pill></View><BubbleButton onPress={onOpen} style={[local.detailLink, { borderColor: colors.border }]}><Text style={{ color: colors.primary, fontWeight: '900' }}>See the idea</Text><Ionicons name="arrow-forward" size={17} color={colors.primary} /></BubbleButton><BubbleButton onPress={onStart} style={[local.startButton, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, textAlign: 'center', fontWeight: '900' }}>Add to schedule</Text></BubbleButton></Card>;
+}
+
+function ActivityDetail({ activity, colors, onClose, onAdd }: { activity: Activity; colors: ReturnType<typeof useColors>; onClose: () => void; onAdd: () => void }) {
+  const steps = activity.instructions ?? ['Choose the simplest version.', 'Gather what you already have.', 'Start with a short, low-pressure session.'];
+  return <Card><VisualImage source={activity.image} doodle={activity.doodle} style={local.detailImage} /><View style={[styles.row, { marginTop: 14 }]}><Text style={[local.detailTitle, { color: colors.foreground }]}>{activity.name}</Text><IconButton name="close-circle" onPress={onClose} /></View><Text style={{ color: colors.mutedForeground, lineHeight: 21, marginTop: 9 }}>{activity.description}</Text><Text style={[local.stepHeading, { color: colors.foreground }]}>How to try it</Text><Text style={{ color: colors.foreground, lineHeight: 22 }}>{steps.map((step, index) => `${index + 1}. ${step}`).join('\n')}</Text><BubbleButton onPress={onAdd} style={[local.startButton, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, textAlign: 'center', fontWeight: '900' }}>Add to my schedule</Text></BubbleButton></Card>;
 }
 
 const local = StyleSheet.create({
@@ -281,7 +321,7 @@ const local = StyleSheet.create({
   detailImage: { width: '100%', height: 190, borderRadius: 17 },
   heart: { position: 'absolute', right: 11, top: 11, width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
   icon: { height: 47, width: 47, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  name: { fontSize: 18, fontWeight: '800' },
+  name: { fontSize: 15, lineHeight: 19, fontWeight: '800' },
   pills: { flexDirection: 'row', gap: 6, marginTop: 12, flexWrap: 'wrap' },
   detailTitle: { flex: 1, fontSize: 20, fontWeight: '900', marginLeft: 10 },
   detailPills: { flexDirection: 'row', gap: 6, marginTop: 13, flexWrap: 'wrap' },
@@ -297,4 +337,7 @@ const local = StyleSheet.create({
   finderProgress: { height: 6, backgroundColor: '#f3ebe7', borderRadius: 6, overflow: 'hidden', marginVertical: 18 },
   finderProgressFill: { height: 6, borderRadius: 6 },
   finderOption: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 15, borderRadius: 15, marginBottom: 9 },
+  aiButton: { minHeight: 66, padding: 14, borderRadius: 18, flexDirection: 'row', alignItems: 'center', marginTop: 8, marginBottom: 14 },
+  modalBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(25,20,20,.45)' },
+  modalSheet: { maxHeight: '90%', borderTopLeftRadius: 26, borderTopRightRadius: 26, padding: 14, paddingBottom: 30 },
 });

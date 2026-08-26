@@ -29,6 +29,48 @@ export interface AiPlanResponse {
   provider: AiPlanResponseProvider;
 }
 
+export type AiIdeasRequestMode = typeof AiIdeasRequestMode[keyof typeof AiIdeasRequestMode];
+
+
+export const AiIdeasRequestMode = {
+  hobbies: 'hobbies',
+  activities: 'activities',
+} as const;
+
+export interface AiIdeasRequest {
+  mode: AiIdeasRequestMode;
+  /** @maxLength 1500 */
+  preferences: string;
+  /** @maxItems 100 */
+  exclude: string[];
+}
+
+export interface AiIdea {
+  name: string;
+  description: string;
+  category: string;
+  time: string;
+  difficulty: string;
+  cost: string;
+  indoor: boolean;
+  group: boolean;
+  tags: string[];
+  materials: string[];
+  instructions: string[];
+}
+
+export type AiIdeasResponseProvider = typeof AiIdeasResponseProvider[keyof typeof AiIdeasResponseProvider];
+
+
+export const AiIdeasResponseProvider = {
+  openai: 'openai',
+} as const;
+
+export interface AiIdeasResponse {
+  ideas: AiIdea[];
+  provider: AiIdeasResponseProvider;
+}
+
 export interface AiError {
   message: string;
 }

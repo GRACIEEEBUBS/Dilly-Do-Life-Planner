@@ -21,6 +21,8 @@ import type {
 
 import type {
   AiError,
+  AiIdeasRequest,
+  AiIdeasResponse,
   AiPlanRequest,
   AiPlanResponse,
   HealthStatus
@@ -201,5 +203,76 @@ export const useCreateAiPlan = <TError = ErrorType<AiError>,
         TContext
       > => {
       return useMutation(getCreateAiPlanMutationOptions(options));
+    }
+
+export const getCreateAiIdeasUrl = () => {
+
+
+
+
+  return `/api/ai/ideas`
+}
+
+/**
+ * @summary Generate fresh hobby or activity ideas
+ */
+export const createAiIdeas = async (aiIdeasRequest: AiIdeasRequest, options?: Parameters<typeof customFetch>[1]): Promise<AiIdeasResponse> => {
+
+  return customFetch<AiIdeasResponse>(getCreateAiIdeasUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(aiIdeasRequest)
+  }
+);}
+
+
+
+
+
+export const getCreateAiIdeasMutationOptions = <TError = ErrorType<AiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAiIdeas>>, TError,{data: BodyType<AiIdeasRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createAiIdeas>>, TError,{data: BodyType<AiIdeasRequest>}, TContext> => {
+
+const mutationKey = ['createAiIdeas'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createAiIdeas>>, {data: BodyType<AiIdeasRequest>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createAiIdeas(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateAiIdeasMutationResult = NonNullable<Awaited<ReturnType<typeof createAiIdeas>>>
+    export type CreateAiIdeasMutationBody = BodyType<AiIdeasRequest>
+    export type CreateAiIdeasMutationError = ErrorType<AiError>
+
+    /**
+ * @summary Generate fresh hobby or activity ideas
+ */
+export const useCreateAiIdeas = <TError = ErrorType<AiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAiIdeas>>, TError,{data: BodyType<AiIdeasRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createAiIdeas>>,
+        TError,
+        {data: BodyType<AiIdeasRequest>},
+        TContext
+      > => {
+      return useMutation(getCreateAiIdeasMutationOptions(options));
     }
 
