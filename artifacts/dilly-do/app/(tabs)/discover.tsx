@@ -7,7 +7,7 @@ import { Activity, Hobby, useDillyDo } from '@/context/DillyDoContext';
 import { SeasonalTag } from '@/data/activityCatalog';
 import { BubbleButton, Card, Field, Header, IconButton, Pill, Screen, styles, VisualImage } from '@/components/ui';
 import { useCreateAiIdeas } from '@workspace/api-client-react';
-import { getDoodleScene } from '@/components/DoodleIllustration';
+import { catalogImageFor } from '@/data/catalogImages';
 
 type Mode = 'hobbies' | 'activities';
 type FinderOption = { value: string; label: string; tags: string[] };
@@ -206,7 +206,7 @@ export default function Discover() {
         const ideas = data.ideas.map((idea, index) => ({
           id: `ai-${Date.now()}-${index}`, name: idea.name, category: idea.category, time: idea.time, difficulty: idea.difficulty, cost: idea.cost,
           indoor: idea.indoor, group: idea.group, tags: idea.tags, materials: idea.materials, instructions: idea.instructions,
-          icon: 'sparkles-outline', doodle: getDoodleScene(idea.name, idea.category), description: idea.description,
+          icon: 'sparkles-outline', image: catalogImageFor(idea.name, idea.category), description: idea.description,
         }));
         if (mode === 'hobbies') addGeneratedIdeas(ideas.map(({ description, ...item }) => ({ ...item, reason: description })), []);
         else addGeneratedIdeas([], ideas);

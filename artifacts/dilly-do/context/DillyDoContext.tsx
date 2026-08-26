@@ -4,6 +4,7 @@ import React, { createContext, ReactNode, useContext, useEffect, useMemo, useSta
 import { ImageSourcePropType, Platform } from 'react-native';
 import { additionalActivitySeeds, additionalHobbySeeds, catalogDescription, catalogInstructions, catalogMaterials, SeasonalTag } from '../data/activityCatalog';
 import { DoodleScene, getDoodleScene } from '../components/DoodleIllustration';
+import { catalogImageFor } from '../data/catalogImages';
 
 export type Task = {
   id: string;
@@ -133,11 +134,11 @@ const starterActivities: Activity[] = [
 ];
 
 const curatedHobbies: Hobby[] = [
-  ...starterHobbies,
+  ...starterHobbies.map(item => ({ ...item, image: catalogImageFor(item.name, item.category) })),
   ...additionalHobbySeeds.map(seed => ({
     ...seed,
     reason: catalogDescription(seed.name, seed.category),
-    doodle: getDoodleScene(seed.name, seed.category),
+    image: catalogImageFor(seed.name, seed.category),
     materials: catalogMaterials(seed.category),
     instructions: catalogInstructions(seed.name, seed.category),
     details: `A beginner-friendly way to explore ${seed.name.toLowerCase()} without needing a perfect setup.`,
@@ -146,11 +147,11 @@ const curatedHobbies: Hobby[] = [
 ];
 
 const curatedActivities: Activity[] = [
-  ...starterActivities,
+  ...starterActivities.map(item => ({ ...item, image: catalogImageFor(item.name, item.category) })),
   ...additionalActivitySeeds.map(seed => ({
     ...seed,
     description: catalogDescription(seed.name, seed.category),
-    doodle: getDoodleScene(seed.name, seed.category),
+    image: catalogImageFor(seed.name, seed.category),
     materials: catalogMaterials(seed.category),
     instructions: catalogInstructions(seed.name, seed.category),
     details: `This is a practical, beginner-friendly invitation to explore ${seed.name.toLowerCase()} and notice what you enjoy.`,

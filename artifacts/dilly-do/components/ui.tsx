@@ -41,9 +41,9 @@ export function BubbleButton({ children, onPress, style, hitSlop, disabled, acce
 export function VisualImage({ source, doodle, style, icon = 'sparkles-outline', accessibilityLabel }: { source?: ImageSourcePropType; doodle?: DoodleScene; style?: StyleProp<ImageStyle>; icon?: keyof typeof Ionicons.glyphMap; accessibilityLabel?: string }) {
   const colors = useColors();
   const [failed, setFailed] = useState(false);
+  if (source && !failed) return <Image source={source} onError={() => setFailed(true)} style={style} resizeMode="cover" accessibilityLabel={accessibilityLabel} />;
   if (doodle) return <DoodleIllustration scene={doodle} style={style as StyleProp<ViewStyle>} />;
-  if (!source || failed) return <View style={[style, { backgroundColor: colors.secondary, alignItems: 'center', justifyContent: 'center' }]}><Ionicons name={icon} size={32} color={colors.primary} /></View>;
-  return <Image source={source} onError={() => setFailed(true)} style={style} resizeMode="cover" accessibilityLabel={accessibilityLabel} />;
+  return <View style={[style, { backgroundColor: colors.secondary, alignItems: 'center', justifyContent: 'center' }]}><Ionicons name={icon} size={32} color={colors.primary} /></View>;
 }
 export function Field({ value, onChangeText, placeholder, multiline = false, accessibilityLabel }: { value: string; onChangeText: (v: string) => void; placeholder: string; multiline?: boolean; accessibilityLabel?: string }) {
   const colors = useColors();
