@@ -1,0 +1,131 @@
+import { Ionicons } from '@expo/vector-icons';
+import { Stack } from 'expo-router';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useDillyDo, Routine } from '@/context/DillyDoContext';
+import { Card, Field, Header, IconButton, Pill, Screen, styles } from '@/components/ui';
+import { useColors } from '@/hooks/useColors';
+
+const pad = (value: number) => String(value).padStart(2, '0');
+const readableSeconds = (seconds: number) => `${pad(Math.floor(seconds / 60))}:${pad(seconds % 60)}`;
+
+export default function FocusAndRoutine() {
+  const colors = useColors();
+  const {
+    routines, focusSettings, addRoutine, updateRoutine, deleteRoutine, addRoutineStep, toggleRoutineStep, setFocusSettings,
+    scheduleRoutineReminder, cancelRoutineReminder, notificationSupported,
+  } = useDillyDo();
+  const [activeRoutineId, setActiveRoutineId] = useState(routines[0]?.id ?? '');
+  const [newRoutine, setNewRoutine] = useState('');
+  const [newWakeTime, setNewWakeTime] = useState('07:30');
+  const [newStep, setNewStep] = useState('');
+  const [minutes, setMinutes] = useState(5);
+  const [running, setRunning] = useState(false);
+  const [secondsLeft, setSecondsLeft] = useState(focusSettings.minutes * 60);
+
+  const active = routines.find(routine => routine.id === activeRoutineId) ?? routines[0];
+  const completed = active?.steps.filter(step => step.completed).length ?? 0;
+  const totalMinutes = active?.steps.reduce((total, step) => total + step.minutes, 0) ?? 0;
+  const progress = active?.steps.length ? Math.round((completed / active.steps.length) * 100) : 0;
+
+  useEffect(() => {
+    if (!running) return;
+    const timer = setInterval(() => {
+      setSecondsLeft(current => {
+        if (current <= 1) {
+          setRunning(false);
+          return 0;
+        }
+        return current - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [running]);
+
+  const createRoutine = () => {
+    if (!newRoutine.trim()) return;
+    addRoutine(newRoutine.trim(), newWakeTime);
+    setNewRoutine('');
+    setActiveRoutineId('');
+  };
+
+  const toggleReminder = async (routine: Routine) => {
+    const next = { ...routine, reminder: !routine.reminder };
+    updateRoutine(routine.id, { reminder: next.reminder });
+    if (next.reminder) {
+      const scheduled = await scheduleRoutineReminder(next);
+      if (!scheduled) Alert.alert('Reminder not scheduled', notificationSupported ? 'Choose a future wake time and allow notifications when prompted.' : 'Morning reminders need the Dilly Do app on an iPhone or Android device.');
+    } else {
+      await cancelRoutineReminder(routine);
+    }
+  };
+
+  const startFocus = () => {
+    const duration = focusSettings.minutes * 60;
+    setSecondsLeft(duration);
+    setRunning(true);
+  };
+
+  const focusLabel = useMemo(() => running ? 'Pause focus' : secondsLeft > 0 && secondsLeft !== focusSettings.minutes * 60 ? 'Resume focus' : 'Start focus', [running, secondsLeft, focusSettings.minutes]);
+
+  return (
+    <Screen>
+      <Stack.Screen options={{ headerShown: false }} />
+      <Header eyebrow="MORNING & FOCUS" title="Begin without the rush." />
+
+      <Card style={{ backgroundColor: colors.accent, borderColor: colors.accent }}>
+        <View style={styles.row}><View style={[local.focusIcon, { backgroundColor: colors.card }]}><Ionicons name="leaf-outline" size={25} color={colors.primary} /></View><View style={{ flex: 1, marginLeft: 12 }}><Text style={[local.title, { color: colors.foreground }]}>Peaceful Focus</Text><Text style={{ color: colors.mutedForeground, lineHeight: 20 }}>A quiet in-app timer for one small, intentional block.</Text></View></View>
+        <View style={local.timeRow}><Text style={[local.timer, { color: colors.foreground }]}>{readableSeconds(secondsLeft)}</Text><Pill>{focusSettings.minutes} min</Pill></View>
+        <View style={local.durationRow}>{[10, 25, 45].map(value => <Pressable key={value} onPress={() => { setFocusSettings({ minutes: value }); setSecondsLeft(value * 60); setRunning(false); }} style={[local.duration, { backgroundColor: focusSettings.minutes === value ? colors.primary : colors.card }]}><Text style={{ color: focusSettings.minutes === value ? colors.primaryForeground : colors.foreground, fontWeight: '800' }}>{value} min</Text></Pressable>)}</View>
+        <Pressable onPress={() => setRunning(current => current ? false : (secondsLeft > 0 ? true : (startFocus(), true)))} style={[local.focusButton, { backgroundColor: colors.primary }]}><Ionicons name={running ? 'pause' : 'play'} color={colors.primaryForeground} size={18} /><Text style={{ color: colors.primaryForeground, fontWeight: '900', marginLeft: 8 }}>{focusLabel}</Text></Pressable>
+        {!running && secondsLeft === 0 && <Pressable onPress={startFocus}><Text style={{ color: colors.primary, textAlign: 'center', marginTop: 12, fontWeight: '800' }}>Start another session</Text></Pressable>}
+      </Card>
+      <Text style={{ color: colors.mutedForeground, lineHeight: 19, fontSize: 12, marginHorizontal: 5, marginBottom: 17 }}>Peaceful Focus keeps this screen calm and times your session. It cannot block other apps or change device Do Not Disturb settings.</Text>
+
+      <View style={local.sectionRow}><Text style={[local.heading, { color: colors.foreground }]}>Your morning routines</Text><Pill>{routines.length}</Pill></View>
+      {routines.map(routine => <Pressable key={routine.id} onPress={() => setActiveRoutineId(routine.id)} style={[local.routinePicker, { backgroundColor: routine.id === active?.id ? colors.secondary : colors.card, borderColor: routine.id === active?.id ? colors.primary : colors.border }]}><View style={{ flex: 1 }}><Text style={{ color: colors.foreground, fontWeight: '900' }}>{routine.name}</Text><Text style={{ color: colors.mutedForeground, marginTop: 3 }}>{routine.wakeTime} · {routine.steps.length} steps</Text></View><Ionicons name={routine.id === active?.id ? 'checkmark-circle' : 'chevron-forward'} size={21} color={routine.id === active?.id ? colors.primary : colors.mutedForeground} /></Pressable>)}
+
+      <Card>
+        <Text style={[local.title, { color: colors.foreground }]}>Build a new routine</Text>
+        <Text style={{ color: colors.mutedForeground, marginTop: 4, marginBottom: 12 }}>Give it a name and a wake time. Steps can be added right after.</Text>
+        <Field value={newRoutine} onChangeText={setNewRoutine} placeholder="Routine name" />
+        <Field value={newWakeTime} onChangeText={setNewWakeTime} placeholder="Wake time · 07:30" />
+        <Pressable onPress={createRoutine} style={[local.addButton, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, fontWeight: '900', textAlign: 'center' }}>Create routine</Text></Pressable>
+      </Card>
+
+      {active ? <Card style={{ borderColor: colors.primary }}>
+        <View style={styles.row}><View style={{ flex: 1 }}><Text style={[local.title, { color: colors.foreground }]}>{active.name}</Text><Text style={{ color: colors.mutedForeground, marginTop: 3 }}>{completed}/{active.steps.length} complete · about {totalMinutes} min</Text></View><IconButton name="trash-outline" color={colors.mutedForeground} onPress={() => { deleteRoutine(active.id); setActiveRoutineId(routines.find(item => item.id !== active.id)?.id ?? ''); }} /></View>
+        <View style={[local.progressTrack, { backgroundColor: colors.muted }]}><View style={[local.progressFill, { width: `${progress}%`, backgroundColor: colors.primary }]} /></View>
+        <Field value={active.name} onChangeText={name => updateRoutine(active.id, { name })} placeholder="Routine name" />
+        <Field value={active.wakeTime} onChangeText={wakeTime => updateRoutine(active.id, { wakeTime })} placeholder="Wake time · 07:30" />
+        <Pressable onPress={() => { void toggleReminder(active); }} style={[local.reminderRow, { borderColor: colors.border }]}><Ionicons name={active.reminder ? 'notifications' : 'notifications-outline'} size={20} color={active.reminder ? colors.primary : colors.mutedForeground} /><View style={{ flex: 1, marginLeft: 10 }}><Text style={{ color: colors.foreground, fontWeight: '800' }}>{active.reminder ? 'Morning reminder on' : 'Turn on morning reminder'}</Text><Text style={{ color: colors.mutedForeground, fontSize: 12, marginTop: 2 }}>{notificationSupported ? 'We will ask only when you enable it.' : 'Available in the mobile app.'}</Text></View></Pressable>
+        <Text style={[local.stepHeading, { color: colors.foreground }]}>Steps</Text>
+        {active.steps.length === 0 ? <Text style={{ color: colors.mutedForeground }}>Add the first tiny step that makes mornings kinder.</Text> : active.steps.map(step => <Pressable key={step.id} onPress={() => toggleRoutineStep(active.id, step.id)} style={local.step}><Ionicons name={step.completed ? 'checkmark-circle' : 'ellipse-outline'} size={21} color={step.completed ? colors.primary : colors.mutedForeground} /><View style={{ flex: 1, marginLeft: 9 }}><Text style={{ color: step.completed ? colors.mutedForeground : colors.foreground, textDecorationLine: step.completed ? 'line-through' : 'none', fontWeight: '700' }}>{step.title}</Text><Text style={{ color: colors.mutedForeground, fontSize: 12, marginTop: 2 }}>{step.minutes} min</Text></View></Pressable>)}
+        <Field value={newStep} onChangeText={setNewStep} placeholder="Add a gentle next step" />
+        <View style={local.stepAdd}><View style={local.minuteControl}><IconButton name="remove" size={18} onPress={() => setMinutes(value => Math.max(1, value - 1))} color={colors.primary} /><Text style={{ color: colors.foreground, fontWeight: '800' }}>{minutes} min</Text><IconButton name="add" size={18} onPress={() => setMinutes(value => Math.min(60, value + 1))} color={colors.primary} /></View><Pressable onPress={() => { if (newStep.trim()) { addRoutineStep(active.id, newStep.trim(), minutes); setNewStep(''); } }} style={[local.stepButton, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, fontWeight: '900' }}>Add step</Text></Pressable></View>
+      </Card> : null}
+    </Screen>
+  );
+}
+
+const local = StyleSheet.create({
+  focusIcon: { height: 48, width: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  title: { fontSize: 18, fontWeight: '900' },
+  heading: { fontSize: 21, fontWeight: '900' },
+  sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
+  timeRow: { marginTop: 22, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  timer: { fontSize: 46, fontWeight: '900', letterSpacing: -1.5 },
+  durationRow: { flexDirection: 'row', gap: 8, marginTop: 15 },
+  duration: { flex: 1, borderRadius: 13, paddingVertical: 10, alignItems: 'center' },
+  focusButton: { marginTop: 14, padding: 15, borderRadius: 15, flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },
+  routinePicker: { borderWidth: 1, borderRadius: 17, padding: 15, marginBottom: 9, flexDirection: 'row', alignItems: 'center' },
+  addButton: { padding: 14, borderRadius: 14 },
+  progressTrack: { height: 7, borderRadius: 7, overflow: 'hidden', marginTop: 16, marginBottom: 10 },
+  progressFill: { height: 7, borderRadius: 7 },
+  reminderRow: { borderWidth: 1, borderRadius: 15, padding: 12, flexDirection: 'row', alignItems: 'center', marginTop: 2 },
+  stepHeading: { fontSize: 15, fontWeight: '900', marginTop: 18, marginBottom: 4 },
+  step: { paddingVertical: 10, flexDirection: 'row', alignItems: 'center' },
+  stepAdd: { flexDirection: 'row', gap: 9, alignItems: 'center' },
+  minuteControl: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  stepButton: { paddingHorizontal: 13, paddingVertical: 12, borderRadius: 13 },
+});

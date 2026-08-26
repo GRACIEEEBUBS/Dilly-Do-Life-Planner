@@ -1,0 +1,373 @@
+39. REAL VISUAL CALENDAR
+
+Redesign the planner/calendar so it feels like an actual beautiful calendar, rather than a basic list of tasks.
+
+The calendar should be one of the most visually recognizable parts of Dilly Do.
+
+CALENDAR VIEW
+
+Create a proper calendar layout with:
+
+* Month view
+* Week view
+* Day view
+* Clearly separated dates
+* Current date highlighted
+* Easy previous/next month navigation
+* Smooth scrolling where appropriate
+* Clear indication of scheduled activities
+
+The calendar should feel like a personal creative calendar, not a corporate scheduling dashboard.
+
+Keep it clean and spacious.
+
+⸻
+
+40. ACTIVITIES INSIDE THE CALENDAR
+
+Users should be able to add activities directly to specific dates.
+
+For example:
+
+Saturday, September 5
+
+* 🎨 Painting
+* 🏸 Badminton
+* 📚 Read Percy Jackson
+* 🍪 Bake cookies
+
+Activities should appear visually inside the calendar.
+
+When an activity is selected, open its details.
+
+Users should be able to:
+
+* Edit the activity
+* Change the date
+* Change the time
+* Change the title
+* Add a description
+* Add an image
+* Change the activity category
+* Mark it complete
+* Delete it
+
+Changes must actually update the planner/calendar.
+
+⸻
+
+41. ACTIVITY IMAGES
+
+Allow activities to have images.
+
+For example:
+
+A painting activity can have a painting image.
+
+A baking activity can have a baking image.
+
+A hobby added from Hobby Finder should automatically use its relevant hobby image when possible.
+
+Images should be displayed as small visual thumbnails inside the calendar rather than taking over the entire calendar.
+
+The calendar should remain easy to read.
+
+⸻
+
+42. ADD ACTIVITY
+
+Create a clear:
+
++ ADD ACTIVITY
+
+button.
+
+When selected, allow the user to enter:
+
+TITLE
+
+DATE
+
+TIME
+
+DESCRIPTION
+
+IMAGE
+
+CATEGORY
+
+COLOR / STYLE
+
+Then save the activity to the calendar.
+
+The activity must persist after closing and reopening the app.
+
+⸻
+
+43. CALENDAR ACTIVITY CARDS
+
+Make activity cards more visually interesting than normal rectangular task cards.
+
+Use:
+
+* Rounded corners
+* Small image thumbnails
+* Small category indicators
+* Clear typography
+* Subtle background shapes
+* Different visual styles depending on the activity
+
+For example:
+
+🎨 Painting
+
+4:00 PM
+
+with a small image thumbnail.
+
+Do NOT make every activity huge.
+
+The calendar must remain readable even when several activities are scheduled.
+
+⸻
+
+44. CUSTOM FONTS
+
+Add a Typography / Font Customization section inside Themes or Profile.
+
+Allow users to choose from a small curated collection of fonts.
+
+For example:
+
+CLEAN
+
+Simple, modern, highly readable.
+
+SOFT
+
+Rounded and gentle.
+
+PLAYFUL
+
+Slightly more expressive.
+
+CLASSIC
+
+Elegant and timeless.
+
+HANDWRITTEN
+
+A subtle handwritten style for headings.
+
+Do not provide hundreds of fonts.
+
+Keep the selection curated so the app still looks polished.
+
+⸻
+
+45. FONT CUSTOMIZATION
+
+Allow users to choose:
+
+* Main app font
+* Heading font
+* Optional handwritten/display font
+
+The font selection should update throughout the app consistently.
+
+Do NOT allow fonts that make important information difficult to read.
+
+Body text should always remain accessible and readable.
+
+⸻
+
+46. SEASONAL THEMES
+
+Expand the existing Theme Changer.
+
+Create four main seasonal themes:
+
+🌸 SPRING
+
+Soft spring-inspired colors.
+
+Think:
+
+* Light greens
+* Soft pinks
+* Gentle yellows
+* Fresh blues
+* Soft floral-inspired accents
+
+Keep the colors subtle rather than making the entire app bright pink/green.
+
+⸻
+
+☀️ SUMMER
+
+Warm, fresh, island-inspired colors.
+
+Think:
+
+* Soft blues
+* Aqua
+* Light yellow
+* Warm peach
+* Gentle coral
+* Fresh green
+
+The Summer theme should feel sunny and energetic while still being minimal.
+
+⸻
+
+🍂 FALL
+
+Warm autumn-inspired colors.
+
+Think:
+
+* Warm brown
+* Terracotta
+* Muted orange
+* Cream
+* Soft olive
+* Warm beige
+
+Keep the palette sophisticated rather than overly orange.
+
+⸻
+
+❄️ WINTER
+
+Calm winter-inspired colors.
+
+Think:
+
+* Icy blue
+* Soft blue-grey
+* Cream
+* Muted lavender
+* Cool green
+* Soft grey
+
+The Winter theme should feel cozy and peaceful.
+
+⸻
+
+47. SEASONAL THEME SETTINGS
+
+Inside:
+
+PROFILE → THEMES
+
+show:
+
+SEASONS
+
+* Spring
+* Summer
+* Fall
+* Winter
+
+Also include:
+
+AUTO
+
+If enabled, Dilly Do automatically changes the theme based on the current season.
+
+The user can also manually select a season.
+
+⸻
+
+48. THEME PREVIEW
+
+Before selecting a theme, show a small preview.
+
+For example:
+
+SUMMER
+
+with a miniature preview of:
+
+* Calendar
+* Buttons
+* Background
+* Typography
+* Activity card
+
+This lets users see what their app will look like before applying it.
+
+⸻
+
+49. SEASONAL DETAILS
+
+Seasonal themes can subtly change:
+
+* Accent colors
+* Background tones
+* Small illustrations
+* Icons
+* Calendar accents
+* Buttons
+* Progress indicators
+* Tiny decorative elements
+
+Do NOT completely redesign the app for every season.
+
+The Dilly Do layout should remain consistent.
+
+Only the visual atmosphere changes.
+
+⸻
+
+50. CUSTOM THEME COMBINATIONS
+
+If practical, allow users to customize:
+
+Theme:
+
+Summer
+
+Font:
+
+Soft
+
+Accent:
+
+Aqua
+
+This lets users create their own Dilly Do combination.
+
+Keep this simple.
+
+Do not turn the theme screen into a complicated design editor.
+
+⸻
+
+51. IMPORTANT DESIGN RULE
+
+The calendar, fonts, and seasonal themes should all feel like they belong to the SAME DILLY DO DESIGN SYSTEM.
+
+The user should be able to change the season or font without the app suddenly looking like a completely different application.
+
+The structure stays consistent.
+
+The personality changes subtly.
+
+⸻
+
+FINAL RESULT
+
+The planner should feel like:
+
+a beautiful personal calendar + activity journal
+
+rather than:
+
+a standard productivity task list.
+
+The user should be able to open Dilly Do and immediately see:
+
+“This is MY calendar.”
+
+It should feel personal, visual, customizable, and fun while still being extremely easy to use.

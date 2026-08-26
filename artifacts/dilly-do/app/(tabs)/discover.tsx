@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useColors } from '@/hooks/useColors';
 import { Activity, Hobby, useDillyDo } from '@/context/DillyDoContext';
 import { Card, Field, Header, IconButton, Pill, Screen, styles } from '@/components/ui';
@@ -67,7 +67,7 @@ export default function Discover() {
   };
 
   const addHobbyToPlan = (hobby: Hobby) => {
-    addTask({ title: `Try ${hobby.name}`, date: today, time: 'Anytime', category: 'Hobby', priority: 'low', completed: false, notes: hobby.reason });
+    addTask({ title: `Try ${hobby.name}`, date: today, time: 'Anytime', category: 'Hobby', priority: 'low', completed: false, notes: hobby.reason, image: hobby.image });
     setSelectedHobby(null);
   };
 
@@ -90,7 +90,7 @@ export default function Discover() {
         {recommended.length === 0 ? <Card><Text style={{ color: colors.mutedForeground }}>No matches yet. Try a broader search or take the Hobby Finder quiz.</Text></Card> : recommended.map(hobby => <HobbyCard key={hobby.id} hobby={hobby} colors={colors} saved={savedHobbies.includes(hobby.id)} onSave={() => saveHobby(hobby.id)} onOpen={() => setSelectedHobby(hobby.id)} />)}
       </> : <>
         <Text style={[local.heading, { color: colors.foreground }]}>Activities · {searchActivities.length}</Text>
-        {searchActivities.length === 0 ? <Card><Text style={{ color: colors.mutedForeground }}>Nothing matched that search. Try “creative”, “outside”, or “friends”.</Text></Card> : searchActivities.map(activity => <ActivityCard key={activity.id} activity={activity} colors={colors} onStart={() => addTask({ title: activity.name, date: today, time: 'Anytime', category: activity.category, priority: 'low', completed: false, notes: activity.description })} />)}
+        {searchActivities.length === 0 ? <Card><Text style={{ color: colors.mutedForeground }}>Nothing matched that search. Try “creative”, “outside”, or “friends”.</Text></Card> : searchActivities.map(activity => <ActivityCard key={activity.id} activity={activity} colors={colors} onStart={() => addTask({ title: activity.name, date: today, time: 'Anytime', category: activity.category, priority: 'low', completed: false, notes: activity.description, image: activity.image })} />)}
       </>}
 
       {finderOpen && <View style={[local.finderPanel, { backgroundColor: colors.card, borderColor: colors.border }]}><View style={styles.row}><View style={{ flex: 1 }}><Text style={[local.finderEyebrow, { color: colors.primary }]}>QUESTION {finderStep + 1} OF {finderQuestions.length}</Text><Text style={[local.finderTitle, { color: colors.foreground }]}>{question.title}</Text></View><IconButton name="close" onPress={() => setFinderOpen(false)} /></View><Text style={{ color: colors.mutedForeground, marginTop: 7, lineHeight: 20 }}>{question.detail}</Text><View style={local.finderProgress}><View style={[local.finderProgressFill, { backgroundColor: colors.primary, width: `${((finderStep + 1) / finderQuestions.length) * 100}%` }]} /></View>{question.options.map(option => <Pressable key={option.value} onPress={() => chooseFinderOption(option)} style={[local.finderOption, { backgroundColor: colors.secondary }]}><Text style={{ color: colors.foreground, fontSize: 16, fontWeight: '800' }}>{option.label}</Text><Ionicons name="arrow-forward" size={18} color={colors.primary} /></Pressable>)}{finderStep > 0 && <Pressable onPress={() => setFinderStep(step => step - 1)} style={{ alignSelf: 'center', marginTop: 9 }}><Text style={{ color: colors.mutedForeground, fontWeight: '700' }}>Back</Text></Pressable>}</View>}
@@ -99,15 +99,27 @@ export default function Discover() {
 }
 
 function HobbyCard({ hobby, colors, saved, onSave, onOpen }: { hobby: Hobby; colors: ReturnType<typeof useColors>; saved: boolean; onSave: () => void; onOpen: () => void }) {
-  return <Card><View style={styles.row}><View style={[local.icon, { backgroundColor: colors.secondary }]}><Ionicons name={hobby.icon as keyof typeof Ionicons.glyphMap} size={24} color={colors.primary} /></View><View style={{ flex: 1, marginLeft: 13 }}><Text style={[local.name, { color: colors.foreground }]}>{hobby.name}</Text><Text style={{ color: colors.mutedForeground, marginTop: 5, lineHeight: 20 }}>{hobby.reason}</Text><View style={local.pills}><Pill>{hobby.difficulty}</Pill><Pill>{hobby.time}</Pill><Pill>{hobby.cost}</Pill></View></View><Pressable onPress={onSave} hitSlop={8}><Ionicons name={saved ? 'heart' : 'heart-outline'} size={23} color={saved ? colors.primary : colors.mutedForeground} /></Pressable></View><Pressable onPress={onOpen} style={{ marginTop: 15 }}><Text style={{ color: colors.primary, fontWeight: '900' }}>See the idea  →</Text></Pressable></Card>;
+  return <Card style={local.visualCard}>
+    {hobby.image ? <View><Image source={hobby.image} style={local.heroImage} resizeMode="cover" /><Pressable accessibilityLabel={`Save ${hobby.name}`} onPress={onSave} style={[local.heart, { backgroundColor: colors.card }]} hitSlop={8}><Ionicons name={saved ? 'heart' : 'heart-outline'} size={21} color={saved ? colors.primary : colors.foreground} /></Pressable></View> : null}
+    <View style={[styles.row, hobby.image ? { marginTop: 15 } : undefined]}><View style={[local.icon, { backgroundColor: colors.secondary }]}><Ionicons name={hobby.icon as keyof typeof Ionicons.glyphMap} size={24} color={colors.primary} /></View><View style={{ flex: 1, marginLeft: 13 }}><Text style={[local.name, { color: colors.foreground }]}>{hobby.name}</Text><Text style={{ color: colors.mutedForeground, marginTop: 5, lineHeight: 20 }}>{hobby.reason}</Text><View style={local.pills}><Pill>{hobby.difficulty}</Pill><Pill>{hobby.time}</Pill><Pill>{hobby.cost}</Pill><Pill>{hobby.indoor ? 'Indoor' : 'Outdoor'}</Pill></View></View>{!hobby.image && <Pressable accessibilityLabel={`Save ${hobby.name}`} onPress={onSave} hitSlop={8}><Ionicons name={saved ? 'heart' : 'heart-outline'} size={23} color={saved ? colors.primary : colors.mutedForeground} /></Pressable>}</View>
+    <Pressable onPress={onOpen} style={[local.detailLink, { borderColor: colors.border }]}><Text style={{ color: colors.primary, fontWeight: '900' }}>See the idea</Text><Ionicons name="arrow-forward" size={17} color={colors.primary} /></Pressable>
+  </Card>;
 }
 
 function HobbyDetail({ hobby, colors, saved, onClose, onSave, onAdd }: { hobby: Hobby; colors: ReturnType<typeof useColors>; saved: boolean; onClose: () => void; onSave: () => void; onAdd: () => void }) {
-  return <Card style={{ backgroundColor: colors.secondary, borderColor: colors.secondary }}><View style={styles.row}><Ionicons name={hobby.icon as keyof typeof Ionicons.glyphMap} size={28} color={colors.primary} /><Text style={[local.detailTitle, { color: colors.foreground }]}>{hobby.name}</Text><IconButton name="close-circle" onPress={onClose} color={colors.mutedForeground} /></View><Text style={{ color: colors.mutedForeground, lineHeight: 21, marginTop: 10 }}>{hobby.reason}</Text><View style={local.detailPills}><Pill>{hobby.time}</Pill><Pill>{hobby.difficulty}</Pill><Pill>{hobby.cost}</Pill><Pill>{hobby.indoor ? 'Indoor' : 'Outdoor'}</Pill></View><Text style={[local.stepHeading, { color: colors.foreground }]}>How to try it</Text><Text style={{ color: colors.foreground, lineHeight: 21 }}>1. Gather what you already have.{'\n'}2. Set a {hobby.time.toLowerCase()} timer.{'\n'}3. Make the simplest version, without aiming for perfect.</Text><View style={local.detailActions}><Pressable onPress={onAdd} style={[local.tryButton, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, textAlign: 'center', fontWeight: '900' }}>Add to my schedule</Text></Pressable><Pressable onPress={onSave} style={[local.saveButton, { borderColor: colors.primary }]}><Ionicons name={saved ? 'heart' : 'heart-outline'} size={17} color={colors.primary} /><Text style={{ color: colors.primary, fontWeight: '800', marginLeft: 6 }}>{saved ? 'Saved' : 'Save'}</Text></Pressable></View></Card>;
+  const steps = hobby.instructions ?? ['Gather what you already have.', `Set a ${hobby.time.toLowerCase()} timer.`, 'Make the simplest version, without aiming for perfect.'];
+  return <Card style={{ backgroundColor: colors.secondary, borderColor: colors.secondary }}>
+    {hobby.image ? <Image source={hobby.image} style={local.detailImage} resizeMode="cover" /> : null}
+    <View style={[styles.row, hobby.image ? { marginTop: 15 } : undefined]}><Ionicons name={hobby.icon as keyof typeof Ionicons.glyphMap} size={28} color={colors.primary} /><Text style={[local.detailTitle, { color: colors.foreground }]}>{hobby.name}</Text><IconButton name="close-circle" onPress={onClose} color={colors.mutedForeground} /></View>
+    <Text style={{ color: colors.mutedForeground, lineHeight: 21, marginTop: 10 }}>{hobby.reason}</Text><View style={local.detailPills}><Pill>{hobby.time}</Pill><Pill>{hobby.difficulty}</Pill><Pill>{hobby.cost}</Pill><Pill>{hobby.indoor ? 'Indoor' : 'Outdoor'}</Pill></View>
+    {hobby.materials?.length ? <><Text style={[local.stepHeading, { color: colors.foreground }]}>What you will need</Text><Text style={{ color: colors.foreground, lineHeight: 21 }}>{hobby.materials.map(material => `• ${material}`).join('\n')}</Text></> : null}
+    <Text style={[local.stepHeading, { color: colors.foreground }]}>How to try it</Text><Text style={{ color: colors.foreground, lineHeight: 21 }}>{steps.map((step, index) => `${index + 1}. ${step}`).join('\n')}</Text>
+    <View style={local.detailActions}><Pressable onPress={onAdd} style={[local.tryButton, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, textAlign: 'center', fontWeight: '900' }}>Add to my schedule</Text></Pressable><Pressable onPress={onSave} style={[local.saveButton, { borderColor: colors.primary }]}><Ionicons name={saved ? 'heart' : 'heart-outline'} size={17} color={colors.primary} /><Text style={{ color: colors.primary, fontWeight: '800', marginLeft: 6 }}>{saved ? 'Saved' : 'Save'}</Text></Pressable></View>
+  </Card>;
 }
 
 function ActivityCard({ activity, colors, onStart }: { activity: Activity; colors: ReturnType<typeof useColors>; onStart: () => void }) {
-  return <Card><View style={styles.row}><View style={[local.icon, { backgroundColor: colors.secondary }]}><Ionicons name={activity.icon as keyof typeof Ionicons.glyphMap} size={24} color={colors.primary} /></View><View style={{ flex: 1, marginLeft: 13 }}><Text style={[local.name, { color: colors.foreground }]}>{activity.name}</Text><Text style={{ color: colors.mutedForeground, lineHeight: 20, marginTop: 5 }}>{activity.description}</Text><View style={local.pills}><Pill>{activity.category}</Pill><Pill>{activity.time}</Pill><Pill>{activity.cost}</Pill></View></View></View><Pressable onPress={onStart} style={[local.startButton, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, textAlign: 'center', fontWeight: '900' }}>Start this</Text></Pressable></Card>;
+  return <Card style={local.visualCard}>{activity.image ? <Image source={activity.image} style={local.heroImage} resizeMode="cover" /> : null}<View style={[styles.row, activity.image ? { marginTop: 15 } : undefined]}><View style={[local.icon, { backgroundColor: colors.secondary }]}><Ionicons name={activity.icon as keyof typeof Ionicons.glyphMap} size={24} color={colors.primary} /></View><View style={{ flex: 1, marginLeft: 13 }}><Text style={[local.name, { color: colors.foreground }]}>{activity.name}</Text><Text style={{ color: colors.mutedForeground, lineHeight: 20, marginTop: 5 }}>{activity.description}</Text><View style={local.pills}><Pill>{activity.category}</Pill><Pill>{activity.time}</Pill><Pill>{activity.cost}</Pill><Pill>{activity.indoor ? 'Indoor' : 'Outdoor'}</Pill></View></View></View><Pressable onPress={onStart} style={[local.startButton, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, textAlign: 'center', fontWeight: '900' }}>Add to my schedule</Text></Pressable></Card>;
 }
 
 const local = StyleSheet.create({
@@ -115,6 +127,10 @@ const local = StyleSheet.create({
   segmentButton: { flex: 1, paddingVertical: 11, borderRadius: 13, alignItems: 'center' },
   cta: { marginTop: 17, borderRadius: 14, padding: 13, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   heading: { fontSize: 21, fontWeight: '800', marginTop: 11, marginBottom: 12 },
+  visualCard: { padding: 12 },
+  heroImage: { width: '100%', height: 168, borderRadius: 17 },
+  detailImage: { width: '100%', height: 190, borderRadius: 17 },
+  heart: { position: 'absolute', right: 11, top: 11, width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
   icon: { height: 47, width: 47, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   name: { fontSize: 18, fontWeight: '800' },
   pills: { flexDirection: 'row', gap: 6, marginTop: 12, flexWrap: 'wrap' },
@@ -124,6 +140,7 @@ const local = StyleSheet.create({
   detailActions: { flexDirection: 'row', gap: 9, marginTop: 16 },
   tryButton: { flex: 1, padding: 14, borderRadius: 14 },
   saveButton: { paddingHorizontal: 14, borderWidth: 1.5, borderRadius: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+  detailLink: { marginTop: 15, paddingTop: 13, borderTopWidth: 1, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   startButton: { padding: 13, borderRadius: 14, marginTop: 15 },
   finderPanel: { borderWidth: 1, borderRadius: 22, padding: 18, marginBottom: 15 },
   finderEyebrow: { fontSize: 11, fontWeight: '900', letterSpacing: 1.1 },

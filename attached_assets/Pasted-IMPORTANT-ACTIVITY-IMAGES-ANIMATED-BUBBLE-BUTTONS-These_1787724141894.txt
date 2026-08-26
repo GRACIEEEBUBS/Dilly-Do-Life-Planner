@@ -1,0 +1,457 @@
+IMPORTANT — ACTIVITY IMAGES + ANIMATED BUBBLE BUTTONS
+
+These two things are important parts of Dilly Do’s visual identity.
+
+The app should feel visual, polished, playful, and responsive without becoming cluttered or childish.
+
+⸻
+
+1. EVERY ACTIVITY NEEDS A BEAUTIFUL IMAGE
+
+Do NOT only give certain activities images.
+
+EVERY activity, hobby, challenge, and discoverable activity should have an aesthetically pleasing, relevant image.
+
+The pizza example should NOT be treated as a one-off.
+
+I want the entire app to have a consistent visual image system.
+
+IMAGE STYLE
+
+Every activity image should:
+
+* Actually represent the activity
+* Look aesthetically pleasing
+* Have good composition
+* Be clear and recognizable
+* Fit Dilly Do’s visual identity
+* Have consistent visual quality
+* Feel curated rather than random
+
+Think:
+
+beautiful lifestyle photography + Pinterest-inspired inspiration
+
+but do NOT copy Pinterest’s interface.
+
+⸻
+
+EXAMPLES
+
+Baking Pizza
+
+Use a beautiful image of pizza-making, baking, ingredients, or a finished pizza.
+
+Painting
+
+Use a visually pleasing painting setup or someone painting.
+
+Air-Dry Clay
+
+Use an image showing clay, tools, or a finished clay project.
+
+Reading
+
+Use a cozy, aesthetically pleasing reading setup.
+
+Gardening
+
+Use a beautiful gardening scene.
+
+Sewing
+
+Use fabric, thread, sewing tools, or a sewing project.
+
+Photography
+
+Use a camera or visually appealing photography setup.
+
+Baking
+
+Use a beautiful baking scene or finished baked goods.
+
+Badminton
+
+Use a clean, visually appealing badminton image.
+
+The image must clearly relate to the activity.
+
+⸻
+
+2. IMAGE CONSISTENCY
+
+Images throughout Dilly Do should feel like they belong together.
+
+Avoid mixing:
+
+* High-quality photography
+* Random low-quality stock images
+* Unrelated pictures
+* Cartoon images
+* Completely different visual styles
+
+The goal is:
+
+curated lifestyle imagery
+
+not:
+
+random images attached to activities.
+
+⸻
+
+3. HOBBY FINDER IMAGES
+
+Every Hobby Finder result must have a relevant image.
+
+When a hobby is opened:
+
+LARGE IMAGE
+
+↓
+
+HOBBY NAME
+
+↓
+
+DESCRIPTION
+
+↓
+
+TIME / DIFFICULTY / COST / WHERE / MATERIALS
+
+↓
+
+TRY IT FOR YOURSELF
+
+ADD TO SCHEDULE
+
+SAVE
+
+The image should be one of the main visual elements of the page.
+
+⸻
+
+4. ACTIVITY DETAIL PAGES
+
+Every activity detail page should have a prominent image.
+
+Example:
+
+MAKE HOMEMADE PIZZA
+
+[large beautiful pizza image]
+
+TIME
+
+60 min
+
+DIFFICULTY
+
+Easy
+
+MATERIALS
+
+…
+
+Then:
+
+TRY IT / ADD TO SCHEDULE / SAVE
+
+This same structure should work for every activity.
+
+⸻
+
+5. CALENDAR IMAGES
+
+When an activity is added to the calendar, its image should remain associated with it.
+
+Use a small thumbnail inside the calendar activity card.
+
+Example:
+
+4:00 PM
+
+[small image]
+
+Make Homemade Pizza
+
+The thumbnail should make the calendar feel more personal and visual without taking over the calendar.
+
+⸻
+
+6. CUSTOM ACTIVITIES
+
+When a user creates a custom activity, allow them to optionally:
+
+ADD PHOTO
+
+If they don’t add one, automatically use an appropriate built-in image/category image.
+
+Do NOT leave large empty image spaces.
+
+⸻
+
+7. IMAGE FALLBACK
+
+There should always be an appropriate visual.
+
+Never show:
+
+* Broken image icons
+* Empty image boxes
+* “Image unavailable”
+* Completely unrelated images
+
+If a specific image isn’t available, use a tasteful category image that still matches the activity.
+
+⸻
+
+8. IMPORTANT IMAGE RULE
+
+Do NOT use AI-generated images pretending to be real photographs.
+
+Use:
+
+* Properly licensed images
+* Original images
+* User-uploaded images
+* Legally usable local image assets
+
+If retrieving external images requires an API key, do NOT make the app dependent on that API.
+
+Use a built-in curated image library or appropriate local fallback instead.
+
+The app must remain functional without API keys.
+
+⸻
+
+9. ANIMATED BUBBLE BUTTONS
+
+Buttons throughout Dilly Do should have a small, satisfying animation when tapped.
+
+I want the buttons to feel alive and responsive, but NOT squishy.
+
+BASE BUTTON ANIMATION
+
+When tapped:
+
+NORMAL → SLIGHTLY EXPANDS → RETURNS TO NORMAL
+
+The button should become approximately 3–6% larger, then smoothly return to its original size.
+
+This should happen quickly.
+
+The effect should feel like a clean little pop/bubble animation.
+
+⸻
+
+DO NOT USE
+
+Absolutely do NOT use:
+
+* Squishing
+* Jelly effects
+* Stretching
+* Rubber effects
+* Deformation
+* Huge bouncing
+* Wobbling
+* Shaking
+* Spinning
+* Long animations
+
+The button should keep its normal shape.
+
+The text should remain stable.
+
+The animation is simply:
+
+EXPAND → RETURN
+
+⸻
+
+10. SPECIAL PERSONALITY ANIMATIONS
+
+Some important buttons can have a tiny additional personality animation.
+
+They should ALWAYS use the basic:
+
+EXPAND → RETURN
+
+animation first.
+
+Then add one small unique effect.
+
+⸻
+
+CRAZY DAY
+
+Expand → return → tiny dice wiggle
+
+The dice/randomizer icon can make a tiny playful movement.
+
+Do not make the whole button shake.
+
+⸻
+
+MYSTERY BOX
+
+Expand → return → tiny box wiggle
+
+Then reveal the activity.
+
+Keep the wiggle short.
+
+⸻
+
+SAVE / HEART
+
+Expand → return → tiny heart pop
+
+The heart changes:
+
+♡ → ♥
+
+The heart can briefly become slightly larger before returning to its normal size.
+
+⸻
+
+ADD TO SCHEDULE
+
+Expand → return → subtle confirmation
+
+The new activity can gently appear inside the calendar.
+
+⸻
+
+COMPLETE TASK
+
+Expand → return → checkmark animation
+
+The checkmark should appear smoothly.
+
+Then update the progress indicator.
+
+⸻
+
+SUNDAY RESET
+
+Individual reset tasks use the normal button animation.
+
+When the ENTIRE Sunday Reset is completed:
+
+Expand → return → tiny celebratory detail
+
+Then show:
+
+“Fresh week, fresh start.”
+
+Keep it subtle.
+
+⸻
+
+NAVIGATION
+
+When a navigation item is selected:
+
+Slight expansion → return → active state
+
+The icon can gently highlight.
+
+Do not animate the entire navigation bar.
+
+⸻
+
+11. BUTTON ANIMATION SPEED
+
+Animations should feel immediate.
+
+Most button animations should take approximately:
+
+150–400ms
+
+Do not make users wait for an animation before continuing.
+
+The animation should happen while the action itself is being performed.
+
+⸻
+
+12. SCREEN TRANSITIONS
+
+Screen transitions should also be smooth.
+
+When opening a new page, elements can:
+
+* Fade in
+* Slide upward slightly
+* Scale in very subtly
+
+Use short transitions.
+
+Do NOT make screens take a long time to appear.
+
+The user should be able to interact almost immediately.
+
+⸻
+
+13. ANIMATION PERSONALITY RULE
+
+Dilly Do should have:
+
+CLEAN BASE ANIMATION + TINY PERSONALITY MOMENTS
+
+Not:
+
+EVERYTHING BOUNCES CONSTANTLY
+
+Animations should make the app feel:
+
+* Responsive
+* Playful
+* Modern
+* Polished
+* Special
+
+without making it feel:
+
+* Childish
+* Chaotic
+* Slow
+* Overdesigned
+
+⸻
+
+14. ACCESSIBILITY
+
+Respect reduced-motion settings when available.
+
+If the user has reduced motion enabled:
+
+* Reduce expansion effects
+* Remove unnecessary personality animations
+* Reduce screen transitions
+
+The app must remain fully functional.
+
+⸻
+
+FINAL VISUAL GOAL
+
+When someone opens Dilly Do, they should immediately notice:
+
+Beautiful activity imagery
+
+A visually interesting calendar
+
+Clean animated buttons
+
+Small personality moments
+
+A consistent, recognizable Dilly Do design
+
+The app should feel like a beautiful personal activity calendar and discovery app, not a generic productivity template.
+
+The pizza example should be the STANDARD for activity imagery — every activity should receive the same level of visual care.
+
+The animated bubble buttons should make every interaction feel satisfying, while remaining clean and minimal.

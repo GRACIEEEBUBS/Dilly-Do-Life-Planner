@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useColors } from '@/hooks/useColors';
@@ -91,6 +92,7 @@ export default function Create() {
       </Card>
 
       <Card onPress={() => generateCrazyDay()}><View style={styles.row}><Ionicons name="dice-outline" size={25} color={colors.primary} /><View style={{ marginLeft: 12, flex: 1 }}><Text style={[local.title, { color: colors.foreground, marginTop: 0 }]}>Crazy Day</Text><Text style={{ color: colors.mutedForeground }}>Generate three safe, editable surprises for today.</Text></View><Ionicons name="chevron-forward" size={20} color={colors.mutedForeground} /></View></Card>
+      <Card onPress={() => router.push('/focus' as never)}><View style={styles.row}><Ionicons name="sunny-outline" size={25} color={colors.primary} /><View style={{ marginLeft: 12, flex: 1 }}><Text style={[local.title, { color: colors.foreground, marginTop: 0 }]}>Morning & Focus</Text><Text style={{ color: colors.mutedForeground }}>Build a gentle routine, schedule an opt-in reminder, or begin a quiet timer.</Text></View><Ionicons name="chevron-forward" size={20} color={colors.mutedForeground} /></View></Card>
       <Card onPress={() => Alert.alert('Party Mode', 'Party Mode is ready for editable templates. Start with a project for guests, food, setup, and cleanup, then add each step here.') }><View style={styles.row}><Ionicons name="balloon-outline" size={25} color={colors.primary} /><View style={{ marginLeft: 12, flex: 1 }}><Text style={[local.title, { color: colors.foreground, marginTop: 0 }]}>Party Mode</Text><Text style={{ color: colors.mutedForeground }}>Plan food, games, setup, and cleanup.</Text></View><Ionicons name="chevron-forward" size={20} color={colors.mutedForeground} /></View></Card>
 
       <Modal visible={modal !== null} transparent animationType="slide" onRequestClose={() => setModal(null)}>

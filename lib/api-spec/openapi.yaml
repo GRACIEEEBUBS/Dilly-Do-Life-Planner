@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: ai
+    description: Optional, server-side AI assistance
 paths:
   /healthz:
     get:
@@ -24,6 +26,43 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /ai/plan:
+    post:
+      operationId: createAiPlan
+      tags: [ai]
+      summary: Create an optional AI-assisted plan
+      description: Sends a planning request to the server-side optional AI provider. The client never receives provider credentials.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiPlanRequest"
+      responses:
+        "200":
+          description: AI plan created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiPlanResponse"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiError"
+        "502":
+          description: AI provider unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiError"
+        "503":
+          description: AI has not been configured
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiError"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +72,31 @@ components:
           type: string
       required:
         - status
+    AiPlanRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 3000
+      required:
+        - text
+    AiPlanResponse:
+      type: object
+      properties:
+        plan:
+          type: string
+        provider:
+          type: string
+          enum: [openai]
+      required:
+        - plan
+        - provider
+    AiError:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+        - message
 
