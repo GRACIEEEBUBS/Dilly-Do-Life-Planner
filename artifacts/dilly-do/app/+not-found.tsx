@@ -31,6 +31,7 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   title: {
+    fontFamily: 'PlayfairDisplay_700Bold',
     fontSize: 20,
     fontWeight: 'bold',
   },

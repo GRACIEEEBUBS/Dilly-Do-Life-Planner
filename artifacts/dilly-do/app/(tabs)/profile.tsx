@@ -85,7 +85,7 @@ function SwatchRow({ label, values, selected, onSelect }: { label: string; value
 const local = StyleSheet.create({
   avatar: { width: 54, height: 54, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
   choiceIcon: { width: 45, height: 45, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  heading: { fontSize: 21, fontWeight: '700', marginTop: 7, marginBottom: 7 },
+  heading: { fontFamily: 'PlayfairDisplay_700Bold', fontSize: 21, fontWeight: '700', marginTop: 7, marginBottom: 7 },
   themeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   themeCard: { width: '48%', padding: 10, borderWidth: 1.5, borderRadius: 17, marginBottom: 2 },
   preview: { borderWidth: 1, borderRadius: 12, padding: 8 },

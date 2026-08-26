@@ -126,8 +126,8 @@ export default function FocusAndRoutine() {
 
 const local = StyleSheet.create({
   focusIcon: { height: 48, width: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 18, fontWeight: '900' },
-  heading: { fontSize: 21, fontWeight: '900' },
+  title: { fontFamily: 'PlayfairDisplay_700Bold', fontSize: 18, fontWeight: '900' },
+  heading: { fontFamily: 'PlayfairDisplay_700Bold', fontSize: 21, fontWeight: '900' },
   sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
   timeRow: { marginTop: 22, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   timer: { fontSize: 46, fontWeight: '900', letterSpacing: -1.5 },
@@ -139,7 +139,7 @@ const local = StyleSheet.create({
   progressTrack: { height: 7, borderRadius: 7, overflow: 'hidden', marginTop: 16, marginBottom: 10 },
   progressFill: { height: 7, borderRadius: 7 },
   reminderRow: { borderWidth: 1, borderRadius: 15, padding: 12, flexDirection: 'row', alignItems: 'center', marginTop: 2 },
-  stepHeading: { fontSize: 15, fontWeight: '900', marginTop: 18, marginBottom: 4 },
+  stepHeading: { fontFamily: 'PlayfairDisplay_700Bold', fontSize: 15, fontWeight: '900', marginTop: 18, marginBottom: 4 },
   step: { paddingVertical: 11, borderBottomWidth: 1, flexDirection: 'row', alignItems: 'center' },
   stepTime: { width: 54, minHeight: 43, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   stepInputs: { flexDirection: 'row', gap: 9 },

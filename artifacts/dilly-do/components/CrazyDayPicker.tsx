@@ -120,7 +120,7 @@ export function CrazyDayPicker({ visible, onClose }: { visible: boolean; onClose
 const local = StyleSheet.create({
   backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(31,22,22,.38)' },
   modal: { maxHeight: '92%', borderTopLeftRadius: 26, borderTopRightRadius: 26, padding: 21, paddingBottom: 30 },
-  title: { fontSize: 22, fontWeight: '900' },
+  title: { fontFamily: 'PlayfairDisplay_700Bold', fontSize: 22, fontWeight: '900' },
   eyebrow: { fontSize: 11, fontWeight: '900', letterSpacing: 1.1, marginTop: 18 },
   dateStrip: { gap: 8, paddingVertical: 11 },
   date: { minWidth: 58, minHeight: 62, borderWidth: 1, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },

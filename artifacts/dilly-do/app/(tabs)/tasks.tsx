@@ -57,18 +57,18 @@ function TaskSection({ title, count, tasks, colors, onToggle, onDelete }: { titl
 }
 
 const local = StyleSheet.create({
-  kicker: { fontSize: 11, fontWeight: '900', letterSpacing: 1.2 },
-  big: { fontSize: 24, fontWeight: '900', marginTop: 5 },
+  kicker: { fontFamily: 'PlayfairDisplay_600SemiBold', fontSize: 11, fontWeight: '900', letterSpacing: 1.2 },
+  big: { fontFamily: 'PlayfairDisplay_700Bold', fontSize: 24, fontWeight: '900', marginTop: 5 },
   progressRing: { height: 62, width: 62, borderRadius: 31, borderWidth: 5, alignItems: 'center', justifyContent: 'center' },
   filterBar: { flexDirection: 'row', padding: 4, borderRadius: 17, marginBottom: 18 },
   filterButton: { flex: 1, paddingVertical: 10, borderRadius: 13, alignItems: 'center' },
   sectionHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 11 },
-  sectionTitle: { fontSize: 21, fontWeight: '900' },
+  sectionTitle: { fontFamily: 'PlayfairDisplay_700Bold', fontSize: 21, fontWeight: '900' },
   taskCard: { paddingVertical: 14 },
   taskImage: { width: 46, height: 46, borderRadius: 12, marginLeft: 8 },
-  taskTitle: { fontSize: 16, fontWeight: '800' },
+  taskTitle: { fontFamily: 'PlayfairDisplay_700Bold', fontSize: 16, fontWeight: '800' },
   reminder: { flexDirection: 'row', alignItems: 'center', marginTop: 6 },
-  emptyTitle: { fontSize: 18, fontWeight: '900', marginTop: 10, marginBottom: 5 },
+  emptyTitle: { fontFamily: 'PlayfairDisplay_700Bold', fontSize: 18, fontWeight: '900', marginTop: 10, marginBottom: 5 },
   planButton: { alignSelf: 'flex-start', paddingHorizontal: 15, paddingVertical: 12, borderRadius: 14, marginTop: 15 },
   planLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderRadius: 15, paddingVertical: 12, marginBottom: 14 },
 });

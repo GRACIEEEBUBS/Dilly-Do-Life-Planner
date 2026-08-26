@@ -53,7 +53,7 @@ export function ActivityOnboarding({ visible, initialSelected, mode = 'onboardin
           const active = selected.includes(item.id);
            return <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: active }} accessibilityLabel={`Choose ${item.name}`} key={item.id} onPress={() => toggle(item.id)} style={[local.choice, { backgroundColor: colors.card, borderColor: active ? colors.primary : colors.border }]}>
              <VisualImage source={item.image} doodle={item.doodle} accessibilityLabel={`${item.name} image`} style={local.thumb} />
-             <View style={{ flex: 1, marginTop: 8 }}><Text numberOfLines={2} style={{ color: colors.foreground, fontWeight: '900', lineHeight: 18 }}>{item.name}</Text><Text numberOfLines={1} style={{ color: colors.mutedForeground, fontSize: 12, marginTop: 3 }}>{item.detail}</Text></View>
+             <View style={{ flex: 1, marginTop: 8 }}><Text numberOfLines={2} style={{ color: colors.foreground, fontFamily: 'PlayfairDisplay_700Bold', fontWeight: '900', lineHeight: 18 }}>{item.name}</Text><Text numberOfLines={1} style={{ color: colors.mutedForeground, fontFamily: 'PlayfairDisplay_400Regular', fontSize: 12, marginTop: 3 }}>{item.detail}</Text></View>
              <View style={local.choiceCheck}><Ionicons name={active ? 'checkmark-circle' : 'ellipse-outline'} size={24} color={active ? colors.primary : colors.mutedForeground} /></View>
           </Pressable>;
         })}
@@ -68,9 +68,9 @@ export function ActivityOnboarding({ visible, initialSelected, mode = 'onboardin
 const local = StyleSheet.create({
   screen: { flex: 1, paddingHorizontal: 20 },
   closeButton: { alignSelf: 'flex-end', padding: 5, marginBottom: 2 },
-  eyebrow: { fontSize: 12, fontWeight: '900', letterSpacing: 1.3, marginTop: 8 },
-  title: { fontSize: 31, lineHeight: 36, fontWeight: '900', marginTop: 7 },
-  copy: { fontSize: 15, lineHeight: 21, marginTop: 9, marginBottom: 16 },
+  eyebrow: { fontFamily: 'PlayfairDisplay_600SemiBold', fontSize: 12, fontWeight: '900', letterSpacing: 1.3, marginTop: 8 },
+  title: { fontFamily: 'PlayfairDisplay_700Bold', fontSize: 31, lineHeight: 36, fontWeight: '900', marginTop: 7 },
+  copy: { fontFamily: 'PlayfairDisplay_400Regular', fontSize: 15, lineHeight: 21, marginTop: 9, marginBottom: 16 },
   selectionRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 9, paddingBottom: 16 },
   choice: { width: '100%', minHeight: 158, borderWidth: 1.5, borderRadius: 17, padding: 9, position: 'relative' },

@@ -121,14 +121,14 @@ function ProjectCard({ project, colors, onToggle, onAddSubtask, onEdit, onDelete
 }
 
 const local = StyleSheet.create({
-  title: { fontSize: 18, fontWeight: '700', marginTop: 15, marginBottom: 6 },
-  heading: { fontSize: 21, fontWeight: '800', marginBottom: 12 },
+  title: { fontFamily: 'PlayfairDisplay_700Bold', fontSize: 18, fontWeight: '700', marginTop: 15, marginBottom: 6 },
+  heading: { fontFamily: 'PlayfairDisplay_700Bold', fontSize: 21, fontWeight: '800', marginBottom: 12 },
   sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 },
   button: { padding: 15, borderRadius: 15 },
   templateGrid: { gap: 9, paddingBottom: 13 },
   template: { width: 145, padding: 13, borderRadius: 16, minHeight: 105 },
   projectIcon: { width: 45, height: 45, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  projectTitle: { fontSize: 17, fontWeight: '800' },
+  projectTitle: { fontFamily: 'PlayfairDisplay_700Bold', fontSize: 17, fontWeight: '800' },
   projectActions: { gap: 13 },
   progressRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 16 },
   progressTrack: { flex: 1, height: 7, borderRadius: 7, overflow: 'hidden' },
@@ -139,5 +139,5 @@ const local = StyleSheet.create({
   bucketRow: { flexDirection: 'row', alignItems: 'center', marginTop: 13 },
   backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(31,22,22,.35)' },
   modal: { borderTopLeftRadius: 26, borderTopRightRadius: 26, padding: 22, paddingBottom: 38 },
-  modalTitle: { flex: 1, fontSize: 21, fontWeight: '800', marginBottom: 17 },
+  modalTitle: { fontFamily: 'PlayfairDisplay_700Bold', flex: 1, fontSize: 21, fontWeight: '800', marginBottom: 17 },
 });

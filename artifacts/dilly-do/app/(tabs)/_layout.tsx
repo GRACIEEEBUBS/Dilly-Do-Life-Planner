@@ -17,10 +17,10 @@ function NativeTabLayout() {
   return (
     <NativeTabs>
       <NativeTabs.Trigger name="index">
-        <Icon sf={{ default: 'house', selected: 'house.fill' }} />
+        <Icon sf={{ default: 'house', selected: 'house' }} />
         <Label>Home</Label>
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="plan"><Icon sf={{ default: 'calendar', selected: 'calendar' }} /><Label>Plan</Label></NativeTabs.Trigger>
+      <NativeTabs.Trigger name="plan"><Icon sf={{ default: 'sun.max', selected: 'sun.max' }} /><Label>Plan</Label></NativeTabs.Trigger>
       <NativeTabs.Trigger name="tasks"><Icon sf={{ default: 'checklist', selected: 'checklist' }} /><Label>Tasks</Label></NativeTabs.Trigger>
       <NativeTabs.Trigger name="discover"><Icon sf={{ default: 'sparkles', selected: 'sparkles' }} /><Label>Discover</Label></NativeTabs.Trigger>
       <NativeTabs.Trigger name="create"><Icon sf={{ default: 'plus.circle', selected: 'plus.circle.fill' }} /><Label>Create</Label></NativeTabs.Trigger>
@@ -44,6 +44,12 @@ function ClassicTabLayout() {
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.mutedForeground,
         headerShown: true,
+        headerTitleStyle: {
+          fontFamily: 'PlayfairDisplay_700Bold',
+        },
+        tabBarLabelStyle: {
+          fontFamily: 'PlayfairDisplay_600SemiBold',
+        },
         tabBarHideOnKeyboard: false,
         tabBarStyle: {
           position: 'absolute',
@@ -88,7 +94,7 @@ function ClassicTabLayout() {
             ),
         }}
       />
-      <Tabs.Screen name="plan" options={{ title: 'Plan', tabBarIcon: ({ color }) => <Feather name="calendar" size={22} color={color} /> }} />
+      <Tabs.Screen name="plan" options={{ title: 'Plan', tabBarIcon: ({ color }) => <Feather name="sun" size={20} color={color} /> }} />
       <Tabs.Screen name="tasks" options={{ title: 'Tasks', tabBarIcon: ({ color }) => <Feather name="check-square" size={22} color={color} /> }} />
       <Tabs.Screen name="discover" options={{ title: 'Discover', tabBarIcon: ({ color }) => <Feather name="compass" size={22} color={color} /> }} />
       <Tabs.Screen name="create" options={{ title: 'Create', tabBarIcon: ({ color }) => <Feather name="plus-circle" size={22} color={color} /> }} />

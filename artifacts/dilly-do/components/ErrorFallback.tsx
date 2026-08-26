@@ -184,6 +184,7 @@ const styles = StyleSheet.create({
     maxWidth: 600,
   },
   title: {
+    fontFamily: 'PlayfairDisplay_700Bold',
     fontSize: 28,
     fontWeight: '700',
     textAlign: 'center',
@@ -245,6 +246,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   modalTitle: {
+    fontFamily: 'PlayfairDisplay_700Bold',
     fontSize: 20,
     fontWeight: '600',
   },
