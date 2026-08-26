@@ -1,8 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
-import React, { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import Animated, { useReducedMotion, useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
+import React, { ReactNode, useState } from 'react';
+import { Image, ImageSourcePropType, ImageStyle, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextInput, View, ViewStyle } from 'react-native';
 import { useColors } from '@/hooks/useColors';
 
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 export function Screen({ children, scroll = true }: { children: ReactNode; scroll?: boolean }) {
   const colors = useColors();
   const Body = scroll ? ScrollView : View;
@@ -10,15 +12,32 @@ export function Screen({ children, scroll = true }: { children: ReactNode; scrol
 }
 export function Header({ eyebrow, title, action, onAction }: { eyebrow?: string; title: string; action?: string; onAction?: () => void }) {
   const colors = useColors();
-  return <View style={styles.header}><View><Text style={[styles.eyebrow, { color: colors.primary }]}>{eyebrow?.toUpperCase()}</Text><Text style={[styles.title, { color: colors.foreground }]}>{title}</Text></View>{action && <Pressable onPress={onAction} style={styles.headerAction}><Text style={{ color: colors.primary, fontWeight: '700' }}>{action}</Text></Pressable>}</View>;
+  return <View style={styles.header}><View><Text style={[styles.eyebrow, { color: colors.primary }]}>{eyebrow?.toUpperCase()}</Text><Text style={[styles.title, { color: colors.foreground }]}>{title}</Text></View>{action && <BubbleButton onPress={onAction} style={styles.headerAction}><Text style={{ color: colors.primary, fontWeight: '700' }}>{action}</Text></BubbleButton>}</View>;
 }
 export function Card({ children, style, onPress }: { children: ReactNode; style?: object; onPress?: () => void }) {
   const colors = useColors();
-  return <Pressable onPress={onPress} disabled={!onPress} style={({ pressed }) => [styles.card, { backgroundColor: colors.card, borderColor: colors.border, opacity: pressed ? .82 : 1 }, style]}>{children}</Pressable>;
+  const cardStyle = [styles.card, { backgroundColor: colors.card, borderColor: colors.border }, style];
+  return onPress ? <BubbleButton onPress={onPress} style={cardStyle}>{children}</BubbleButton> : <View style={cardStyle}>{children}</View>;
 }
 export function IconButton({ name, onPress, color, size = 22 }: { name: keyof typeof Ionicons.glyphMap; onPress: () => void; color?: string; size?: number }) {
   const colors = useColors();
-  return <Pressable onPress={onPress} hitSlop={10} style={({ pressed }) => ({ opacity: pressed ? .55 : 1 })}><Ionicons name={name} size={size} color={color ?? colors.foreground} /></Pressable>;
+  return <BubbleButton onPress={onPress} hitSlop={10}><Ionicons name={name} size={size} color={color ?? colors.foreground} /></BubbleButton>;
+}
+export function BubbleButton({ children, onPress, style, hitSlop, disabled, accessibilityLabel }: { children: ReactNode; onPress?: () => void; style?: StyleProp<ViewStyle>; hitSlop?: number; disabled?: boolean; accessibilityLabel?: string }) {
+  const scale = useSharedValue(1);
+  const reduceMotion = useReducedMotion();
+  const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  const handlePress = () => {
+    if (!reduceMotion && !disabled) scale.value = withSequence(withTiming(1.05, { duration: 100 }), withTiming(1, { duration: 180 }));
+    onPress?.();
+  };
+  return <AnimatedPressable accessibilityRole="button" accessibilityLabel={accessibilityLabel} disabled={disabled} onPress={handlePress} hitSlop={hitSlop} style={[style, animatedStyle]}>{children}</AnimatedPressable>;
+}
+export function VisualImage({ source, style, icon = 'sparkles-outline' }: { source?: ImageSourcePropType; style?: StyleProp<ImageStyle>; icon?: keyof typeof Ionicons.glyphMap }) {
+  const colors = useColors();
+  const [failed, setFailed] = useState(false);
+  if (!source || failed) return <View style={[style, { backgroundColor: colors.secondary, alignItems: 'center', justifyContent: 'center' }]}><Ionicons name={icon} size={32} color={colors.primary} /></View>;
+  return <Image source={source} onError={() => setFailed(true)} style={style} resizeMode="cover" />;
 }
 export function Field({ value, onChangeText, placeholder, multiline = false }: { value: string; onChangeText: (v: string) => void; placeholder: string; multiline?: boolean }) {
   const colors = useColors();

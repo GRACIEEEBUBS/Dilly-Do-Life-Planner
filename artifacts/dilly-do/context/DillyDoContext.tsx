@@ -53,6 +53,35 @@ const key = 'dilly-do-state-v2';
 const legacyKey = 'dilly-do-state-v1';
 const today = new Date().toISOString().slice(0, 10);
 const pizzaImage = require('../assets/images/pizza-making.jpeg');
+const curatedImages = {
+  painting: { uri: 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1200&q=85' },
+  clay: { uri: 'https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=1200&q=85' },
+  photo: { uri: 'https://images.unsplash.com/photo-1452780212940-6f5c0d14d848?auto=format&fit=crop&w=1200&q=85' },
+  baking: { uri: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=85' },
+  paper: { uri: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=1200&q=85' },
+  jewelry: { uri: 'https://images.unsplash.com/photo-1611652022419-a9419f74343d?auto=format&fit=crop&w=1200&q=85' },
+  garden: { uri: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=1200&q=85' },
+  nature: { uri: 'https://images.unsplash.com/photo-1444464666168-49d633b86797?auto=format&fit=crop&w=1200&q=85' },
+  calligraphy: { uri: 'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1200&q=85' },
+  collage: { uri: 'https://images.unsplash.com/photo-1549490349-864c1f6a77b?auto=format&fit=crop&w=1200&q=85' },
+  dance: { uri: 'https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?auto=format&fit=crop&w=1200&q=85' },
+  drink: { uri: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=1200&q=85' },
+  reading: { uri: 'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1200&q=85' },
+  friends: { uri: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1200&q=85' },
+  reset: { uri: 'https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?auto=format&fit=crop&w=1200&q=85' },
+  picnic: { uri: 'https://images.unsplash.com/photo-1470115636492-6d2b56f9142f?auto=format&fit=crop&w=1200&q=85' },
+  music: { uri: 'https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=1200&q=85' },
+  movement: { uri: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1200&q=85' },
+} satisfies Record<string, ImageSourcePropType>;
+export function getCategoryImage(category: string): ImageSourcePropType {
+  const normalized = category.toLowerCase();
+  if (normalized.includes('creative') || normalized.includes('hobby')) return curatedImages.painting;
+  if (normalized.includes('relax')) return curatedImages.reading;
+  if (normalized.includes('movement')) return curatedImages.movement;
+  if (normalized.includes('social')) return curatedImages.friends;
+  if (normalized.includes('errand') || normalized.includes('work') || normalized.includes('school')) return curatedImages.reset;
+  return curatedImages.garden;
+}
 
 if (Platform.OS !== 'web') {
   Notifications.setNotificationHandler({
@@ -78,29 +107,29 @@ const starter: State = {
 
 const hobbies: Hobby[] = [
   { id: 'pizza-making', name: 'Pizza making', reason: 'Turn a quiet afternoon into a warm, hands-on project with a delicious finish.', difficulty: 'Medium', time: '90 min', cost: '$5–15', icon: 'restaurant-outline', tags: ['creative', 'indoor', 'making', 'practical', 'long-term'], indoor: true, group: true, image: pizzaImage, materials: ['Pizza dough or flour and yeast', 'Tomato sauce', 'Cheese', 'Your favorite toppings', 'Baking tray or pizza stone'], instructions: ['Set the oven as hot as it safely goes and prepare your tray.', 'Stretch the dough gently into a round; it does not need to be perfect.', 'Spread a thin layer of sauce, then add cheese and a few toppings.', 'Bake until the crust is golden and the cheese is bubbling.', 'Let it cool briefly, slice, and write down one topping idea for next time.'] },
-  { id: 'h1', name: 'Mini painting', reason: 'A creative, low-pressure way to make something with your hands.', difficulty: 'Easy', time: '20–45 min', cost: 'Under $10', icon: 'color-palette-outline', tags: ['creative', 'indoor', 'alone', 'short'], indoor: true, group: false },
-  { id: 'h2', name: 'Air-dry clay', reason: 'Perfect for tactile making when you want a small win quickly.', difficulty: 'Easy', time: '30–60 min', cost: '$5–15', icon: 'shapes-outline', tags: ['creative', 'indoor', 'alone', 'making'], indoor: true, group: false },
-  { id: 'h3', name: 'Photo walk', reason: 'A gentle reason to get outside and notice little details.', difficulty: 'Easy', time: '30 min', cost: 'Free', icon: 'camera-outline', tags: ['creative', 'outdoor', 'alone', 'short'], indoor: false, group: false },
-  { id: 'h4', name: 'Bake something simple', reason: 'A cozy, practical project with a delicious finish.', difficulty: 'Easy', time: '45–75 min', cost: 'Under $10', icon: 'restaurant-outline', tags: ['creative', 'indoor', 'practical'], indoor: true, group: false },
-  { id: 'h5', name: 'Origami', reason: 'A tiny, inexpensive craft with endless things to learn.', difficulty: 'Easy', time: '15–30 min', cost: 'Free', icon: 'paper-plane-outline', tags: ['creative', 'indoor', 'alone', 'short'], indoor: true, group: false },
-  { id: 'h6', name: 'Bracelet making', reason: 'Make something wearable while your hands stay busy.', difficulty: 'Easy', time: '30–60 min', cost: '$5–15', icon: 'color-filter-outline', tags: ['creative', 'indoor', 'social', 'making'], indoor: true, group: true },
-  { id: 'h7', name: 'Gardening', reason: 'A slower hobby that gives you something living to care for.', difficulty: 'Easy', time: '30–90 min', cost: '$5–20', icon: 'leaf-outline', tags: ['practical', 'outdoor', 'long-term'], indoor: false, group: false },
-  { id: 'h8', name: 'Birdwatching', reason: 'A calming way to be outside and notice your surroundings.', difficulty: 'Easy', time: '30–60 min', cost: 'Free', icon: 'eye-outline', tags: ['nature', 'outdoor', 'alone', 'short'], indoor: false, group: false },
-  { id: 'h9', name: 'Calligraphy', reason: 'A focused creative practice using very little space.', difficulty: 'Medium', time: '20–45 min', cost: 'Under $10', icon: 'create-outline', tags: ['creative', 'indoor', 'alone'], indoor: true, group: false },
-  { id: 'h10', name: 'Collage', reason: 'Turn scraps and old magazines into something entirely yours.', difficulty: 'Easy', time: '30–60 min', cost: 'Free', icon: 'albums-outline', tags: ['creative', 'indoor', 'alone', 'making'], indoor: true, group: false },
-  { id: 'h11', name: 'Dance practice', reason: 'A joyful movement hobby with no special equipment needed.', difficulty: 'Easy', time: '20–40 min', cost: 'Free', icon: 'musical-notes-outline', tags: ['movement', 'indoor', 'social'], indoor: true, group: true },
+  { id: 'h1', name: 'Mini painting', reason: 'A creative, low-pressure way to make something with your hands.', difficulty: 'Easy', time: '20–45 min', cost: 'Under $10', icon: 'color-palette-outline', tags: ['creative', 'indoor', 'alone', 'short'], indoor: true, group: false, image: curatedImages.painting },
+  { id: 'h2', name: 'Air-dry clay', reason: 'Perfect for tactile making when you want a small win quickly.', difficulty: 'Easy', time: '30–60 min', cost: '$5–15', icon: 'shapes-outline', tags: ['creative', 'indoor', 'alone', 'making'], indoor: true, group: false, image: curatedImages.clay },
+  { id: 'h3', name: 'Photo walk', reason: 'A gentle reason to get outside and notice little details.', difficulty: 'Easy', time: '30 min', cost: 'Free', icon: 'camera-outline', tags: ['creative', 'outdoor', 'alone', 'short'], indoor: false, group: false, image: curatedImages.photo },
+  { id: 'h4', name: 'Bake something simple', reason: 'A cozy, practical project with a delicious finish.', difficulty: 'Easy', time: '45–75 min', cost: 'Under $10', icon: 'restaurant-outline', tags: ['creative', 'indoor', 'practical'], indoor: true, group: false, image: curatedImages.baking },
+  { id: 'h5', name: 'Origami', reason: 'A tiny, inexpensive craft with endless things to learn.', difficulty: 'Easy', time: '15–30 min', cost: 'Free', icon: 'paper-plane-outline', tags: ['creative', 'indoor', 'alone', 'short'], indoor: true, group: false, image: curatedImages.paper },
+  { id: 'h6', name: 'Bracelet making', reason: 'Make something wearable while your hands stay busy.', difficulty: 'Easy', time: '30–60 min', cost: '$5–15', icon: 'color-filter-outline', tags: ['creative', 'indoor', 'social', 'making'], indoor: true, group: true, image: curatedImages.jewelry },
+  { id: 'h7', name: 'Gardening', reason: 'A slower hobby that gives you something living to care for.', difficulty: 'Easy', time: '30–90 min', cost: '$5–20', icon: 'leaf-outline', tags: ['practical', 'outdoor', 'long-term'], indoor: false, group: false, image: curatedImages.garden },
+  { id: 'h8', name: 'Birdwatching', reason: 'A calming way to be outside and notice your surroundings.', difficulty: 'Easy', time: '30–60 min', cost: 'Free', icon: 'eye-outline', tags: ['nature', 'outdoor', 'alone', 'short'], indoor: false, group: false, image: curatedImages.nature },
+  { id: 'h9', name: 'Calligraphy', reason: 'A focused creative practice using very little space.', difficulty: 'Medium', time: '20–45 min', cost: 'Under $10', icon: 'create-outline', tags: ['creative', 'indoor', 'alone'], indoor: true, group: false, image: curatedImages.calligraphy },
+  { id: 'h10', name: 'Collage', reason: 'Turn scraps and old magazines into something entirely yours.', difficulty: 'Easy', time: '30–60 min', cost: 'Free', icon: 'albums-outline', tags: ['creative', 'indoor', 'alone', 'making'], indoor: true, group: false, image: curatedImages.collage },
+  { id: 'h11', name: 'Dance practice', reason: 'A joyful movement hobby with no special equipment needed.', difficulty: 'Easy', time: '20–40 min', cost: 'Free', icon: 'musical-notes-outline', tags: ['movement', 'indoor', 'social'], indoor: true, group: true, image: curatedImages.dance },
 ];
 const activities: Activity[] = [
   { id: 'pizza-night', name: 'Make pizza from scratch', description: 'A cozy, hands-on kitchen project that ends in a meal you can share.', category: 'Cooking', time: '90 min', cost: '$5–15', indoor: true, group: true, icon: 'restaurant-outline', image: pizzaImage, materials: ['Dough', 'Sauce', 'Cheese', 'Toppings'], instructions: ['Prepare the dough and toppings.', 'Build a simple pizza.', 'Bake until golden and bubbling.', 'Enjoy it while it is warm.'] },
-  { id: 'a1', name: 'Make a cozy drink flight', description: 'Choose three flavors from what you already have and taste-test them.', category: 'Creative', time: '20 min', cost: 'Free', indoor: true, group: false, icon: 'cafe-outline' },
-  { id: 'a2', name: 'Neighborhood photo walk', description: 'Pick a color and photograph five things that match it.', category: 'Outdoors', time: '30 min', cost: 'Free', indoor: false, group: false, icon: 'camera-outline' },
-  { id: 'a3', name: 'Build a blanket reading nook', description: 'Make a soft corner, choose a short read, and put your phone away.', category: 'Relax', time: '45 min', cost: 'Free', indoor: true, group: false, icon: 'book-outline' },
-  { id: 'a4', name: 'Friend recipe swap', description: 'Each person sends a favorite easy recipe and you try one together.', category: 'Friends', time: '60 min', cost: 'Under $10', indoor: true, group: true, icon: 'people-outline' },
-  { id: 'a5', name: 'Tiny room reset', description: 'Set a 15-minute timer and clear only one visible surface.', category: 'Productive', time: '15 min', cost: 'Free', indoor: true, group: false, icon: 'sparkles-outline' },
-  { id: 'a6', name: 'Draw with your non-dominant hand', description: 'Make three silly sketches without trying to make them perfect.', category: 'Creative', time: '20 min', cost: 'Free', indoor: true, group: false, icon: 'brush-outline' },
-  { id: 'a7', name: 'Park picnic', description: 'Pack something simple, bring a blanket, and eat somewhere green.', category: 'Outdoors', time: '90 min', cost: 'Under $10', indoor: false, group: true, icon: 'sunny-outline' },
-  { id: 'a8', name: 'Make a playlist for a fictional character', description: 'Choose ten songs and write one sentence about the character.', category: 'Creative', time: '30 min', cost: 'Free', indoor: true, group: false, icon: 'musical-notes-outline' },
-  { id: 'a9', name: 'Stretch and reset', description: 'A gentle ten-minute movement break with slow breathing.', category: 'Movement', time: '10 min', cost: 'Free', indoor: true, group: false, icon: 'body-outline' },
+  { id: 'a1', name: 'Make a cozy drink flight', description: 'Choose three flavors from what you already have and taste-test them.', category: 'Creative', time: '20 min', cost: 'Free', indoor: true, group: false, icon: 'cafe-outline', image: curatedImages.drink },
+  { id: 'a2', name: 'Neighborhood photo walk', description: 'Pick a color and photograph five things that match it.', category: 'Outdoors', time: '30 min', cost: 'Free', indoor: false, group: false, icon: 'camera-outline', image: curatedImages.photo },
+  { id: 'a3', name: 'Build a blanket reading nook', description: 'Make a soft corner, choose a short read, and put your phone away.', category: 'Relax', time: '45 min', cost: 'Free', indoor: true, group: false, icon: 'book-outline', image: curatedImages.reading },
+  { id: 'a4', name: 'Friend recipe swap', description: 'Each person sends a favorite easy recipe and you try one together.', category: 'Friends', time: '60 min', cost: 'Under $10', indoor: true, group: true, icon: 'people-outline', image: curatedImages.friends },
+  { id: 'a5', name: 'Tiny room reset', description: 'Set a 15-minute timer and clear only one visible surface.', category: 'Productive', time: '15 min', cost: 'Free', indoor: true, group: false, icon: 'sparkles-outline', image: curatedImages.reset },
+  { id: 'a6', name: 'Draw with your non-dominant hand', description: 'Make three silly sketches without trying to make them perfect.', category: 'Creative', time: '20 min', cost: 'Free', indoor: true, group: false, icon: 'brush-outline', image: curatedImages.painting },
+  { id: 'a7', name: 'Park picnic', description: 'Pack something simple, bring a blanket, and eat somewhere green.', category: 'Outdoors', time: '90 min', cost: 'Under $10', indoor: false, group: true, icon: 'sunny-outline', image: curatedImages.picnic },
+  { id: 'a8', name: 'Make a playlist for a fictional character', description: 'Choose ten songs and write one sentence about the character.', category: 'Creative', time: '30 min', cost: 'Free', indoor: true, group: false, icon: 'musical-notes-outline', image: curatedImages.music },
+  { id: 'a9', name: 'Stretch and reset', description: 'A gentle ten-minute movement break with slow breathing.', category: 'Movement', time: '10 min', cost: 'Free', indoor: true, group: false, icon: 'body-outline', image: curatedImages.movement },
 ];
 
 type ContextValue = State & {

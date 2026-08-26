@@ -3,7 +3,7 @@ import React, { useMemo, useState } from 'react';
 import { Alert, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useColors } from '@/hooks/useColors';
-import { useDillyDo } from '@/context/DillyDoContext';
+import { getCategoryImage, useDillyDo } from '@/context/DillyDoContext';
 import { Card, Field, Header, IconButton, Pill, Screen, styles } from '@/components/ui';
 import { useCreateAiPlan } from '@workspace/api-client-react';
 
@@ -14,12 +14,12 @@ export default function Home() {
   const aiPlan = useCreateAiPlan();
   const todays = useMemo(() => tasks.filter(t => t.date === today), [tasks, today]);
   const completed = todays.filter(t => t.completed).length;
-  const add = () => { if (!draft.trim()) return; addTask({ title: draft.trim(), date: today, time: 'Anytime', category: 'Personal', priority: 'medium', completed: false }); setDraft(''); setShowAdd(false); };
+  const add = () => { if (!draft.trim()) return; addTask({ title: draft.trim(), date: today, time: 'Anytime', category: 'Personal', priority: 'medium', completed: false, image: getCategoryImage('Personal') }); setDraft(''); setShowAdd(false); };
   const planDay = () => {
     const ideas = plannerText.split(/[\n,]+/).map(item => item.trim()).filter(Boolean).slice(0, 6);
     ideas.forEach((title, index) => {
       const hour = 9 + index;
-      addTask({ title, date: today, time: `${String(hour).padStart(2, '0')}:00`, endTime: `${String(hour).padStart(2, '0')}:45`, category: 'Personal', priority: index === 0 ? 'high' : 'medium', completed: false, notes: 'Placed by Dilly Do’s local planner. Edit this task whenever you like.' });
+       addTask({ title, date: today, time: `${String(hour).padStart(2, '0')}:00`, endTime: `${String(hour).padStart(2, '0')}:45`, category: 'Personal', priority: index === 0 ? 'high' : 'medium', completed: false, notes: 'Placed by Dilly Do’s local planner. Edit this task whenever you like.', image: getCategoryImage('Personal') });
     });
     if (ideas.length) { setPlannerText(''); setShowPlanner(false); router.push('/plan'); }
   };

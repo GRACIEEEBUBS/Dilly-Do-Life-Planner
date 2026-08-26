@@ -1,9 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useMemo, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useColors } from '@/hooks/useColors';
 import { Activity, Hobby, useDillyDo } from '@/context/DillyDoContext';
-import { Card, Field, Header, IconButton, Pill, Screen, styles } from '@/components/ui';
+import { BubbleButton, Card, Field, Header, IconButton, Pill, Screen, styles, VisualImage } from '@/components/ui';
 
 type Mode = 'hobbies' | 'activities';
 type FinderOption = { value: string; label: string; tags: string[] };
@@ -82,7 +82,7 @@ export default function Discover() {
       {mode === 'hobbies' ? <>
         <Card style={{ backgroundColor: colors.accent, borderColor: colors.accent }}>
           <View style={styles.row}><Ionicons name="sparkles" size={25} color={colors.primary} /><View style={{ marginLeft: 12, flex: 1 }}><Text style={{ color: colors.foreground, fontSize: 17, fontWeight: '900' }}>Hobby Finder</Text><Text style={{ color: colors.mutedForeground, marginTop: 4 }}>Twelve tiny questions, then a short list matched to your energy, time, space, and interests.</Text></View></View>
-          <Pressable onPress={beginFinder} style={[local.cta, { backgroundColor: colors.card }]}><Text style={{ color: colors.foreground, fontWeight: '800' }}>{finderResults ? 'Take the quiz again' : 'Find my hobbies'}</Text><Ionicons name="arrow-forward" size={18} color={colors.primary} /></Pressable>
+           <BubbleButton onPress={beginFinder} style={[local.cta, { backgroundColor: colors.card }]}><Text style={{ color: colors.foreground, fontWeight: '800' }}>{finderResults ? 'Take the quiz again' : 'Find my hobbies'}</Text><Ionicons name="arrow-forward" size={18} color={colors.primary} /></BubbleButton>
           {finderResults && <Pressable onPress={() => setFinderResults(null)} style={{ marginTop: 12 }}><Text style={{ color: colors.accentForeground, fontWeight: '700' }}>Clear quiz results</Text></Pressable>}
         </Card>
         {chosen && <HobbyDetail hobby={chosen} colors={colors} saved={savedHobbies.includes(chosen.id)} onClose={() => setSelectedHobby(null)} onSave={() => saveHobby(chosen.id)} onAdd={() => addHobbyToPlan(chosen)} />}
@@ -100,26 +100,26 @@ export default function Discover() {
 
 function HobbyCard({ hobby, colors, saved, onSave, onOpen }: { hobby: Hobby; colors: ReturnType<typeof useColors>; saved: boolean; onSave: () => void; onOpen: () => void }) {
   return <Card style={local.visualCard}>
-    {hobby.image ? <View><Image source={hobby.image} style={local.heroImage} resizeMode="cover" /><Pressable accessibilityLabel={`Save ${hobby.name}`} onPress={onSave} style={[local.heart, { backgroundColor: colors.card }]} hitSlop={8}><Ionicons name={saved ? 'heart' : 'heart-outline'} size={21} color={saved ? colors.primary : colors.foreground} /></Pressable></View> : null}
+    {hobby.image ? <View><VisualImage source={hobby.image} style={local.heroImage} icon={hobby.icon as keyof typeof Ionicons.glyphMap} /><BubbleButton accessibilityLabel={`Save ${hobby.name}`} onPress={onSave} style={[local.heart, { backgroundColor: colors.card }]} hitSlop={8}><Ionicons name={saved ? 'heart' : 'heart-outline'} size={21} color={saved ? colors.primary : colors.foreground} /></BubbleButton></View> : null}
     <View style={[styles.row, hobby.image ? { marginTop: 15 } : undefined]}><View style={[local.icon, { backgroundColor: colors.secondary }]}><Ionicons name={hobby.icon as keyof typeof Ionicons.glyphMap} size={24} color={colors.primary} /></View><View style={{ flex: 1, marginLeft: 13 }}><Text style={[local.name, { color: colors.foreground }]}>{hobby.name}</Text><Text style={{ color: colors.mutedForeground, marginTop: 5, lineHeight: 20 }}>{hobby.reason}</Text><View style={local.pills}><Pill>{hobby.difficulty}</Pill><Pill>{hobby.time}</Pill><Pill>{hobby.cost}</Pill><Pill>{hobby.indoor ? 'Indoor' : 'Outdoor'}</Pill></View></View>{!hobby.image && <Pressable accessibilityLabel={`Save ${hobby.name}`} onPress={onSave} hitSlop={8}><Ionicons name={saved ? 'heart' : 'heart-outline'} size={23} color={saved ? colors.primary : colors.mutedForeground} /></Pressable>}</View>
-    <Pressable onPress={onOpen} style={[local.detailLink, { borderColor: colors.border }]}><Text style={{ color: colors.primary, fontWeight: '900' }}>See the idea</Text><Ionicons name="arrow-forward" size={17} color={colors.primary} /></Pressable>
+    <BubbleButton onPress={onOpen} style={[local.detailLink, { borderColor: colors.border }]}><Text style={{ color: colors.primary, fontWeight: '900' }}>See the idea</Text><Ionicons name="arrow-forward" size={17} color={colors.primary} /></BubbleButton>
   </Card>;
 }
 
 function HobbyDetail({ hobby, colors, saved, onClose, onSave, onAdd }: { hobby: Hobby; colors: ReturnType<typeof useColors>; saved: boolean; onClose: () => void; onSave: () => void; onAdd: () => void }) {
   const steps = hobby.instructions ?? ['Gather what you already have.', `Set a ${hobby.time.toLowerCase()} timer.`, 'Make the simplest version, without aiming for perfect.'];
   return <Card style={{ backgroundColor: colors.secondary, borderColor: colors.secondary }}>
-    {hobby.image ? <Image source={hobby.image} style={local.detailImage} resizeMode="cover" /> : null}
+    {hobby.image ? <VisualImage source={hobby.image} style={local.detailImage} icon={hobby.icon as keyof typeof Ionicons.glyphMap} /> : null}
     <View style={[styles.row, hobby.image ? { marginTop: 15 } : undefined]}><Ionicons name={hobby.icon as keyof typeof Ionicons.glyphMap} size={28} color={colors.primary} /><Text style={[local.detailTitle, { color: colors.foreground }]}>{hobby.name}</Text><IconButton name="close-circle" onPress={onClose} color={colors.mutedForeground} /></View>
     <Text style={{ color: colors.mutedForeground, lineHeight: 21, marginTop: 10 }}>{hobby.reason}</Text><View style={local.detailPills}><Pill>{hobby.time}</Pill><Pill>{hobby.difficulty}</Pill><Pill>{hobby.cost}</Pill><Pill>{hobby.indoor ? 'Indoor' : 'Outdoor'}</Pill></View>
     {hobby.materials?.length ? <><Text style={[local.stepHeading, { color: colors.foreground }]}>What you will need</Text><Text style={{ color: colors.foreground, lineHeight: 21 }}>{hobby.materials.map(material => `• ${material}`).join('\n')}</Text></> : null}
     <Text style={[local.stepHeading, { color: colors.foreground }]}>How to try it</Text><Text style={{ color: colors.foreground, lineHeight: 21 }}>{steps.map((step, index) => `${index + 1}. ${step}`).join('\n')}</Text>
-    <View style={local.detailActions}><Pressable onPress={onAdd} style={[local.tryButton, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, textAlign: 'center', fontWeight: '900' }}>Add to my schedule</Text></Pressable><Pressable onPress={onSave} style={[local.saveButton, { borderColor: colors.primary }]}><Ionicons name={saved ? 'heart' : 'heart-outline'} size={17} color={colors.primary} /><Text style={{ color: colors.primary, fontWeight: '800', marginLeft: 6 }}>{saved ? 'Saved' : 'Save'}</Text></Pressable></View>
+    <View style={local.detailActions}><BubbleButton onPress={onAdd} style={[local.tryButton, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, textAlign: 'center', fontWeight: '900' }}>Add to my schedule</Text></BubbleButton><BubbleButton onPress={onSave} style={[local.saveButton, { borderColor: colors.primary }]}><Ionicons name={saved ? 'heart' : 'heart-outline'} size={17} color={colors.primary} /><Text style={{ color: colors.primary, fontWeight: '800', marginLeft: 6 }}>{saved ? 'Saved' : 'Save'}</Text></BubbleButton></View>
   </Card>;
 }
 
 function ActivityCard({ activity, colors, onStart }: { activity: Activity; colors: ReturnType<typeof useColors>; onStart: () => void }) {
-  return <Card style={local.visualCard}>{activity.image ? <Image source={activity.image} style={local.heroImage} resizeMode="cover" /> : null}<View style={[styles.row, activity.image ? { marginTop: 15 } : undefined]}><View style={[local.icon, { backgroundColor: colors.secondary }]}><Ionicons name={activity.icon as keyof typeof Ionicons.glyphMap} size={24} color={colors.primary} /></View><View style={{ flex: 1, marginLeft: 13 }}><Text style={[local.name, { color: colors.foreground }]}>{activity.name}</Text><Text style={{ color: colors.mutedForeground, lineHeight: 20, marginTop: 5 }}>{activity.description}</Text><View style={local.pills}><Pill>{activity.category}</Pill><Pill>{activity.time}</Pill><Pill>{activity.cost}</Pill><Pill>{activity.indoor ? 'Indoor' : 'Outdoor'}</Pill></View></View></View><Pressable onPress={onStart} style={[local.startButton, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, textAlign: 'center', fontWeight: '900' }}>Add to my schedule</Text></Pressable></Card>;
+  return <Card style={local.visualCard}>{activity.image ? <VisualImage source={activity.image} style={local.heroImage} icon={activity.icon as keyof typeof Ionicons.glyphMap} /> : null}<View style={[styles.row, activity.image ? { marginTop: 15 } : undefined]}><View style={[local.icon, { backgroundColor: colors.secondary }]}><Ionicons name={activity.icon as keyof typeof Ionicons.glyphMap} size={24} color={colors.primary} /></View><View style={{ flex: 1, marginLeft: 13 }}><Text style={[local.name, { color: colors.foreground }]}>{activity.name}</Text><Text style={{ color: colors.mutedForeground, lineHeight: 20, marginTop: 5 }}>{activity.description}</Text><View style={local.pills}><Pill>{activity.category}</Pill><Pill>{activity.time}</Pill><Pill>{activity.cost}</Pill><Pill>{activity.indoor ? 'Indoor' : 'Outdoor'}</Pill></View></View></View><BubbleButton onPress={onStart} style={[local.startButton, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, textAlign: 'center', fontWeight: '900' }}>Add to my schedule</Text></BubbleButton></Card>;
 }
 
 const local = StyleSheet.create({

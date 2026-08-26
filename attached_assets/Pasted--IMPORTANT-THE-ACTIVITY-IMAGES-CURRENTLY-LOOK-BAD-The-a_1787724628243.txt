@@ -1,0 +1,288 @@
+🚨 IMPORTANT — THE ACTIVITY IMAGES CURRENTLY LOOK BAD
+
+The app now has images on the activities, but the images do not look aesthetically pleasing enough.
+
+Do NOT simply add an image to every activity and consider the job finished.
+
+The images are an important part of Dilly Do’s visual identity, so they need to look beautiful, intentional, cohesive, and curated.
+
+⸻
+
+THE IMAGE STYLE I WANT
+
+Think:
+
+Pinterest-inspired lifestyle photography
+
+but NOT a Pinterest clone.
+
+Images should feel:
+
+* Bright
+* Clean
+* Aesthetic
+* Modern
+* Warm
+* Well-composed
+* Natural
+* Interesting
+* High quality
+* Visually calming
+
+They should look like someone intentionally chose the photo for the app.
+
+⸻
+
+DO NOT USE UGLY GENERIC IMAGES
+
+Avoid images that look like:
+
+* Generic stock photography
+* Random Google image results
+* Low-resolution photos
+* Blurry photos
+* Poorly cropped photos
+* Awkward screenshots
+* Images with giant text on them
+* Images with watermarks
+* Images with ugly backgrounds
+* Images that don’t actually show the activity
+* Images with completely different visual styles
+* Random AI-generated images
+* Cartoon clipart unless the activity specifically requires it
+
+Do NOT choose the first image you find.
+
+⸻
+
+IMAGE COMPOSITION
+
+Choose images with strong composition.
+
+Prefer:
+
+* Close-up activity shots
+* Overhead arrangements
+* Beautiful workspaces
+* Interesting textures
+* Clean backgrounds
+* Natural lighting
+* Visually pleasing color combinations
+* The actual materials being used
+* Finished projects when appropriate
+
+For example:
+
+BAD:
+
+A random photo of a person standing in a kitchen.
+
+GOOD:
+
+A beautiful overhead image showing pizza dough, ingredients, and a finished pizza arranged naturally.
+
+⸻
+
+CONSISTENT VISUAL STYLE
+
+All activity images should feel like they belong to the same app.
+
+They do NOT need to have identical colors.
+
+But they should share a similar:
+
+* Photography quality
+* Lighting style
+* Composition
+* Level of simplicity
+* Visual mood
+
+The user should be able to scroll through Dilly Do and think:
+
+“These all look like Dilly Do images.”
+
+⸻
+
+IMAGE ASPECT RATIO
+
+Do NOT awkwardly crop images.
+
+Use a consistent aspect ratio for activity cards.
+
+Images should fill their containers naturally.
+
+Use appropriate:
+
+* cover
+* cropping
+* positioning
+
+so important parts of the image aren’t cut off.
+
+Do not stretch images.
+
+Do not distort images.
+
+⸻
+
+ACTIVITY IMAGE PRIORITY
+
+When selecting an image, prioritize in this order:
+
+1. Does it actually represent the activity?
+
+2. Is the image high quality?
+
+3. Is the composition aesthetically pleasing?
+
+4. Does it fit the Dilly Do visual style?
+
+5. Does it crop well inside the UI?
+
+If an image fails these requirements, do not use it.
+
+⸻
+
+EXAMPLES
+
+PIZZA
+
+Prefer:
+
+Beautiful overhead pizza-making scene, ingredients arranged naturally, warm lighting, clean surface.
+
+Avoid:
+
+Random restaurant pizza photo.
+
+⸻
+
+PAINTING
+
+Prefer:
+
+Beautiful art supplies, paint palette, brush, partially completed artwork, natural workspace.
+
+Avoid:
+
+Generic person holding a paintbrush in a stock-photo pose.
+
+⸻
+
+READING
+
+Prefer:
+
+Beautiful book + cozy setting + natural light.
+
+Avoid:
+
+Random person reading directly at the camera.
+
+⸻
+
+AIR-DRY CLAY
+
+Prefer:
+
+Clay, tools, hands creating something, or beautiful finished clay pieces.
+
+Avoid:
+
+Generic photo of pottery that doesn’t resemble the activity.
+
+⸻
+
+BADMINTON
+
+Prefer:
+
+Clean action shot or visually appealing racket/shuttle setup.
+
+Avoid:
+
+Random sports stock photo.
+
+⸻
+
+NO IMAGE SHOULD LOOK LIKE AN AFTERTHOUGHT
+
+The image is NOT just a thumbnail.
+
+It is part of the activity’s presentation.
+
+When the user opens an activity, the image should make them think:
+
+“That actually looks fun.”
+
+⸻
+
+IMPORTANT — DO NOT SACRIFICE QUALITY FOR COVERAGE
+
+It is better to have a beautiful category image than a terrible specific image.
+
+If a specific activity does not have a suitable image:
+
+Use a high-quality category image that genuinely represents the activity.
+
+Do NOT use an ugly or unrelated image just because every activity technically needs a unique image.
+
+⸻
+
+HOBBY DETAIL PAGE
+
+The large image at the top of the Hobby page should receive the highest image-quality standard.
+
+It should feel like an inspiration photograph.
+
+The hierarchy should be:
+
+Beautiful image
+
+↓
+
+Hobby name
+
+↓
+
+Short description
+
+↓
+
+Time / Difficulty / Cost / Where
+
+↓
+
+Try It For Yourself
+
+Add To Schedule
+
+Save
+
+The image should be one of the main reasons the page feels special.
+
+⸻
+
+FINAL TEST
+
+Before using an activity image, ask:
+
+Would I actually want to look at this image?
+
+Does it make the activity look appealing?
+
+Does it look intentional?
+
+Would this look good on a Pinterest-inspired discovery page?
+
+If the answer is no, replace it.
+
+Do NOT automatically use the first available image.
+
+The goal is not:
+
+“Every activity has a picture.”
+
+The goal is:
+
+“Every activity has a BEAUTIFUL picture.”
