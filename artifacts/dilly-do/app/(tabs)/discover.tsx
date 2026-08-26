@@ -1,13 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useMemo, useState } from 'react';
-import { Alert, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useColors } from '@/hooks/useColors';
 import { getAutoSeason, seasonLabels } from '@/constants/colors';
 import { Activity, Hobby, useDillyDo } from '@/context/DillyDoContext';
 import { SeasonalTag } from '@/data/activityCatalog';
 import { BubbleButton, Card, Field, Header, IconButton, Pill, Screen, styles, VisualImage } from '@/components/ui';
-import { useCreateAiIdeas } from '@workspace/api-client-react';
-import { catalogImageFor } from '@/data/catalogImages';
 
 type Mode = 'hobbies' | 'activities';
 type FinderOption = { value: string; label: string; tags: string[] };
@@ -144,7 +142,6 @@ export default function Discover() {
   const currentSeason = getAutoSeason();
   const currentSeasonLabel = currentSeason === 'christmas' ? 'Winter & Christmas' : seasonLabels[currentSeason];
   const { hobbies, activities, chosenActivityIds, recommendationAnswers, updateRecommendationAnswers, addGeneratedIdeas, savedHobbies, saveHobby, addTask, today } = useDillyDo();
-  const aiIdeas = useCreateAiIdeas();
   const [query, setQuery] = useState('');
   const [mode, setMode] = useState<Mode>('hobbies');
   const [selectedHobby, setSelectedHobby] = useState<string | null>(null);
@@ -191,30 +188,6 @@ export default function Discover() {
     }
   };
 
-  const generateMore = () => {
-    const quizPreferences = Object.entries(recommendationAnswers).map(([key, tags]) => `${key}: ${tags.join(', ')}`).join('; ');
-    const selectedPreferences = chosenActivityIds.map(reference => {
-      const item = reference.startsWith('hobby:')
-        ? hobbies.find(hobby => hobby.id === reference.slice(6))
-        : activities.find(activity => activity.id === reference.slice(9));
-      return item ? `${item.name} (${item.category ?? 'hobby'}; ${(item.tags ?? []).join(', ')})` : '';
-    }).filter(Boolean).join('; ');
-    const preferences = [selectedPreferences && `Chosen interests: ${selectedPreferences}`, quizPreferences && `Quiz: ${quizPreferences}`].filter(Boolean).join('. ');
-    const relevantCatalog = mode === 'hobbies' ? hobbies : activities;
-    aiIdeas.mutate({ data: { mode, preferences, exclude: relevantCatalog.slice(0, 100).map(item => item.name) } }, {
-      onSuccess: data => {
-        const ideas = data.ideas.map((idea, index) => ({
-          id: `ai-${Date.now()}-${index}`, name: idea.name, category: idea.category, time: idea.time, difficulty: idea.difficulty, cost: idea.cost,
-          indoor: idea.indoor, group: idea.group, tags: idea.tags, materials: idea.materials, instructions: idea.instructions,
-          icon: 'sparkles-outline', image: catalogImageFor(idea.name, idea.category), description: idea.description,
-        }));
-        if (mode === 'hobbies') addGeneratedIdeas(ideas.map(({ description, ...item }) => ({ ...item, reason: description })), []);
-        else addGeneratedIdeas([], ideas);
-        Alert.alert('Fresh ideas added', `Six new ${mode} are now at the top.`);
-      },
-      onError: () => Alert.alert('Fresh ideas are unavailable', 'The built-in catalog still works offline. Please try again later.'),
-    });
-  };
 
   const addHobbyToPlan = (hobby: Hobby) => {
     addTask({ title: `Try ${hobby.name}`, date: today, time: 'Anytime', category: 'Hobby', priority: 'low', completed: false, notes: hobby.reason, doodle: hobby.doodle });
@@ -256,7 +229,6 @@ export default function Discover() {
           {prioritizedActivities.length === 0 ? <Card><Text style={{ color: colors.mutedForeground }}>Nothing matched that search. Try “creative”, “outside”, or “friends”.</Text></Card> : prioritizedActivities.slice(0, showAll ? prioritizedActivities.length : 24).map(activity => <ActivityCard key={activity.id} activity={activity} colors={colors} onOpen={() => setSelectedActivity(activity.id)} onStart={() => addTask({ title: activity.name, date: today, time: 'Anytime', category: activity.category, priority: 'low', completed: false, notes: activity.description, image: activity.image })} />)}
          {prioritizedActivities.length > 24 && !showAll ? <BubbleButton onPress={() => setShowAll(true)} style={[local.showAll, { borderColor: colors.primary }]}><Text style={{ color: colors.primary, fontWeight: '900' }}>Show all {prioritizedActivities.length} activities</Text></BubbleButton> : null}
        </>}
-       <BubbleButton disabled={aiIdeas.isPending} onPress={generateMore} style={[local.aiButton, { backgroundColor: colors.accent, opacity: aiIdeas.isPending ? .65 : 1 }]}><Ionicons name="sparkles-outline" size={19} color={colors.primary} /><View style={{ flex: 1, marginLeft: 10 }}><Text style={{ color: colors.foreground, fontWeight: '900' }}>{aiIdeas.isPending ? 'Dreaming up fresh ideas…' : `Generate 6 more ${mode} with AI`}</Text><Text style={{ color: colors.mutedForeground, fontSize: 12, marginTop: 2 }}>Optional · uses Replit credits · local catalog stays available</Text></View></BubbleButton>
 
       {finderOpen && <View style={[local.finderPanel, { backgroundColor: colors.card, borderColor: colors.border }]}><View style={styles.row}><View style={{ flex: 1 }}><Text style={[local.finderEyebrow, { color: colors.primary }]}>QUESTION {finderStep + 1} OF {finderQuestions.length}</Text><Text style={[local.finderTitle, { color: colors.foreground }]}>{question.title}</Text></View><IconButton name="close" onPress={() => setFinderOpen(false)} /></View><Text style={{ color: colors.mutedForeground, marginTop: 7, lineHeight: 20 }}>{question.detail}</Text><View style={local.finderProgress}><View style={[local.finderProgressFill, { backgroundColor: colors.primary, width: `${((finderStep + 1) / finderQuestions.length) * 100}%` }]} /></View>{question.options.map(option => <BubbleButton key={option.value} onPress={() => chooseFinderOption(option)} style={[local.finderOption, { backgroundColor: colors.secondary }]}><Text style={{ color: colors.foreground, fontSize: 16, fontWeight: '800' }}>{option.label}</Text><Ionicons name="arrow-forward" size={18} color={colors.primary} /></BubbleButton>)}{finderStep > 0 && <BubbleButton onPress={() => setFinderStep(step => step - 1)} style={{ alignSelf: 'center', marginTop: 9 }}><Text style={{ color: colors.mutedForeground, fontWeight: '700' }}>Back</Text></BubbleButton>}</View>}
     </Screen>
@@ -338,7 +310,6 @@ const local = StyleSheet.create({
   finderProgress: { height: 6, backgroundColor: '#f3ebe7', borderRadius: 6, overflow: 'hidden', marginVertical: 18 },
   finderProgressFill: { height: 6, borderRadius: 6 },
   finderOption: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 15, borderRadius: 15, marginBottom: 9 },
-  aiButton: { minHeight: 66, padding: 14, borderRadius: 18, flexDirection: 'row', alignItems: 'center', marginTop: 8, marginBottom: 14 },
   modalBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(25,20,20,.45)' },
   modalSheet: { maxHeight: '90%', borderTopLeftRadius: 26, borderTopRightRadius: 26, padding: 14, paddingBottom: 30 },
 });
