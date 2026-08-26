@@ -1,0 +1,554 @@
+🚨 IMPORTANT — ACTIVITY IMAGE QUALITY + SEASONAL THEMES
+
+The app now has images on the activities, but the images need to look much more aesthetically pleasing, intentional, and cohesive.
+
+The images are an important part of Dilly Do’s visual identity.
+
+At the same time, expand the Theme Changer so users can completely change the seasonal atmosphere of Dilly Do while keeping the same overall layout and usability.
+
+⸻
+
+1. ACTIVITY IMAGES MUST LOOK BEAUTIFUL
+
+Do NOT simply add an image to every activity and consider the job finished.
+
+Every activity, hobby, challenge, and discovery item should have an image that feels:
+
+* High quality
+* Aesthetic
+* Well composed
+* Relevant
+* Clean
+* Modern
+* Warm
+* Visually interesting
+* Consistent with Dilly Do
+
+Think:
+
+Pinterest-inspired lifestyle photography
+
+but DO NOT copy Pinterest’s interface.
+
+⸻
+
+2. DO NOT USE UGLY GENERIC IMAGES
+
+Avoid:
+
+* Random stock photos
+* Low-resolution images
+* Blurry images
+* Poorly cropped images
+* Watermarked images
+* Images with giant text
+* Awkward screenshots
+* Unrelated images
+* Random AI-generated images
+* Cartoon clipart unless appropriate
+* Images that clearly look like generic stock photography
+
+Do not simply choose the first available image.
+
+⸻
+
+3. IMAGE COMPOSITION
+
+Prefer:
+
+* Natural lighting
+* Clean backgrounds
+* Overhead arrangements
+* Close-up activity shots
+* Interesting textures
+* Beautiful workspaces
+* Actual materials
+* Finished projects
+* Natural-looking scenes
+* Visually pleasing colors
+
+The image should make the activity look genuinely appealing.
+
+⸻
+
+4. CONSISTENT IMAGE STYLE
+
+All activity images should feel like they belong to the same app.
+
+They do not need identical colors, but they should have similar:
+
+* Photography quality
+* Lighting
+* Composition
+* Visual simplicity
+* Overall mood
+
+The user should be able to scroll through Dilly Do and think:
+
+“These images clearly belong to the same app.”
+
+⸻
+
+5. IMAGE FALLBACK
+
+If a beautiful specific image isn’t available:
+
+Use a beautiful category image that genuinely represents the activity.
+
+It is better to have:
+
+one beautiful relevant category image
+
+than:
+
+one ugly specific image.
+
+Never show:
+
+* Broken images
+* Empty image boxes
+* “Image unavailable”
+* Completely unrelated photos
+
+⸻
+
+6. SEASONAL THEME SYSTEM
+
+Expand the existing Theme Changer.
+
+The user should be able to select:
+
+* Spring
+* Summer
+* Fall / Autumn
+* Winter
+* Christmas
+* Easter
+
+Also include:
+
+AUTO SEASON
+
+which automatically changes the visual theme based on the current time of year.
+
+The user can always manually override Auto.
+
+⸻
+
+7. SPRING THEME 🌸
+
+The Spring theme should feel:
+
+fresh + light + peaceful + floral
+
+Use subtle combinations of:
+
+* Soft pink
+* Fresh green
+* Pale yellow
+* Light blue
+* Cream
+* Soft lavender
+
+Add very subtle spring details such as:
+
+* Tiny flowers
+* Organic shapes
+* Small botanical illustrations
+* Soft rounded accents
+
+Do NOT cover the interface in flowers.
+
+The theme should remain minimal.
+
+⸻
+
+8. EASTER THEME 🐣
+
+Create a separate Easter theme.
+
+It should feel:
+
+cute + fresh + playful + pastel
+
+Use:
+
+* Soft yellow
+* Pastel pink
+* Pale blue
+* Soft lavender
+* Light green
+* Cream
+
+Possible subtle details:
+
+* Tiny eggs
+* Small spring flowers
+* Simple bunny illustrations
+* Little decorative shapes
+
+Keep these details extremely subtle.
+
+Do NOT make the entire app look like a children’s Easter website.
+
+⸻
+
+9. SUMMER THEME ☀️
+
+The Summer theme should feel:
+
+sunny + fresh + coastal + energetic
+
+Use:
+
+* Aqua
+* Soft blue
+* Light yellow
+* Warm peach
+* Gentle coral
+* Fresh green
+* Cream
+
+Subtle details can include:
+
+* Sun shapes
+* Waves
+* Small shells
+* Organic shapes
+* Tiny tropical details
+
+Keep everything minimal.
+
+The overall feeling should be:
+
+summer vacation without visual clutter.
+
+⸻
+
+10. FALL / AUTUMN THEME 🍂
+
+The Fall theme should feel:
+
+cozy + warm + calm + slightly nostalgic
+
+Use:
+
+* Warm brown
+* Terracotta
+* Muted orange
+* Cream
+* Soft olive
+* Warm beige
+* Muted burgundy
+
+Subtle details can include:
+
+* Tiny leaves
+* Organic shapes
+* Warm paper-like accents
+
+Avoid making everything orange.
+
+The colors should feel sophisticated and cozy.
+
+⸻
+
+11. WINTER THEME ❄️
+
+The Winter theme should feel:
+
+calm + cozy + crisp + peaceful
+
+Use:
+
+* Icy blue
+* Soft blue-grey
+* Cream
+* Muted lavender
+* Cool green
+* Soft grey
+
+Subtle details can include:
+
+* Tiny snowflakes
+* Frost-like shapes
+* Small winter illustrations
+* Soft rounded shapes
+
+Keep the interface calm.
+
+⸻
+
+12. CHRISTMAS THEME 🎄
+
+Christmas should be its OWN theme rather than simply using the Winter theme.
+
+It should feel:
+
+cozy + festive + warm + magical
+
+Use sophisticated versions of:
+
+* Deep green
+* Soft red
+* Cream
+* Warm beige
+* Muted gold
+* Burgundy
+
+Subtle details can include:
+
+* Tiny stars
+* Small Christmas trees
+* Simple ornaments
+* Little snow details
+* Small gift illustrations
+
+Do NOT cover every screen with Christmas decorations.
+
+The app should still look like Dilly Do.
+
+⸻
+
+13. SEASONAL THEME SETTINGS
+
+Inside:
+
+PROFILE → THEMES
+
+create a section:
+
+SEASONAL THEMES
+
+Show cards for:
+
+SPRING
+
+SUMMER
+
+FALL
+
+WINTER
+
+EASTER
+
+CHRISTMAS
+
+AUTO
+
+Each theme card should include a small visual preview.
+
+⸻
+
+14. THEME PREVIEWS
+
+When previewing a theme, show a miniature example of:
+
+* Calendar
+* Activity card
+* Buttons
+* Background
+* Typography
+* Progress indicator
+
+The user should be able to understand what the theme will look like before selecting it.
+
+⸻
+
+15. THEMES SHOULD CHANGE THE ATMOSPHERE — NOT THE APP STRUCTURE
+
+IMPORTANT:
+
+Do NOT completely redesign the app for every theme.
+
+The following should remain consistent:
+
+* Navigation
+* Calendar layout
+* Button placement
+* Typography hierarchy
+* Activity structure
+* Page layouts
+* Core functionality
+
+Only the visual atmosphere should change.
+
+For example:
+
+Summer Dilly Do and Winter Dilly Do should obviously look different, but they should still clearly be Dilly Do.
+
+⸻
+
+16. SEASONAL DETAILS SHOULD BE SUBTLE
+
+Use seasonal details in places such as:
+
+* Background illustrations
+* Small icons
+* Calendar accents
+* Buttons
+* Progress indicators
+* Empty states
+* Tiny decorative shapes
+* Section headers
+
+Do NOT decorate every available space.
+
+Whitespace is still extremely important.
+
+⸻
+
+17. CUSTOM THEME COMBINATIONS
+
+If practical, allow users to combine:
+
+Season
+
+Summer
+
+Font
+
+Soft
+
+Accent
+
+Aqua
+
+This allows users to personalize Dilly Do.
+
+Keep the customization simple.
+
+Do NOT turn this into a complicated theme editor.
+
+⸻
+
+18. ANIMATED BUTTONS MUST WORK WITH EVERY THEME
+
+Keep the Dilly Do button animation consistent across all themes.
+
+The standard interaction is:
+
+NORMAL → SLIGHTLY EXPANDS → RETURNS TO NORMAL
+
+Approximately 3–6% expansion.
+
+No:
+
+* Squishing
+* Jelly
+* Stretching
+* Wobbling
+* Shaking
+* Huge bouncing
+
+Special buttons can still have tiny personality animations.
+
+Crazy Day
+
+Expand → return → tiny dice wiggle.
+
+Mystery Box
+
+Expand → return → tiny box wiggle.
+
+Save
+
+Expand → return → tiny heart pop.
+
+Complete
+
+Expand → return → checkmark animation.
+
+Sunday Reset
+
+Expand → return → tiny celebratory detail when the full reset is completed.
+
+⸻
+
+19. SEASONAL ANIMATION DETAILS
+
+The button animations themselves should remain consistent.
+
+However, tiny decorative animations can match the current theme.
+
+Examples:
+
+Spring
+
+Tiny flower/petal detail.
+
+Easter
+
+Tiny egg/bunny detail.
+
+Summer
+
+Tiny wave/sun detail.
+
+Fall
+
+Tiny leaf detail.
+
+Winter
+
+Tiny snow detail.
+
+Christmas
+
+Tiny star/sparkle detail.
+
+These should be extremely subtle.
+
+Do NOT make the screen constantly animated.
+
+⸻
+
+20. FINAL VISUAL GOAL
+
+Dilly Do should feel like the same beautiful app throughout the year.
+
+For example:
+
+Spring Dilly Do
+
+Fresh, floral, light.
+
+Easter Dilly Do
+
+Pastel, playful, spring-inspired.
+
+Summer Dilly Do
+
+Sunny, coastal, fresh.
+
+Fall Dilly Do
+
+Warm, cozy, earthy.
+
+Winter Dilly Do
+
+Cool, peaceful, cozy.
+
+Christmas Dilly Do
+
+Warm, festive, magical.
+
+The user should be excited to switch themes because each one feels like a new seasonal atmosphere, while the app’s core identity stays recognizable.
+
+⸻
+
+MOST IMPORTANT
+
+Do NOT make the seasonal themes overly colorful or cluttered.
+
+The goal is:
+
+Dilly Do + season
+
+NOT:
+
+a completely different app for every holiday.
+
+Keep the design:
+
+minimal + aesthetic + cozy + creative + premium + playful.

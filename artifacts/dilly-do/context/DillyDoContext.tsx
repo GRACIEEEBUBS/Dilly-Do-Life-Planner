@@ -48,6 +48,7 @@ type State = {
   tasks: Task[]; projects: Project[]; journal: JournalEntry[]; bucket: BucketItem[]; savedHobbies: string[];
   displayName: string; theme: string; isPro: boolean; routines: Routine[]; focusSettings: FocusSettings;
 };
+const ThemeContext = createContext<string>('classic');
 
 const key = 'dilly-do-state-v2';
 const legacyKey = 'dilly-do-state-v1';
@@ -91,7 +92,7 @@ if (Platform.OS !== 'web') {
 
 const starter: State = {
   displayName: 'Gracie',
-  theme: 'classic',
+  theme: 'auto',
   isPro: false,
   tasks: [
     { id: 'welcome-1', title: 'Make today feel a little easier', date: today, time: '10:30', category: 'Personal', priority: 'medium', completed: false, notes: 'Start with one small thing.' },
@@ -237,6 +238,7 @@ export function DillyDoProvider({ children }: { children: ReactNode }) {
       return { ...s, tasks: [...s.tasks, ...generated] };
     }),
   }), [state, loading]);
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+  return <ThemeContext.Provider value={state.theme}><Ctx.Provider value={value}>{children}</Ctx.Provider></ThemeContext.Provider>;
 }
 export const useDillyDo = () => { const value = useContext(Ctx); if (!value) throw new Error('useDillyDo must be used inside DillyDoProvider'); return value; };
+export const useDillyDoTheme = () => useContext(ThemeContext);

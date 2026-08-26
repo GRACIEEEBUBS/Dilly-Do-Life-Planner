@@ -36,7 +36,7 @@ export default function Home() {
   };
   const liveDate = new Date(`${today}T12:00:00`);
   const season = liveDate.getMonth() >= 2 && liveDate.getMonth() <= 4 ? 'SPRING' : liveDate.getMonth() >= 5 && liveDate.getMonth() <= 7 ? 'SUMMER' : liveDate.getMonth() >= 8 && liveDate.getMonth() <= 10 ? 'AUTUMN' : 'WINTER';
-  return <Screen><Header eyebrow={liveDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })} title={`Good morning,\n${displayName}.`} action="Quick add" onAction={() => setShowAdd(true)} />
+  return <Screen><Header eyebrow={liveDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })} title={`Hello ${displayName}`} action="Quick add" onAction={() => setShowAdd(true)} />
     <Card style={{ backgroundColor: colors.secondary, borderColor: colors.secondary }}>
       <View style={styles.row}><View style={{ flex: 1 }}><Text style={[local.kicker, { color: colors.secondaryForeground }]}>TODAY'S MOMENTUM</Text><Text style={[local.big, { color: colors.foreground }]}>{completed} of {todays.length} done</Text></View><View style={[local.progressRing, { borderColor: colors.primary }]}><Text style={{ color: colors.primary, fontWeight: '800' }}>{todays.length ? Math.round(completed / todays.length * 100) : 0}%</Text></View></View>
       <View style={[local.progressTrack, { backgroundColor: colors.card }]}><View style={[local.progressFill, { backgroundColor: colors.primary, width: `${todays.length ? completed / todays.length * 100 : 0}%` }]} /></View>

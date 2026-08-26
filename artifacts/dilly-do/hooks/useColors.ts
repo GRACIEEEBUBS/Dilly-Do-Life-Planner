@@ -1,5 +1,6 @@
 import { useColorScheme } from 'react-native';
-import colors from '@/constants/colors';
+import colors, { getAutoSeason, seasonalPalettes, SeasonName } from '@/constants/colors';
+import { useDillyDoTheme } from '@/context/DillyDoContext';
 
 /**
  * Returns the design tokens for the current color scheme.
@@ -16,9 +17,15 @@ import colors from '@/constants/colors';
 export function useColors() {
   const scheme = useColorScheme();
   type Palette = typeof colors.light;
+  const selectedTheme = useDillyDoTheme() as SeasonName;
+  const season = selectedTheme === 'auto' ? getAutoSeason() : selectedTheme;
   const palette =
+    season !== 'classic' && season in seasonalPalettes
+      ? ({ ...seasonalPalettes[season as keyof typeof seasonalPalettes], tint: seasonalPalettes[season as keyof typeof seasonalPalettes].primary, text: seasonalPalettes[season as keyof typeof seasonalPalettes].foreground } as Palette)
+      :
     scheme === 'dark' && 'dark' in colors
       ? (colors.dark as Palette)
       : colors.light;
-  return { ...palette, radius: colors.radius };
+  const seasonalIcon = season === 'spring' ? 'flower-outline' : season === 'summer' ? 'sunny-outline' : season === 'fall' ? 'leaf-outline' : season === 'winter' ? 'snow-outline' : season === 'christmas' ? 'star-outline' : season === 'easter' ? 'ellipse-outline' : 'sparkles-outline';
+  return { ...palette, radius: colors.radius, season, seasonalIcon };
 }

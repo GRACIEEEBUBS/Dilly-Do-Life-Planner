@@ -8,7 +8,7 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 export function Screen({ children, scroll = true }: { children: ReactNode; scroll?: boolean }) {
   const colors = useColors();
   const Body = scroll ? ScrollView : View;
-  return <Body style={[styles.screen, { backgroundColor: colors.background }]} contentContainerStyle={scroll ? styles.content : undefined} showsVerticalScrollIndicator={false}>{children}</Body>;
+  return <View style={[styles.screen, { backgroundColor: colors.background }]}><View pointerEvents="none" style={[styles.seasonalMark, { backgroundColor: colors.secondary }]}><Ionicons name={colors.seasonalIcon as keyof typeof Ionicons.glyphMap} size={15} color={colors.primary} /></View><Body style={[styles.screen, { backgroundColor: 'transparent' }]} contentContainerStyle={scroll ? styles.content : undefined} showsVerticalScrollIndicator={false}>{children}</Body></View>;
 }
 export function Header({ eyebrow, title, action, onAction }: { eyebrow?: string; title: string; action?: string; onAction?: () => void }) {
   const colors = useColors();
@@ -49,6 +49,7 @@ export function Pill({ children, active = false }: { children: ReactNode; active
 }
 export const styles = StyleSheet.create({
   screen: { flex: 1 }, content: { padding: 20, paddingBottom: 110 },
+  seasonalMark: { position: 'absolute', top: 12, right: 16, width: 29, height: 29, borderRadius: 15, alignItems: 'center', justifyContent: 'center', opacity: .72, zIndex: 2 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 22, paddingTop: 8 },
   eyebrow: { fontSize: 12, letterSpacing: 1.4, fontWeight: '700', marginBottom: 6 }, title: { fontSize: 32, lineHeight: 37, fontWeight: '700', letterSpacing: -.7 }, headerAction: { paddingBottom: 4 },
   card: { borderRadius: 22, borderWidth: 1, padding: 17, marginBottom: 13, shadowColor: '#4b3535', shadowOpacity: .06, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 2 },
