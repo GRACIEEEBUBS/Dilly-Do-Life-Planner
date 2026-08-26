@@ -3,6 +3,7 @@ import * as Notifications from 'expo-notifications';
 import React, { createContext, ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 import { ImageSourcePropType, Platform } from 'react-native';
 import { additionalActivitySeeds, additionalHobbySeeds, catalogInstructions, catalogMaterials } from '../data/activityCatalog';
+import { DoodleScene, getDoodleScene } from '../components/DoodleIllustration';
 
 export type Task = {
   id: string;
@@ -18,6 +19,7 @@ export type Task = {
   reminder?: boolean;
   notificationId?: string;
   image?: ImageSourcePropType;
+  doodle?: DoodleScene;
   createdAt?: string;
 };
 export type ProjectSubtask = { id: string; title: string; completed: boolean };
@@ -34,11 +36,11 @@ export type JournalEntry = { id: string; title: string; body: string; mood: stri
 export type BucketItem = { id: string; title: string; category: string; completed: boolean; deadline?: string; notes?: string };
 export type Hobby = {
   id: string; name: string; reason: string; difficulty: string; time: string; cost: string; icon: string; tags: string[]; indoor: boolean; group: boolean; category?: string;
-  image?: ImageSourcePropType; materials?: string[]; instructions?: string[]; details?: string; beginnerFriendly?: boolean; relatedIds?: string[];
+  image?: ImageSourcePropType; doodle?: DoodleScene; materials?: string[]; instructions?: string[]; details?: string; beginnerFriendly?: boolean; relatedIds?: string[];
 };
 export type Activity = {
   id: string; name: string; description: string; category: string; time: string; cost: string; indoor: boolean; group: boolean; icon: string;
-  image?: ImageSourcePropType; materials?: string[]; instructions?: string[]; details?: string; difficulty?: string; beginnerFriendly?: boolean; tags?: string[]; relatedIds?: string[];
+  image?: ImageSourcePropType; doodle?: DoodleScene; materials?: string[]; instructions?: string[]; details?: string; difficulty?: string; beginnerFriendly?: boolean; tags?: string[]; relatedIds?: string[];
 };
 export type RoutineStep = { id: string; title: string; minutes: number; completed: boolean };
 export type Routine = { id: string; name: string; wakeTime: string; reminder: boolean; notificationId?: string; steps: RoutineStep[] };
@@ -52,58 +54,8 @@ const ThemeContext = createContext<string>('classic');
 const key = 'dilly-do-state-v2';
 const legacyKey = 'dilly-do-state-v1';
 const today = new Date().toISOString().slice(0, 10);
-const pizzaImage = require('../assets/images/pizza-making.jpeg');
-const curatedImages = {
-  painting: require('../assets/images/catalog/creative-painting.jpg'),
-  clay: require('../assets/images/catalog/creative-paper.jpg'),
-  photo: require('../assets/images/catalog/nature-outdoor.jpg'),
-  baking: require('../assets/images/catalog/food-baking.jpg'),
-  paper: require('../assets/images/catalog/creative-paper.jpg'),
-  jewelry: require('../assets/images/catalog/creative-jewelry.jpg'),
-  garden: require('../assets/images/catalog/nature-garden.jpg'),
-  nature: require('../assets/images/catalog/nature-bird.jpg'),
-  calligraphy: require('../assets/images/catalog/creative-paper.jpg'),
-  collage: require('../assets/images/catalog/creative-paper.jpg'),
-  dance: require('../assets/images/catalog/movement-yoga.jpg'),
-  drink: require('../assets/images/catalog/food-drink.jpg'),
-  reading: require('../assets/images/catalog/relax-reading.jpg'),
-  friends: require('../assets/images/catalog/social-table.jpg'),
-  reset: require('../assets/images/catalog/relax-still.jpg'),
-  picnic: require('../assets/images/catalog/nature-outdoor.jpg'),
-  music: require('../assets/images/catalog/music-instrument.jpg'),
-  movement: require('../assets/images/catalog/movement-sport.jpg'),
-} satisfies Record<string, ImageSourcePropType>;
-
-const includesOne = (value: string, terms: string[]) => terms.some(term => value.includes(term));
-
-function catalogImage(category: string, name = ''): ImageSourcePropType {
-  const label = `${category} ${name}`.toLowerCase();
-  if (includesOne(label, ['pizza'])) return pizzaImage;
-  if (includesOne(label, ['jewelry', 'bead', 'bracelet', 'wire wrapping'])) return curatedImages.jewelry;
-  if (includesOne(label, ['embroidery', 'mending', 'sewing', 'crochet', 'knitting', 'macramé', 'textile'])) return require('../assets/images/catalog/creative-textile.jpg');
-  if (includesOne(label, ['origami', 'paper', 'zine', 'bookbinding', 'card', 'collage', 'stamp', 'calligraphy', 'lettering', 'marbling', 'cyanotype'])) return curatedImages.paper;
-  if (includesOne(label, ['painting', 'drawing', 'sketch', 'illustration', 'watercolor', 'gouache', 'printmaking', 'clay', 'pottery', 'color palette'])) return curatedImages.painting;
-  if (includesOne(label, ['guitar', 'piano', 'ukulele', 'violin', 'singing', 'drumming', 'harmonica', 'melody', 'chord'])) return curatedImages.music;
-  if (includesOne(label, ['music', 'song', 'dj', 'beat', 'playlist', 'production', 'mix'])) return require('../assets/images/catalog/music-studio.jpg');
-  if (includesOne(label, ['bird', 'binocular'])) return curatedImages.nature;
-  if (includesOne(label, ['garden', 'herb', 'succulent', 'plant', 'grow', 'mushroom'])) return curatedImages.garden;
-  if (includesOne(label, ['kayak', 'paddle', 'water'])) return require('../assets/images/catalog/nature-water.jpg');
-  if (includesOne(label, ['hike', 'walk', 'cycle', 'beach', 'cloud', 'rock', 'leaf', 'geocach', 'nature', 'outdoor', 'photo'])) return curatedImages.photo;
-  if (includesOne(label, ['bread', 'bake', 'cookie', 'cake', 'sourdough', 'dough', 'granola'])) return curatedImages.baking;
-  if (includesOne(label, ['tea', 'smoothie', 'drink', 'iced'])) return curatedImages.drink;
-  if (includesOne(label, ['pasta', 'cook', 'recipe', 'pickle', 'ferment', 'spice', 'salad', 'snack', 'food'])) return require('../assets/images/catalog/food-cooking.jpg');
-  if (includesOne(label, ['astronomy', 'stargaz', 'constellation'])) return require('../assets/images/catalog/learning-astronomy.jpg');
-  if (includesOne(label, ['learn', 'coding', 'history', 'archaeology', 'language', 'writing', 'chess', 'geography', 'psychology', 'science', 'architecture', 'philosophy', 'finance', 'museum', 'map'])) return require('../assets/images/catalog/learning-desk.jpg');
-  if (includesOne(label, ['yoga', 'pilates', 'dance', 'stretch', 'meditation', 'breathwork'])) return require('../assets/images/catalog/movement-yoga.jpg');
-  if (includesOne(label, ['badminton', 'tennis', 'swimming', 'skate', 'roller', 'climb', 'martial', 'running', 'table tennis', 'volleyball', 'active', 'movement'])) return curatedImages.movement;
-  if (includesOne(label, ['read', 'album', 'book'])) return curatedImages.reading;
-  if (includesOne(label, ['relax', 'puzzle', 'coloring', 'pressing flowers', 'reset'])) return curatedImages.reset;
-  if (includesOne(label, ['social', 'friend', 'board game', 'club', 'volunteer', 'debate', 'theater', 'improv', 'craft night'])) return curatedImages.friends;
-  return curatedImages.garden;
-}
-
-export function getCategoryImage(category: string): ImageSourcePropType {
-  return catalogImage(category);
+export function getCategoryDoodle(category: string): DoodleScene {
+  return getDoodleScene('', category);
 }
 
 if (Platform.OS !== 'web') {
@@ -128,30 +80,30 @@ const starter: State = {
 };
 
 const starterHobbies: Hobby[] = [
-  { id: 'pizza-making', name: 'Pizza making', reason: 'Turn a quiet afternoon into a warm, hands-on project with a delicious finish.', difficulty: 'Medium', time: '90 min', cost: '$5–15', icon: 'restaurant-outline', tags: ['creative', 'indoor', 'making', 'practical', 'long-term'], indoor: true, group: true, image: pizzaImage, materials: ['Pizza dough or flour and yeast', 'Tomato sauce', 'Cheese', 'Your favorite toppings', 'Baking tray or pizza stone'], instructions: ['Set the oven as hot as it safely goes and prepare your tray.', 'Stretch the dough gently into a round; it does not need to be perfect.', 'Spread a thin layer of sauce, then add cheese and a few toppings.', 'Bake until the crust is golden and the cheese is bubbling.', 'Let it cool briefly, slice, and write down one topping idea for next time.'] },
-  { id: 'h1', name: 'Mini painting', reason: 'A creative, low-pressure way to make something with your hands.', difficulty: 'Easy', time: '20–45 min', cost: 'Under $10', icon: 'color-palette-outline', tags: ['creative', 'indoor', 'alone', 'short'], indoor: true, group: false, image: curatedImages.painting },
-  { id: 'h2', name: 'Air-dry clay', reason: 'Perfect for tactile making when you want a small win quickly.', difficulty: 'Easy', time: '30–60 min', cost: '$5–15', icon: 'shapes-outline', tags: ['creative', 'indoor', 'alone', 'making'], indoor: true, group: false, image: curatedImages.clay },
-  { id: 'h3', name: 'Photo walk', reason: 'A gentle reason to get outside and notice little details.', difficulty: 'Easy', time: '30 min', cost: 'Free', icon: 'camera-outline', tags: ['creative', 'outdoor', 'alone', 'short'], indoor: false, group: false, image: curatedImages.photo },
-  { id: 'h4', name: 'Bake something simple', reason: 'A cozy, practical project with a delicious finish.', difficulty: 'Easy', time: '45–75 min', cost: 'Under $10', icon: 'restaurant-outline', tags: ['creative', 'indoor', 'practical'], indoor: true, group: false, image: curatedImages.baking },
-  { id: 'h5', name: 'Origami', reason: 'A tiny, inexpensive craft with endless things to learn.', difficulty: 'Easy', time: '15–30 min', cost: 'Free', icon: 'paper-plane-outline', tags: ['creative', 'indoor', 'alone', 'short'], indoor: true, group: false, image: curatedImages.paper },
-  { id: 'h6', name: 'Bracelet making', reason: 'Make something wearable while your hands stay busy.', difficulty: 'Easy', time: '30–60 min', cost: '$5–15', icon: 'color-filter-outline', tags: ['creative', 'indoor', 'social', 'making'], indoor: true, group: true, image: curatedImages.jewelry },
-  { id: 'h7', name: 'Gardening', reason: 'A slower hobby that gives you something living to care for.', difficulty: 'Easy', time: '30–90 min', cost: '$5–20', icon: 'leaf-outline', tags: ['practical', 'outdoor', 'long-term'], indoor: false, group: false, image: curatedImages.garden },
-  { id: 'h8', name: 'Birdwatching', reason: 'A calming way to be outside and notice your surroundings.', difficulty: 'Easy', time: '30–60 min', cost: 'Free', icon: 'eye-outline', tags: ['nature', 'outdoor', 'alone', 'short'], indoor: false, group: false, image: curatedImages.nature },
-  { id: 'h9', name: 'Calligraphy', reason: 'A focused creative practice using very little space.', difficulty: 'Medium', time: '20–45 min', cost: 'Under $10', icon: 'create-outline', tags: ['creative', 'indoor', 'alone'], indoor: true, group: false, image: curatedImages.calligraphy },
-  { id: 'h10', name: 'Collage', reason: 'Turn scraps and old magazines into something entirely yours.', difficulty: 'Easy', time: '30–60 min', cost: 'Free', icon: 'albums-outline', tags: ['creative', 'indoor', 'alone', 'making'], indoor: true, group: false, image: curatedImages.collage },
-  { id: 'h11', name: 'Dance practice', reason: 'A joyful movement hobby with no special equipment needed.', difficulty: 'Easy', time: '20–40 min', cost: 'Free', icon: 'musical-notes-outline', tags: ['movement', 'indoor', 'social'], indoor: true, group: true, image: curatedImages.dance },
+  { id: 'pizza-making', name: 'Pizza making', reason: 'Turn a quiet afternoon into a warm, hands-on project with a delicious finish.', difficulty: 'Medium', time: '90 min', cost: '$5–15', icon: 'restaurant-outline', tags: ['creative', 'indoor', 'making', 'practical', 'long-term'], indoor: true, group: true, doodle: 'baking', materials: ['Pizza dough or flour and yeast', 'Tomato sauce', 'Cheese', 'Your favorite toppings', 'Baking tray or pizza stone'], instructions: ['Set the oven as hot as it safely goes and prepare your tray.', 'Stretch the dough gently into a round; it does not need to be perfect.', 'Spread a thin layer of sauce, then add cheese and a few toppings.', 'Bake until the crust is golden and the cheese is bubbling.', 'Let it cool briefly, slice, and write down one topping idea for next time.'] },
+  { id: 'h1', name: 'Mini painting', reason: 'A creative, low-pressure way to make something with your hands.', difficulty: 'Easy', time: '20–45 min', cost: 'Under $10', icon: 'color-palette-outline', tags: ['creative', 'indoor', 'alone', 'short'], indoor: true, group: false, doodle: 'painting' },
+  { id: 'h2', name: 'Air-dry clay', reason: 'Perfect for tactile making when you want a small win quickly.', difficulty: 'Easy', time: '30–60 min', cost: '$5–15', icon: 'shapes-outline', tags: ['creative', 'indoor', 'alone', 'making'], indoor: true, group: false, doodle: 'pottery' },
+  { id: 'h3', name: 'Photo walk', reason: 'A gentle reason to get outside and notice little details.', difficulty: 'Easy', time: '30 min', cost: 'Free', icon: 'camera-outline', tags: ['creative', 'outdoor', 'alone', 'short'], indoor: false, group: false, doodle: 'outdoors' },
+  { id: 'h4', name: 'Bake something simple', reason: 'A cozy, practical project with a delicious finish.', difficulty: 'Easy', time: '45–75 min', cost: 'Under $10', icon: 'restaurant-outline', tags: ['creative', 'indoor', 'practical'], indoor: true, group: false, doodle: 'baking' },
+  { id: 'h5', name: 'Origami', reason: 'A tiny, inexpensive craft with endless things to learn.', difficulty: 'Easy', time: '15–30 min', cost: 'Free', icon: 'paper-plane-outline', tags: ['creative', 'indoor', 'alone', 'short'], indoor: true, group: false, doodle: 'paper' },
+  { id: 'h6', name: 'Bracelet making', reason: 'Make something wearable while your hands stay busy.', difficulty: 'Easy', time: '30–60 min', cost: '$5–15', icon: 'color-filter-outline', tags: ['creative', 'indoor', 'social', 'making'], indoor: true, group: true, doodle: 'jewelry' },
+  { id: 'h7', name: 'Gardening', reason: 'A slower hobby that gives you something living to care for.', difficulty: 'Easy', time: '30–90 min', cost: '$5–20', icon: 'leaf-outline', tags: ['practical', 'outdoor', 'long-term'], indoor: false, group: false, doodle: 'garden' },
+  { id: 'h8', name: 'Birdwatching', reason: 'A calming way to be outside and notice your surroundings.', difficulty: 'Easy', time: '30–60 min', cost: 'Free', icon: 'eye-outline', tags: ['nature', 'outdoor', 'alone', 'short'], indoor: false, group: false, doodle: 'birdwatching' },
+  { id: 'h9', name: 'Calligraphy', reason: 'A focused creative practice using very little space.', difficulty: 'Medium', time: '20–45 min', cost: 'Under $10', icon: 'create-outline', tags: ['creative', 'indoor', 'alone'], indoor: true, group: false, doodle: 'paper' },
+  { id: 'h10', name: 'Collage', reason: 'Turn scraps and old magazines into something entirely yours.', difficulty: 'Easy', time: '30–60 min', cost: 'Free', icon: 'albums-outline', tags: ['creative', 'indoor', 'alone', 'making'], indoor: true, group: false, doodle: 'paper' },
+  { id: 'h11', name: 'Dance practice', reason: 'A joyful movement hobby with no special equipment needed.', difficulty: 'Easy', time: '20–40 min', cost: 'Free', icon: 'musical-notes-outline', tags: ['movement', 'indoor', 'social'], indoor: true, group: true, doodle: 'yoga' },
 ];
 const starterActivities: Activity[] = [
-  { id: 'pizza-night', name: 'Make pizza from scratch', description: 'A cozy, hands-on kitchen project that ends in a meal you can share.', category: 'Cooking', time: '90 min', cost: '$5–15', indoor: true, group: true, icon: 'restaurant-outline', image: pizzaImage, materials: ['Dough', 'Sauce', 'Cheese', 'Toppings'], instructions: ['Prepare the dough and toppings.', 'Build a simple pizza.', 'Bake until golden and bubbling.', 'Enjoy it while it is warm.'] },
-  { id: 'a1', name: 'Make a cozy drink flight', description: 'Choose three flavors from what you already have and taste-test them.', category: 'Creative', time: '20 min', cost: 'Free', indoor: true, group: false, icon: 'cafe-outline', image: curatedImages.drink },
-  { id: 'a2', name: 'Neighborhood photo walk', description: 'Pick a color and photograph five things that match it.', category: 'Outdoors', time: '30 min', cost: 'Free', indoor: false, group: false, icon: 'camera-outline', image: curatedImages.photo },
-  { id: 'a3', name: 'Build a blanket reading nook', description: 'Make a soft corner, choose a short read, and put your phone away.', category: 'Relax', time: '45 min', cost: 'Free', indoor: true, group: false, icon: 'book-outline', image: curatedImages.reading },
-  { id: 'a4', name: 'Friend recipe swap', description: 'Each person sends a favorite easy recipe and you try one together.', category: 'Friends', time: '60 min', cost: 'Under $10', indoor: true, group: true, icon: 'people-outline', image: curatedImages.friends },
-  { id: 'a5', name: 'Tiny room reset', description: 'Set a 15-minute timer and clear only one visible surface.', category: 'Productive', time: '15 min', cost: 'Free', indoor: true, group: false, icon: 'sparkles-outline', image: curatedImages.reset },
-  { id: 'a6', name: 'Draw with your non-dominant hand', description: 'Make three silly sketches without trying to make them perfect.', category: 'Creative', time: '20 min', cost: 'Free', indoor: true, group: false, icon: 'brush-outline', image: curatedImages.painting },
-  { id: 'a7', name: 'Park picnic', description: 'Pack something simple, bring a blanket, and eat somewhere green.', category: 'Outdoors', time: '90 min', cost: 'Under $10', indoor: false, group: true, icon: 'sunny-outline', image: curatedImages.picnic },
-  { id: 'a8', name: 'Make a playlist for a fictional character', description: 'Choose ten songs and write one sentence about the character.', category: 'Creative', time: '30 min', cost: 'Free', indoor: true, group: false, icon: 'musical-notes-outline', image: curatedImages.music },
-  { id: 'a9', name: 'Stretch and reset', description: 'A gentle ten-minute movement break with slow breathing.', category: 'Movement', time: '10 min', cost: 'Free', indoor: true, group: false, icon: 'body-outline', image: curatedImages.movement },
+  { id: 'pizza-night', name: 'Make pizza from scratch', description: 'A cozy, hands-on kitchen project that ends in a meal you can share.', category: 'Cooking', time: '90 min', cost: '$5–15', indoor: true, group: true, icon: 'restaurant-outline', doodle: 'baking', materials: ['Dough', 'Sauce', 'Cheese', 'Toppings'], instructions: ['Prepare the dough and toppings.', 'Build a simple pizza.', 'Bake until golden and bubbling.', 'Enjoy it while it is warm.'] },
+  { id: 'a1', name: 'Make a cozy drink flight', description: 'Choose three flavors from what you already have and taste-test them.', category: 'Creative', time: '20 min', cost: 'Free', indoor: true, group: false, icon: 'cafe-outline', doodle: 'drink' },
+  { id: 'a2', name: 'Neighborhood photo walk', description: 'Pick a color and photograph five things that match it.', category: 'Outdoors', time: '30 min', cost: 'Free', indoor: false, group: false, icon: 'camera-outline', doodle: 'outdoors' },
+  { id: 'a3', name: 'Build a blanket reading nook', description: 'Make a soft corner, choose a short read, and put your phone away.', category: 'Relax', time: '45 min', cost: 'Free', indoor: true, group: false, icon: 'book-outline', doodle: 'reading' },
+  { id: 'a4', name: 'Friend recipe swap', description: 'Each person sends a favorite easy recipe and you try one together.', category: 'Friends', time: '60 min', cost: 'Under $10', indoor: true, group: true, icon: 'people-outline', doodle: 'social' },
+  { id: 'a5', name: 'Tiny room reset', description: 'Set a 15-minute timer and clear only one visible surface.', category: 'Productive', time: '15 min', cost: 'Free', indoor: true, group: false, icon: 'sparkles-outline', doodle: 'relaxing' },
+  { id: 'a6', name: 'Draw with your non-dominant hand', description: 'Make three silly sketches without trying to make them perfect.', category: 'Creative', time: '20 min', cost: 'Free', indoor: true, group: false, icon: 'brush-outline', doodle: 'painting' },
+  { id: 'a7', name: 'Park picnic', description: 'Pack something simple, bring a blanket, and eat somewhere green.', category: 'Outdoors', time: '90 min', cost: 'Under $10', indoor: false, group: true, icon: 'sunny-outline', doodle: 'outdoors' },
+  { id: 'a8', name: 'Make a playlist for a fictional character', description: 'Choose ten songs and write one sentence about the character.', category: 'Creative', time: '30 min', cost: 'Free', indoor: true, group: false, icon: 'musical-notes-outline', doodle: 'music-studio' },
+  { id: 'a9', name: 'Stretch and reset', description: 'A gentle ten-minute movement break with slow breathing.', category: 'Movement', time: '10 min', cost: 'Free', indoor: true, group: false, icon: 'body-outline', doodle: 'yoga' },
 ];
 
 const hobbies: Hobby[] = [
@@ -159,7 +111,7 @@ const hobbies: Hobby[] = [
   ...additionalHobbySeeds.map(seed => ({
     ...seed,
     reason: `${seed.name} is a low-pressure ${seed.category.toLowerCase()} hobby you can begin with a simple first session and return to whenever you want a change of pace.`,
-    image: catalogImage(seed.category, seed.name),
+    doodle: getDoodleScene(seed.name, seed.category),
     materials: catalogMaterials(seed.category),
     instructions: catalogInstructions(seed.name, seed.category),
     details: `A beginner-friendly way to explore ${seed.name.toLowerCase()} without needing a perfect setup.`,
@@ -172,7 +124,7 @@ const activities: Activity[] = [
   ...additionalActivitySeeds.map(seed => ({
     ...seed,
     description: `Try ${seed.name.toLowerCase()} as a small ${seed.category.toLowerCase()} reset with an easy first step.`,
-    image: catalogImage(seed.category, seed.name),
+    doodle: getDoodleScene(seed.name, seed.category),
     materials: catalogMaterials(seed.category),
     instructions: catalogInstructions(seed.name, seed.category),
     details: `This is a practical, beginner-friendly invitation to explore ${seed.name.toLowerCase()} and notice what you enjoy.`,
@@ -212,7 +164,12 @@ export function DillyDoProvider({ children }: { children: ReactNode }) {
       const raw = current ?? legacy;
       if (raw) {
         const saved = JSON.parse(raw) as Partial<State>;
-        setState({ ...starter, ...saved, tasks: saved.tasks ?? starter.tasks, projects: saved.projects ?? starter.projects, journal: saved.journal ?? [], bucket: saved.bucket ?? [], savedHobbies: saved.savedHobbies ?? [], routines: saved.routines ?? starter.routines, focusSettings: saved.focusSettings ?? starter.focusSettings });
+        const restoredTasks = (saved.tasks ?? starter.tasks).map(task => ({
+          ...task,
+          doodle: task.doodle ?? getDoodleScene(task.title, task.category),
+          image: task.doodle ? undefined : task.image,
+        }));
+        setState({ ...starter, ...saved, tasks: restoredTasks, projects: saved.projects ?? starter.projects, journal: saved.journal ?? [], bucket: saved.bucket ?? [], savedHobbies: saved.savedHobbies ?? [], routines: saved.routines ?? starter.routines, focusSettings: saved.focusSettings ?? starter.focusSettings });
       }
     }).finally(() => setLoading(false));
   }, []);
@@ -280,7 +237,7 @@ export function DillyDoProvider({ children }: { children: ReactNode }) {
     requestNotificationPermission, scheduleTaskReminder, cancelTaskReminder, scheduleRoutineReminder, cancelRoutineReminder,
     generateCrazyDay: () => update(s => {
       const choices = activities.slice().sort(() => Math.random() - .5).slice(0, 3);
-      const generated = choices.map((activity, index) => ({ id: id(), title: activity.name, date: today, time: index === 0 ? '11:00' : index === 1 ? '15:00' : '18:30', category: activity.category, priority: 'low' as const, completed: false, notes: activity.description, image: activity.image }));
+      const generated = choices.map((activity, index) => ({ id: id(), title: activity.name, date: today, time: index === 0 ? '11:00' : index === 1 ? '15:00' : '18:30', category: activity.category, priority: 'low' as const, completed: false, notes: activity.description, doodle: activity.doodle ?? getDoodleScene(activity.name, activity.category) }));
       return { ...s, tasks: [...s.tasks, ...generated] };
     }),
   }), [state, loading]);

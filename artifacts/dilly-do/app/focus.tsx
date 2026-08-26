@@ -27,6 +27,9 @@ export default function FocusAndRoutine() {
   const completed = active?.steps.filter(step => step.completed).length ?? 0;
   const totalMinutes = active?.steps.reduce((total, step) => total + step.minutes, 0) ?? 0;
   const progress = active?.steps.length ? Math.round((completed / active.steps.length) * 100) : 0;
+  const validWakeTime = /^\d{2}:\d{2}$/.test(newWakeTime) && Number(newWakeTime.slice(0, 2)) < 24 && Number(newWakeTime.slice(3)) < 60;
+  const canCreateRoutine = Boolean(newRoutine.trim() && validWakeTime);
+  const canAddStep = Boolean(newStep.trim());
 
   useEffect(() => {
     if (!running) return;
@@ -90,7 +93,7 @@ export default function FocusAndRoutine() {
         <Text style={{ color: colors.mutedForeground, marginTop: 4, marginBottom: 12 }}>Give it a name and a wake time. Steps can be added right after.</Text>
         <Field value={newRoutine} onChangeText={setNewRoutine} placeholder="Routine name" />
         <Field value={newWakeTime} onChangeText={setNewWakeTime} placeholder="Wake time · 07:30" />
-        <Pressable onPress={createRoutine} style={[local.addButton, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, fontWeight: '900', textAlign: 'center' }}>Create routine</Text></Pressable>
+        <Pressable disabled={!canCreateRoutine} onPress={createRoutine} style={[local.addButton, { backgroundColor: colors.primary, opacity: canCreateRoutine ? 1 : 0.45 }]}><Text style={{ color: colors.primaryForeground, fontWeight: '900', textAlign: 'center' }}>Create routine</Text></Pressable>
       </Card>
 
       {active ? <Card style={{ borderColor: colors.primary }}>
@@ -102,7 +105,7 @@ export default function FocusAndRoutine() {
         <Text style={[local.stepHeading, { color: colors.foreground }]}>Steps</Text>
         {active.steps.length === 0 ? <Text style={{ color: colors.mutedForeground }}>Add the first tiny step that makes mornings kinder.</Text> : active.steps.map(step => <Pressable key={step.id} onPress={() => toggleRoutineStep(active.id, step.id)} style={local.step}><Ionicons name={step.completed ? 'checkmark-circle' : 'ellipse-outline'} size={21} color={step.completed ? colors.primary : colors.mutedForeground} /><View style={{ flex: 1, marginLeft: 9 }}><Text style={{ color: step.completed ? colors.mutedForeground : colors.foreground, textDecorationLine: step.completed ? 'line-through' : 'none', fontWeight: '700' }}>{step.title}</Text><Text style={{ color: colors.mutedForeground, fontSize: 12, marginTop: 2 }}>{step.minutes} min</Text></View></Pressable>)}
         <Field value={newStep} onChangeText={setNewStep} placeholder="Add a gentle next step" />
-        <View style={local.stepAdd}><View style={local.minuteControl}><IconButton name="remove" size={18} onPress={() => setMinutes(value => Math.max(1, value - 1))} color={colors.primary} /><Text style={{ color: colors.foreground, fontWeight: '800' }}>{minutes} min</Text><IconButton name="add" size={18} onPress={() => setMinutes(value => Math.min(60, value + 1))} color={colors.primary} /></View><Pressable onPress={() => { if (newStep.trim()) { addRoutineStep(active.id, newStep.trim(), minutes); setNewStep(''); } }} style={[local.stepButton, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, fontWeight: '900' }}>Add step</Text></Pressable></View>
+        <View style={local.stepAdd}><View style={local.minuteControl}><IconButton name="remove" size={18} onPress={() => setMinutes(value => Math.max(1, value - 1))} color={colors.primary} /><Text style={{ color: colors.foreground, fontWeight: '800' }}>{minutes} min</Text><IconButton name="add" size={18} onPress={() => setMinutes(value => Math.min(60, value + 1))} color={colors.primary} /></View><Pressable disabled={!canAddStep} onPress={() => { if (newStep.trim()) { addRoutineStep(active.id, newStep.trim(), minutes); setNewStep(''); } }} style={[local.stepButton, { backgroundColor: colors.primary, opacity: canAddStep ? 1 : 0.45 }]}><Text style={{ color: colors.primaryForeground, fontWeight: '900' }}>Add step</Text></Pressable></View>
       </Card> : null}
     </Screen>
   );

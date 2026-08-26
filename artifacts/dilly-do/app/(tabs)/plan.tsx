@@ -3,8 +3,9 @@ import * as ImagePicker from 'expo-image-picker';
 import React, { useMemo, useState } from 'react';
 import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useColors } from '@/hooks/useColors';
-import { getCategoryImage, useDillyDo, Task } from '@/context/DillyDoContext';
+import { useDillyDo, Task } from '@/context/DillyDoContext';
 import { BubbleButton, Card, Field, Header, IconButton, Pill, Screen, styles, VisualImage } from '@/components/ui';
+import { getDoodleScene } from '@/components/DoodleIllustration';
 
 type ViewMode = 'day' | 'week' | 'month';
 type Draft = Omit<Task, 'id' | 'createdAt'>;
@@ -81,13 +82,21 @@ export default function Plan() {
       repeat: task.repeat || 'none',
       reminder: Boolean(task.reminder),
       image: task.image,
+      doodle: task.doodle,
     });
     setModal(true);
   };
 
   const save = async () => {
     if (!draft.title.trim()) return;
-    const clean = { ...draft, title: draft.title.trim(), date: draft.date.trim() || selectedDate, time: draft.time?.trim() || 'Anytime', notes: draft.notes?.trim(), image: draft.image ?? getCategoryImage(draft.category) };
+    const clean = {
+      ...draft,
+      title: draft.title.trim(),
+      date: draft.date.trim() || selectedDate,
+      time: draft.time?.trim() || 'Anytime',
+      notes: draft.notes?.trim(),
+      doodle: draft.image ? undefined : (draft.doodle ?? getDoodleScene(draft.title, draft.category)),
+    };
     if (editing) {
       const updated = { ...editing, ...clean };
       if (editing.notificationId) await cancelTaskReminder(editing);
@@ -227,7 +236,7 @@ export default function Plan() {
                 <Ionicons name={draft.reminder ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={draft.reminder ? colors.primary : colors.mutedForeground} />
                 <Text style={{ color: colors.foreground, marginLeft: 9, fontWeight: '700' }}>Remind me about this task</Text>
               </Pressable>
-              <Pressable onPress={save} style={[local.saveButton, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, textAlign: 'center', fontWeight: '900' }}>{editing ? 'Save changes' : 'Add to plan'}</Text></Pressable>
+              <Pressable disabled={!draft.title.trim()} onPress={save} style={[local.saveButton, { backgroundColor: colors.primary, opacity: draft.title.trim() ? 1 : 0.45 }]}><Text style={{ color: colors.primaryForeground, textAlign: 'center', fontWeight: '900' }}>{editing ? 'Save changes' : 'Add to plan'}</Text></Pressable>
             </ScrollView>
           </View>
         </View>
@@ -238,11 +247,11 @@ export default function Plan() {
 
 function TaskList({ tasks, colors, onToggle, onEdit, onDelete, onDuplicate, onAdd }: { tasks: Task[]; colors: ReturnType<typeof useColors>; onToggle: (id: string) => void; onEdit: (task: Task) => void; onDelete: (task: Task) => void; onDuplicate: (id: string) => void; onAdd: () => void }) {
   if (tasks.length === 0) return <Card><Ionicons name="leaf-outline" size={24} color={colors.primary} /><Text style={[local.emptyTitle, { color: colors.foreground }]}>Your day is wide open.</Text><Text style={{ color: colors.mutedForeground, lineHeight: 20 }}>Add your first task or keep this space open for something unexpected.</Text><Pressable onPress={onAdd} style={[local.inlineButton, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, fontWeight: '800' }}>Add a task</Text></Pressable></Card>;
-  return <>{tasks.map(task => <Card key={task.id}><View style={styles.row}><IconButton name={task.completed ? 'checkmark-circle' : 'ellipse-outline'} color={task.completed ? colors.primary : colors.mutedForeground} onPress={() => onToggle(task.id)} />{task.image ? <VisualImage source={task.image} style={local.taskImage} icon="calendar-outline" /> : null}<View style={{ flex: 1, marginLeft: 13 }}><Text style={[local.task, { color: colors.foreground, textDecorationLine: task.completed ? 'line-through' : 'none' }]}>{task.title}</Text><Text style={{ color: colors.mutedForeground, marginTop: 5 }}>{task.time || 'Anytime'}{task.endTime ? `–${task.endTime}` : ''} · {task.category}{task.reminder ? ' · Reminder on' : ''}</Text>{task.notes ? <Text style={{ color: colors.mutedForeground, marginTop: 6, lineHeight: 18 }} numberOfLines={2}>{task.notes}</Text> : null}</View><Pill active={task.priority === 'high'}>{task.priority}</Pill></View><View style={local.taskActions}><IconButton name="create-outline" onPress={() => onEdit(task)} color={colors.primary} /><IconButton name="copy-outline" onPress={() => onDuplicate(task.id)} color={colors.mutedForeground} /><IconButton name="trash-outline" onPress={() => onDelete(task)} color={colors.mutedForeground} /></View></Card>)}</>;
+  return <>{tasks.map(task => <Card key={task.id}><View style={styles.row}><IconButton name={task.completed ? 'checkmark-circle' : 'ellipse-outline'} color={task.completed ? colors.primary : colors.mutedForeground} onPress={() => onToggle(task.id)} />{task.image || task.doodle ? <VisualImage source={task.image} doodle={task.doodle} style={local.taskImage} icon="calendar-outline" /> : null}<View style={{ flex: 1, marginLeft: 13 }}><Text style={[local.task, { color: colors.foreground, textDecorationLine: task.completed ? 'line-through' : 'none' }]}>{task.title}</Text><Text style={{ color: colors.mutedForeground, marginTop: 5 }}>{task.time || 'Anytime'}{task.endTime ? `–${task.endTime}` : ''} · {task.category}{task.reminder ? ' · Reminder on' : ''}</Text>{task.notes ? <Text style={{ color: colors.mutedForeground, marginTop: 6, lineHeight: 18 }} numberOfLines={2}>{task.notes}</Text> : null}</View><Pill active={task.priority === 'high'}>{task.priority}</Pill></View><View style={local.taskActions}><IconButton name="create-outline" onPress={() => onEdit(task)} color={colors.primary} /><IconButton name="copy-outline" onPress={() => onDuplicate(task.id)} color={colors.mutedForeground} /><IconButton name="trash-outline" onPress={() => onDelete(task)} color={colors.mutedForeground} /></View></Card>)}</>;
 }
 
 function MiniTask({ task, colors, onToggle, onEdit }: { task: Task; colors: ReturnType<typeof useColors>; onToggle: () => void; onEdit: () => void }) {
-  return <Pressable onPress={onEdit} style={local.miniTask}><IconButton name={task.completed ? 'checkmark-circle' : 'ellipse-outline'} onPress={onToggle} color={task.completed ? colors.primary : colors.mutedForeground} size={19} /><Text numberOfLines={1} style={{ flex: 1, marginLeft: 8, color: task.completed ? colors.mutedForeground : colors.foreground, textDecorationLine: task.completed ? 'line-through' : 'none' }}>{task.time && task.time !== 'Anytime' ? `${task.time} · ` : ''}{task.title}</Text></Pressable>;
+  return <View style={local.miniTask}><IconButton name={task.completed ? 'checkmark-circle' : 'ellipse-outline'} onPress={onToggle} color={task.completed ? colors.primary : colors.mutedForeground} size={19} /><Pressable onPress={onEdit} style={{ flex: 1, marginLeft: 8, paddingVertical: 4 }}><Text numberOfLines={1} style={{ color: task.completed ? colors.mutedForeground : colors.foreground, textDecorationLine: task.completed ? 'line-through' : 'none' }}>{task.time && task.time !== 'Anytime' ? `${task.time} · ` : ''}{task.title}</Text></Pressable></View>;
 }
 
 const local = StyleSheet.create({

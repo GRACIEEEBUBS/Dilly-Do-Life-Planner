@@ -1,10 +1,10 @@
 ---
 name: Catalog image direction
-description: The durable visual and sourcing rules for Dilly Do hobby and activity photography.
+description: The durable visual rules for Dilly Do hobby and activity doodles.
 ---
 
-Dilly Do catalog imagery must feel calm, warm, mature, editorial, and authentic. Each image should visibly communicate the hobby or activity through real materials, tools, environments, or actions. Do not restore the removed generic remote photography or substitute unrelated decorative images.
+Dilly Do catalog imagery uses a consistent, unmistakable dachshund inspired by the user's references: a long, low sausage-dog silhouette with pointed muzzle, floppy ear, visible eye and nose, short legs, and raised tail. Keep cream backgrounds and simple blue-ink outlines, with restrained warm fills.
 
-**Why:** The prior remote image set was explicitly rejected as off-theme, repetitive, unattractive, and insufficiently connected to the activities. The preferred direction uses warm neutrals, muted peach, terracotta, dusty pink, sage, natural light, and restrained compositions suitable for teenagers and adults.
+**Why:** Both realistic photography and an abstract rounded dog were explicitly rejected. Props merged into the body looked confusing and the character did not read as a dog.
 
-**How to apply:** Reuse the bundled catalog library when its subject is genuinely relevant. For new activity families, add a cohesive local asset rather than linking a generic remote URL. Avoid cartoon art, neon, staged influencer poses, text overlays, and obvious synthetic artifacts.
+**How to apply:** Keep props separate from the dog's rear and use one obvious symbol per scene. Baking: cupcake in front. Painting: brush at mouth. Pottery: small pots on the back. Music: notes/headphones. Crafts: scrapbook with squares and hearts. Avoid photography, generic decoration, hands, dense scenes, neon, and text overlays.

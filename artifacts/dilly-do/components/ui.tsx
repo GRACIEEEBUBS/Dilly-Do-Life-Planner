@@ -4,6 +4,7 @@ import React, { ReactNode, useState } from 'react';
 import { Image, ImageSourcePropType, ImageStyle, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextInput, View, ViewStyle } from 'react-native';
 import { useColors } from '@/hooks/useColors';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { DoodleIllustration, DoodleScene } from '@/components/DoodleIllustration';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 export function Screen({ children, scroll = true }: { children: ReactNode; scroll?: boolean }) {
@@ -15,16 +16,16 @@ export function Screen({ children, scroll = true }: { children: ReactNode; scrol
 }
 export function Header({ eyebrow, title, action, onAction }: { eyebrow?: string; title: string; action?: string; onAction?: () => void }) {
   const colors = useColors();
-  return <View style={styles.header}><View style={styles.headerCopy}><Text style={[styles.eyebrow, { color: colors.primary }]}>{eyebrow?.toUpperCase()}</Text><Text style={[styles.title, { color: colors.foreground }]}>{title}</Text></View>{action && <BubbleButton onPress={onAction} style={styles.headerAction}><Text style={{ color: colors.primary, fontWeight: '700' }}>{action}</Text></BubbleButton>}</View>;
+  return <View style={styles.header}><View style={styles.headerCopy}><Text style={[styles.eyebrow, { color: colors.primary }]}>{eyebrow?.toUpperCase()}</Text><Text style={[styles.title, { color: colors.foreground }]}>{title}</Text></View>{action && onAction ? <BubbleButton onPress={onAction} style={styles.headerAction}><Text style={{ color: colors.primary, fontWeight: '700' }}>{action}</Text></BubbleButton> : null}</View>;
 }
 export function Card({ children, style, onPress }: { children: ReactNode; style?: object; onPress?: () => void }) {
   const colors = useColors();
   const cardStyle = [styles.card, { backgroundColor: colors.card, borderColor: colors.border }, style];
   return onPress ? <BubbleButton onPress={onPress} style={cardStyle}>{children}</BubbleButton> : <View style={cardStyle}>{children}</View>;
 }
-export function IconButton({ name, onPress, color, size = 22 }: { name: keyof typeof Ionicons.glyphMap; onPress: () => void; color?: string; size?: number }) {
+export function IconButton({ name, onPress, color, size = 22, disabled = false }: { name: keyof typeof Ionicons.glyphMap; onPress: () => void; color?: string; size?: number; disabled?: boolean }) {
   const colors = useColors();
-  return <BubbleButton onPress={onPress} hitSlop={10}><Ionicons name={name} size={size} color={color ?? colors.foreground} /></BubbleButton>;
+  return <BubbleButton onPress={onPress} hitSlop={10} disabled={disabled}><Ionicons name={name} size={size} color={color ?? colors.foreground} /></BubbleButton>;
 }
 export function BubbleButton({ children, onPress, style, hitSlop, disabled, accessibilityLabel }: { children: ReactNode; onPress?: () => void; style?: StyleProp<ViewStyle>; hitSlop?: number; disabled?: boolean; accessibilityLabel?: string }) {
   const scale = useSharedValue(1);
@@ -36,9 +37,10 @@ export function BubbleButton({ children, onPress, style, hitSlop, disabled, acce
   };
   return <AnimatedPressable accessibilityRole="button" accessibilityLabel={accessibilityLabel} disabled={disabled} onPress={handlePress} hitSlop={hitSlop} style={[style, animatedStyle]}>{children}</AnimatedPressable>;
 }
-export function VisualImage({ source, style, icon = 'sparkles-outline' }: { source?: ImageSourcePropType; style?: StyleProp<ImageStyle>; icon?: keyof typeof Ionicons.glyphMap }) {
+export function VisualImage({ source, doodle, style, icon = 'sparkles-outline' }: { source?: ImageSourcePropType; doodle?: DoodleScene; style?: StyleProp<ImageStyle>; icon?: keyof typeof Ionicons.glyphMap }) {
   const colors = useColors();
   const [failed, setFailed] = useState(false);
+  if (doodle) return <DoodleIllustration scene={doodle} style={style as StyleProp<ViewStyle>} />;
   if (!source || failed) return <View style={[style, { backgroundColor: colors.secondary, alignItems: 'center', justifyContent: 'center' }]}><Ionicons name={icon} size={32} color={colors.primary} /></View>;
   return <Image source={source} onError={() => setFailed(true)} style={style} resizeMode="cover" />;
 }

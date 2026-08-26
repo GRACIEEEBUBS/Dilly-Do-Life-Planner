@@ -26,6 +26,10 @@ export default function Create() {
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [editTitle, setEditTitle] = useState('');
   const [editDescription, setEditDescription] = useState('');
+  const canCreateProject = Boolean(projectTitle.trim());
+  const canCreateBucket = Boolean(bucketTitle.trim());
+  const canSaveSubtask = Boolean(activeProjectId && subtaskTitle.trim());
+  const canSaveProjectEdit = Boolean(editingProject && editTitle.trim());
 
   const createProject = () => {
     if (!projectTitle.trim()) return;
@@ -70,7 +74,7 @@ export default function Create() {
         <Text style={{ color: colors.mutedForeground, marginBottom: 14 }}>Break a big, fuzzy thing into steps you can actually see.</Text>
         <Field value={projectTitle} onChangeText={setProjectTitle} placeholder="Project name" />
         <Field value={projectDescription} onChangeText={setProjectDescription} placeholder="What would done feel like?" multiline />
-        <Pressable onPress={createProject} style={[local.button, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, textAlign: 'center', fontWeight: '800' }}>Create project</Text></Pressable>
+        <Pressable disabled={!canCreateProject} onPress={createProject} style={[local.button, { backgroundColor: colors.primary, opacity: canCreateProject ? 1 : 0.45 }]}><Text style={{ color: colors.primaryForeground, textAlign: 'center', fontWeight: '800' }}>Create project</Text></Pressable>
       </Card>
 
       <Text style={[local.heading, { color: colors.foreground }]}>Start with a template</Text>
@@ -87,18 +91,18 @@ export default function Create() {
 
       <Card style={{ backgroundColor: colors.accent, borderColor: colors.accent }}>
         <View style={styles.row}><Ionicons name="trophy-outline" size={25} color={colors.primary} /><View style={{ marginLeft: 12, flex: 1 }}><Text style={[local.title, { color: colors.foreground, marginTop: 0 }]}>Bucket list</Text><Text style={{ color: colors.mutedForeground }}>Keep the lovely ideas you do not want to lose.</Text></View><Pill>{bucket.filter(item => item.completed).length}/{bucket.length}</Pill></View>
-        <View style={local.bucketAdd}><View style={{ flex: 1 }}><Field value={bucketTitle} onChangeText={setBucketTitle} placeholder="Something I want to experience..." /></View><IconButton name="add-circle" onPress={createBucket} color={colors.primary} size={28} /></View>
+        <View style={local.bucketAdd}><View style={{ flex: 1 }}><Field value={bucketTitle} onChangeText={setBucketTitle} placeholder="Something I want to experience..." /></View><IconButton name="add-circle" onPress={createBucket} color={canCreateBucket ? colors.primary : colors.mutedForeground} size={28} disabled={!canCreateBucket} /></View>
         {bucket.length === 0 ? <Text style={{ color: colors.mutedForeground }}>What is something you have always wanted to do?</Text> : bucket.map(item => <Pressable key={item.id} onPress={() => toggleBucket(item.id)} style={local.bucketRow}><Ionicons name={item.completed ? 'checkmark-circle' : 'ellipse-outline'} size={21} color={item.completed ? colors.primary : colors.mutedForeground} /><Text style={{ flex: 1, color: item.completed ? colors.mutedForeground : colors.foreground, marginLeft: 9, textDecorationLine: item.completed ? 'line-through' : 'none' }}>{item.title}</Text></Pressable>)}
       </Card>
 
       <Card onPress={() => generateCrazyDay()}><View style={styles.row}><Ionicons name="dice-outline" size={25} color={colors.primary} /><View style={{ marginLeft: 12, flex: 1 }}><Text style={[local.title, { color: colors.foreground, marginTop: 0 }]}>Crazy Day</Text><Text style={{ color: colors.mutedForeground }}>Generate three safe, editable surprises for today.</Text></View><Ionicons name="chevron-forward" size={20} color={colors.mutedForeground} /></View></Card>
       <Card onPress={() => router.push('/focus' as never)}><View style={styles.row}><Ionicons name="sunny-outline" size={25} color={colors.primary} /><View style={{ marginLeft: 12, flex: 1 }}><Text style={[local.title, { color: colors.foreground, marginTop: 0 }]}>Morning & Focus</Text><Text style={{ color: colors.mutedForeground }}>Build a gentle routine, schedule an opt-in reminder, or begin a quiet timer.</Text></View><Ionicons name="chevron-forward" size={20} color={colors.mutedForeground} /></View></Card>
-      <Card onPress={() => Alert.alert('Party Mode', 'Party Mode is ready for editable templates. Start with a project for guests, food, setup, and cleanup, then add each step here.') }><View style={styles.row}><Ionicons name="balloon-outline" size={25} color={colors.primary} /><View style={{ marginLeft: 12, flex: 1 }}><Text style={[local.title, { color: colors.foreground, marginTop: 0 }]}>Party Mode</Text><Text style={{ color: colors.mutedForeground }}>Plan food, games, setup, and cleanup.</Text></View><Ionicons name="chevron-forward" size={20} color={colors.mutedForeground} /></View></Card>
+      <Card onPress={() => addProject('Party plan', 'A simple editable plan for a relaxed get-together.', ['Choose the guest list', 'Plan food and drinks', 'Pick one easy game or activity', 'Set up the space', 'Make a quick cleanup plan'])}><View style={styles.row}><Ionicons name="balloon-outline" size={25} color={colors.primary} /><View style={{ marginLeft: 12, flex: 1 }}><Text style={[local.title, { color: colors.foreground, marginTop: 0 }]}>Party Mode</Text><Text style={{ color: colors.mutedForeground }}>Add an editable plan for food, games, setup, and cleanup.</Text></View><Ionicons name="add-circle-outline" size={20} color={colors.primary} /></View></Card>
 
       <Modal visible={modal !== null} transparent animationType="slide" onRequestClose={() => setModal(null)}>
         <View style={local.backdrop}><View style={[local.modal, { backgroundColor: colors.card }]}>
           <View style={styles.row}><Text style={[local.modalTitle, { color: colors.foreground }]}>{modal === 'subtask' ? 'Add a subtask' : 'Edit project'}</Text><IconButton name="close" onPress={() => setModal(null)} /></View>
-          {modal === 'subtask' ? <><Field value={subtaskTitle} onChangeText={setSubtaskTitle} placeholder="What is the next visible step?" /><Pressable onPress={saveSubtask} style={[local.button, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, textAlign: 'center', fontWeight: '800' }}>Add subtask</Text></Pressable></> : <><Field value={editTitle} onChangeText={setEditTitle} placeholder="Project name" /><Field value={editDescription} onChangeText={setEditDescription} placeholder="Description" multiline /><Pressable onPress={saveProjectEdit} style={[local.button, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, textAlign: 'center', fontWeight: '800' }}>Save changes</Text></Pressable></>}
+          {modal === 'subtask' ? <><Field value={subtaskTitle} onChangeText={setSubtaskTitle} placeholder="What is the next visible step?" /><Pressable disabled={!canSaveSubtask} onPress={saveSubtask} style={[local.button, { backgroundColor: colors.primary, opacity: canSaveSubtask ? 1 : 0.45 }]}><Text style={{ color: colors.primaryForeground, textAlign: 'center', fontWeight: '800' }}>Add subtask</Text></Pressable></> : <><Field value={editTitle} onChangeText={setEditTitle} placeholder="Project name" /><Field value={editDescription} onChangeText={setEditDescription} placeholder="Description" multiline /><Pressable disabled={!canSaveProjectEdit} onPress={saveProjectEdit} style={[local.button, { backgroundColor: colors.primary, opacity: canSaveProjectEdit ? 1 : 0.45 }]}><Text style={{ color: colors.primaryForeground, textAlign: 'center', fontWeight: '800' }}>Save changes</Text></Pressable></>}
         </View></View>
       </Modal>
     </Screen>
