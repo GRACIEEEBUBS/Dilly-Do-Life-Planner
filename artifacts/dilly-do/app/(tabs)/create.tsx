@@ -5,6 +5,8 @@ import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'rea
 import { useColors } from '@/hooks/useColors';
 import { Project, useDillyDo } from '@/context/DillyDoContext';
 import { Card, Field, Header, IconButton, Pill, Screen, styles } from '@/components/ui';
+import { CrazyDayPicker } from '@/components/CrazyDayPicker';
+import { confirmAction } from '@/components/confirmAction';
 
 type ModalMode = 'project' | 'subtask' | 'editProject' | null;
 
@@ -16,7 +18,7 @@ const templates = [
 
 export default function Create() {
   const colors = useColors();
-  const { projects, bucket, addProject, updateProject, deleteProject, addSubtask, toggleSubtask, addBucket, toggleBucket, generateCrazyDay } = useDillyDo();
+  const { projects, bucket, addProject, updateProject, deleteProject, addSubtask, toggleSubtask, addBucket, toggleBucket, deleteBucket } = useDillyDo();
   const [projectTitle, setProjectTitle] = useState('');
   const [projectDescription, setProjectDescription] = useState('');
   const [bucketTitle, setBucketTitle] = useState('');
@@ -26,6 +28,7 @@ export default function Create() {
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [editTitle, setEditTitle] = useState('');
   const [editDescription, setEditDescription] = useState('');
+  const [showCrazyDay, setShowCrazyDay] = useState(false);
   const canCreateProject = Boolean(projectTitle.trim());
   const canCreateBucket = Boolean(bucketTitle.trim());
   const canSaveSubtask = Boolean(activeProjectId && subtaskTitle.trim());
@@ -87,15 +90,15 @@ export default function Create() {
       </ScrollView>
 
       <View style={local.sectionRow}><Text style={[local.heading, { color: colors.foreground, marginBottom: 0 }]}>Your projects</Text><Pill>{projects.length}</Pill></View>
-      {projects.length === 0 ? <Card><Text style={{ color: colors.mutedForeground }}>Got something big to tackle? Let’s break it into smaller steps.</Text></Card> : projects.map(project => <ProjectCard key={project.id} project={project} colors={colors} onToggle={toggleSubtask} onAddSubtask={() => { setActiveProjectId(project.id); setModal('subtask'); }} onEdit={() => startEdit(project)} onDelete={() => Alert.alert('Delete project?', 'Its subtasks will be removed too.', [{ text: 'Keep it', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: () => deleteProject(project.id) }])} />)}
+      {projects.length === 0 ? <Card><Text style={{ color: colors.mutedForeground }}>Got something big to tackle? Let’s break it into smaller steps.</Text></Card> : projects.map(project => <ProjectCard key={project.id} project={project} colors={colors} onToggle={toggleSubtask} onAddSubtask={() => { setActiveProjectId(project.id); setModal('subtask'); }} onEdit={() => startEdit(project)} onDelete={() => confirmAction('Delete project?', 'Its subtasks will be removed too.', () => deleteProject(project.id))} />)}
 
       <Card style={{ backgroundColor: colors.accent, borderColor: colors.accent }}>
         <View style={styles.row}><Ionicons name="trophy-outline" size={25} color={colors.primary} /><View style={{ marginLeft: 12, flex: 1 }}><Text style={[local.title, { color: colors.foreground, marginTop: 0 }]}>Bucket list</Text><Text style={{ color: colors.mutedForeground }}>Keep the lovely ideas you do not want to lose.</Text></View><Pill>{bucket.filter(item => item.completed).length}/{bucket.length}</Pill></View>
         <View style={local.bucketAdd}><View style={{ flex: 1 }}><Field value={bucketTitle} onChangeText={setBucketTitle} placeholder="Something I want to experience..." /></View><IconButton name="add-circle" onPress={createBucket} color={canCreateBucket ? colors.primary : colors.mutedForeground} size={28} disabled={!canCreateBucket} /></View>
-        {bucket.length === 0 ? <Text style={{ color: colors.mutedForeground }}>What is something you have always wanted to do?</Text> : bucket.map(item => <Pressable key={item.id} onPress={() => toggleBucket(item.id)} style={local.bucketRow}><Ionicons name={item.completed ? 'checkmark-circle' : 'ellipse-outline'} size={21} color={item.completed ? colors.primary : colors.mutedForeground} /><Text style={{ flex: 1, color: item.completed ? colors.mutedForeground : colors.foreground, marginLeft: 9, textDecorationLine: item.completed ? 'line-through' : 'none' }}>{item.title}</Text></Pressable>)}
+        {bucket.length === 0 ? <Text style={{ color: colors.mutedForeground }}>What is something you have always wanted to do?</Text> : bucket.map(item => <View key={item.id} style={local.bucketRow}><Pressable onPress={() => toggleBucket(item.id)} style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}><Ionicons name={item.completed ? 'checkmark-circle' : 'ellipse-outline'} size={21} color={item.completed ? colors.primary : colors.mutedForeground} /><Text style={{ flex: 1, color: item.completed ? colors.mutedForeground : colors.foreground, marginLeft: 9, textDecorationLine: item.completed ? 'line-through' : 'none' }}>{item.title}</Text></Pressable><IconButton name="trash-outline" size={19} color={colors.mutedForeground} onPress={() => confirmAction('Delete bucket-list item?', `"${item.title}" will be removed.`, () => deleteBucket(item.id))} /></View>)}
       </Card>
 
-      <Card onPress={() => generateCrazyDay()}><View style={styles.row}><Ionicons name="dice-outline" size={25} color={colors.primary} /><View style={{ marginLeft: 12, flex: 1 }}><Text style={[local.title, { color: colors.foreground, marginTop: 0 }]}>Crazy Day</Text><Text style={{ color: colors.mutedForeground }}>Generate three safe, editable surprises for today.</Text></View><Ionicons name="chevron-forward" size={20} color={colors.mutedForeground} /></View></Card>
+      <Card onPress={() => setShowCrazyDay(true)}><View style={styles.row}><Ionicons name="dice-outline" size={25} color={colors.primary} /><View style={{ marginLeft: 12, flex: 1 }}><Text style={[local.title, { color: colors.foreground, marginTop: 0 }]}>Crazy Day</Text><Text style={{ color: colors.mutedForeground }}>Choose which surprise ideas, if any, go into today.</Text></View><Ionicons name="chevron-forward" size={20} color={colors.mutedForeground} /></View></Card>
       <Card onPress={() => router.push('/focus' as never)}><View style={styles.row}><Ionicons name="sunny-outline" size={25} color={colors.primary} /><View style={{ marginLeft: 12, flex: 1 }}><Text style={[local.title, { color: colors.foreground, marginTop: 0 }]}>Morning & Focus</Text><Text style={{ color: colors.mutedForeground }}>Build a gentle routine, schedule an opt-in reminder, or begin a quiet timer.</Text></View><Ionicons name="chevron-forward" size={20} color={colors.mutedForeground} /></View></Card>
       <Card onPress={() => addProject('Party plan', 'A simple editable plan for a relaxed get-together.', ['Choose the guest list', 'Plan food and drinks', 'Pick one easy game or activity', 'Set up the space', 'Make a quick cleanup plan'])}><View style={styles.row}><Ionicons name="balloon-outline" size={25} color={colors.primary} /><View style={{ marginLeft: 12, flex: 1 }}><Text style={[local.title, { color: colors.foreground, marginTop: 0 }]}>Party Mode</Text><Text style={{ color: colors.mutedForeground }}>Add an editable plan for food, games, setup, and cleanup.</Text></View><Ionicons name="add-circle-outline" size={20} color={colors.primary} /></View></Card>
 
@@ -105,6 +108,7 @@ export default function Create() {
           {modal === 'subtask' ? <><Field value={subtaskTitle} onChangeText={setSubtaskTitle} placeholder="What is the next visible step?" /><Pressable disabled={!canSaveSubtask} onPress={saveSubtask} style={[local.button, { backgroundColor: colors.primary, opacity: canSaveSubtask ? 1 : 0.45 }]}><Text style={{ color: colors.primaryForeground, textAlign: 'center', fontWeight: '800' }}>Add subtask</Text></Pressable></> : <><Field value={editTitle} onChangeText={setEditTitle} placeholder="Project name" /><Field value={editDescription} onChangeText={setEditDescription} placeholder="Description" multiline /><Pressable disabled={!canSaveProjectEdit} onPress={saveProjectEdit} style={[local.button, { backgroundColor: colors.primary, opacity: canSaveProjectEdit ? 1 : 0.45 }]}><Text style={{ color: colors.primaryForeground, textAlign: 'center', fontWeight: '800' }}>Save changes</Text></Pressable></>}
         </View></View>
       </Modal>
+      <CrazyDayPicker visible={showCrazyDay} onClose={() => setShowCrazyDay(false)} />
     </Screen>
   );
 }

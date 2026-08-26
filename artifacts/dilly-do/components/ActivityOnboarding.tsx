@@ -1,0 +1,59 @@
+import { Ionicons } from '@expo/vector-icons';
+import React, { useMemo, useState } from 'react';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { DoodleScene } from '@/components/DoodleIllustration';
+import { Field, VisualImage } from '@/components/ui';
+import { useDillyDo } from '@/context/DillyDoContext';
+import { useColors } from '@/hooks/useColors';
+
+type Choice = { id: string; name: string; detail: string; doodle?: DoodleScene };
+
+export function ActivityOnboarding() {
+  const colors = useColors();
+  const insets = useSafeAreaInsets();
+  const { loading, onboardingComplete, hobbies, activities, completeOnboarding } = useDillyDo();
+  const [query, setQuery] = useState('');
+  const [selected, setSelected] = useState<string[]>([]);
+  const choices = useMemo<Choice[]>(() => [
+    ...hobbies.map(item => ({ id: `hobby:${item.id}`, name: item.name, detail: `${item.time} · ${item.difficulty}`, doodle: item.doodle })),
+    ...activities.map(item => ({ id: `activity:${item.id}`, name: item.name, detail: `${item.time} · ${item.category}`, doodle: item.doodle })),
+  ], [hobbies, activities]);
+  const visible = choices.filter(item => `${item.name} ${item.detail}`.toLowerCase().includes(query.trim().toLowerCase())).slice(0, query.trim() ? 80 : 36);
+  const toggle = (id: string) => setSelected(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id]);
+
+  return <Modal visible={!loading && !onboardingComplete} animationType="slide">
+    <View style={[local.screen, { backgroundColor: colors.background, paddingTop: Math.max(insets.top, 24), paddingBottom: Math.max(insets.bottom, 22) }]}>
+      <Text style={[local.eyebrow, { color: colors.primary }]}>WELCOME TO DILLY DO</Text>
+      <Text style={[local.title, { color: colors.foreground }]}>What would you actually like to try?</Text>
+      <Text style={[local.copy, { color: colors.mutedForeground }]}>Choose your own interests. Nothing will be added to your schedule unless you press an Add button later.</Text>
+      <Field value={query} onChangeText={setQuery} placeholder="Search activities, hobbies, music, crafts…" />
+      <View style={local.selectionRow}><Text style={{ color: colors.foreground, fontWeight: '800' }}>{selected.length} selected</Text><Text style={{ color: colors.mutedForeground, fontSize: 12 }}>Pick at least one</Text></View>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={local.grid} showsVerticalScrollIndicator={false}>
+        {visible.map(item => {
+          const active = selected.includes(item.id);
+          return <Pressable key={item.id} onPress={() => toggle(item.id)} style={[local.choice, { backgroundColor: colors.card, borderColor: active ? colors.primary : colors.border }]}>
+            <VisualImage doodle={item.doodle} style={local.thumb} />
+            <View style={{ flex: 1, marginLeft: 11 }}><Text style={{ color: colors.foreground, fontWeight: '900' }}>{item.name}</Text><Text style={{ color: colors.mutedForeground, fontSize: 12, marginTop: 3 }}>{item.detail}</Text></View>
+            <Ionicons name={active ? 'checkmark-circle' : 'ellipse-outline'} size={24} color={active ? colors.primary : colors.mutedForeground} />
+          </Pressable>;
+        })}
+      </ScrollView>
+      <Pressable disabled={!selected.length} onPress={() => completeOnboarding(selected)} style={[local.continueButton, { backgroundColor: colors.primary, opacity: selected.length ? 1 : .45 }]}>
+        <Text style={{ color: colors.primaryForeground, fontWeight: '900', fontSize: 16 }}>Save my choices</Text>
+      </Pressable>
+    </View>
+  </Modal>;
+}
+
+const local = StyleSheet.create({
+  screen: { flex: 1, paddingHorizontal: 20 },
+  eyebrow: { fontSize: 12, fontWeight: '900', letterSpacing: 1.3, marginTop: 8 },
+  title: { fontSize: 31, lineHeight: 36, fontWeight: '900', marginTop: 7 },
+  copy: { fontSize: 15, lineHeight: 21, marginTop: 9, marginBottom: 16 },
+  selectionRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 },
+  grid: { gap: 9, paddingBottom: 16 },
+  choice: { borderWidth: 1.5, borderRadius: 17, padding: 9, flexDirection: 'row', alignItems: 'center' },
+  thumb: { width: 70, height: 52, borderRadius: 12 },
+  continueButton: { minHeight: 54, borderRadius: 17, alignItems: 'center', justifyContent: 'center', marginTop: 9 },
+});

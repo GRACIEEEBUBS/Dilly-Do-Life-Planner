@@ -5,6 +5,7 @@ import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native
 import { useDillyDo, Routine } from '@/context/DillyDoContext';
 import { Card, Field, Header, IconButton, Pill, Screen, styles } from '@/components/ui';
 import { useColors } from '@/hooks/useColors';
+import { confirmAction } from '@/components/confirmAction';
 
 const pad = (value: number) => String(value).padStart(2, '0');
 const readableSeconds = (seconds: number) => `${pad(Math.floor(seconds / 60))}:${pad(seconds % 60)}`;
@@ -68,6 +69,11 @@ export default function FocusAndRoutine() {
     setSecondsLeft(duration);
     setRunning(true);
   };
+  const removeRoutine = async (routine: Routine) => {
+    await cancelRoutineReminder(routine);
+    deleteRoutine(routine.id);
+    setActiveRoutineId(routines.find(item => item.id !== routine.id)?.id ?? '');
+  };
 
   const focusLabel = useMemo(() => running ? 'Pause focus' : secondsLeft > 0 && secondsLeft !== focusSettings.minutes * 60 ? 'Resume focus' : 'Start focus', [running, secondsLeft, focusSettings.minutes]);
 
@@ -97,7 +103,7 @@ export default function FocusAndRoutine() {
       </Card>
 
       {active ? <Card style={{ borderColor: colors.primary }}>
-        <View style={styles.row}><View style={{ flex: 1 }}><Text style={[local.title, { color: colors.foreground }]}>{active.name}</Text><Text style={{ color: colors.mutedForeground, marginTop: 3 }}>{completed}/{active.steps.length} complete · about {totalMinutes} min</Text></View><IconButton name="trash-outline" color={colors.mutedForeground} onPress={() => { deleteRoutine(active.id); setActiveRoutineId(routines.find(item => item.id !== active.id)?.id ?? ''); }} /></View>
+        <View style={styles.row}><View style={{ flex: 1 }}><Text style={[local.title, { color: colors.foreground }]}>{active.name}</Text><Text style={{ color: colors.mutedForeground, marginTop: 3 }}>{completed}/{active.steps.length} complete · about {totalMinutes} min</Text></View><IconButton name="trash-outline" color={colors.mutedForeground} onPress={() => confirmAction('Delete routine?', `"${active.name}" and its steps will be removed.`, () => removeRoutine(active))} /></View>
         <View style={[local.progressTrack, { backgroundColor: colors.muted }]}><View style={[local.progressFill, { width: `${progress}%`, backgroundColor: colors.primary }]} /></View>
         <Field value={active.name} onChangeText={name => updateRoutine(active.id, { name })} placeholder="Routine name" />
         <Field value={active.wakeTime} onChangeText={wakeTime => updateRoutine(active.id, { wakeTime })} placeholder="Wake time · 07:30" />

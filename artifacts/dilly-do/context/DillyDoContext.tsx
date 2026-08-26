@@ -48,6 +48,7 @@ export type FocusSettings = { enabled: boolean; minutes: number; message: string
 type State = {
   tasks: Task[]; projects: Project[]; journal: JournalEntry[]; bucket: BucketItem[]; savedHobbies: string[];
   displayName: string; theme: string; routines: Routine[]; focusSettings: FocusSettings;
+  onboardingComplete: boolean; chosenActivityIds: string[];
 };
 const ThemeContext = createContext<string>('classic');
 
@@ -67,16 +68,15 @@ if (Platform.OS !== 'web') {
 const starter: State = {
   displayName: 'Gracie',
   theme: 'auto',
-  tasks: [
-    { id: 'welcome-1', title: 'Make today feel a little easier', date: today, time: '10:30', category: 'Personal', priority: 'medium', completed: false, notes: 'Start with one small thing.' },
-    { id: 'welcome-2', title: 'Take a proper break', date: today, time: '15:00', category: 'Relaxation', priority: 'low', completed: false },
-  ],
-  projects: [{ id: 'project-1', title: 'Make space for a calmer week', description: 'A gentle reset for the things that are taking up headspace.', subtasks: [{ id: 'p1', title: 'Write down what is on my mind', completed: false }, { id: 'p2', title: 'Choose one next step', completed: false }] }],
+  tasks: [],
+  projects: [],
   journal: [],
-  bucket: [{ id: 'bucket-1', title: 'Have a picnic somewhere new', category: 'Experiences', completed: false }],
+  bucket: [],
   savedHobbies: [],
-  routines: [{ id: 'routine-1', name: 'A softer start', wakeTime: '07:30', reminder: false, steps: [{ id: 'routine-step-1', title: 'Drink water and open the curtains', minutes: 3, completed: false }, { id: 'routine-step-2', title: 'Stretch or breathe slowly', minutes: 5, completed: false }, { id: 'routine-step-3', title: 'Choose one kind intention', minutes: 2, completed: false }] }],
+  routines: [],
   focusSettings: { enabled: false, minutes: 25, message: 'A little quiet space for what matters.' },
+  onboardingComplete: false,
+  chosenActivityIds: [],
 };
 
 const starterHobbies: Hobby[] = [
@@ -136,10 +136,11 @@ type ContextValue = State & {
   loading: boolean; today: string; hobbies: Hobby[]; activities: Activity[]; notificationSupported: boolean;
   addTask: (task: Omit<Task, 'id'>) => string; updateTask: (id: string, task: Partial<Omit<Task, 'id'>>) => void; toggleTask: (id: string) => void; deleteTask: (id: string) => void; duplicateTask: (id: string) => void;
   addProject: (title: string, description: string, subtasks?: string[]) => void; updateProject: (id: string, project: Partial<Omit<Project, 'id'>>) => void; deleteProject: (id: string) => void; addSubtask: (projectId: string, title: string) => void; toggleSubtask: (projectId: string, subtaskId: string) => void;
-  addJournal: (entry: Omit<JournalEntry, 'id'>) => void; deleteJournal: (id: string) => void; toggleBucket: (id: string) => void; addBucket: (title: string) => void; saveHobby: (id: string) => void; setDisplayName: (name: string) => void; setTheme: (theme: string) => void;
+  addJournal: (entry: Omit<JournalEntry, 'id'>) => void; deleteJournal: (id: string) => void; toggleBucket: (id: string) => void; addBucket: (title: string) => void; deleteBucket: (id: string) => void; saveHobby: (id: string) => void; setDisplayName: (name: string) => void; setTheme: (theme: string) => void;
   addRoutine: (name: string, wakeTime: string) => void; updateRoutine: (id: string, routine: Partial<Omit<Routine, 'id'>>) => void; deleteRoutine: (id: string) => void; addRoutineStep: (routineId: string, title: string, minutes: number) => void; toggleRoutineStep: (routineId: string, stepId: string) => void; setFocusSettings: (settings: Partial<FocusSettings>) => void;
   requestNotificationPermission: () => Promise<boolean>; scheduleTaskReminder: (task: Task) => Promise<boolean>; cancelTaskReminder: (task: Task) => Promise<void>; scheduleRoutineReminder: (routine: Routine) => Promise<boolean>; cancelRoutineReminder: (routine: Routine) => Promise<void>;
-  generateCrazyDay: () => void;
+  completeOnboarding: (ids: string[]) => void;
+  generateCrazyDay: () => Activity[];
 };
 const Ctx = createContext<ContextValue | null>(null);
 const id = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -164,12 +165,12 @@ export function DillyDoProvider({ children }: { children: ReactNode }) {
       const raw = current ?? legacy;
       if (raw) {
         const saved = JSON.parse(raw) as Partial<State>;
-        const restoredTasks = (saved.tasks ?? starter.tasks).map(task => ({
+        const restoredTasks = (saved.tasks ?? []).map(task => ({
           ...task,
           doodle: task.doodle ?? getDoodleScene(task.title, task.category),
           image: task.doodle ? undefined : task.image,
         }));
-        setState({ ...starter, ...saved, tasks: restoredTasks, projects: saved.projects ?? starter.projects, journal: saved.journal ?? [], bucket: saved.bucket ?? [], savedHobbies: saved.savedHobbies ?? [], routines: saved.routines ?? starter.routines, focusSettings: saved.focusSettings ?? starter.focusSettings });
+        setState({ ...starter, ...saved, tasks: restoredTasks, projects: saved.projects ?? [], journal: saved.journal ?? [], bucket: saved.bucket ?? [], savedHobbies: saved.savedHobbies ?? [], routines: saved.routines ?? [], focusSettings: saved.focusSettings ?? starter.focusSettings, onboardingComplete: saved.onboardingComplete ?? false, chosenActivityIds: saved.chosenActivityIds ?? [] });
       }
     }).finally(() => setLoading(false));
   }, []);
@@ -225,9 +226,16 @@ export function DillyDoProvider({ children }: { children: ReactNode }) {
     deleteJournal: entryId => update(s => ({ ...s, journal: s.journal.filter(entry => entry.id !== entryId) })),
     toggleBucket: bucketId => update(s => ({ ...s, bucket: s.bucket.map(item => item.id === bucketId ? { ...item, completed: !item.completed } : item) })),
     addBucket: title => update(s => ({ ...s, bucket: [...s.bucket, { id: id(), title, category: 'Experiences', completed: false }] })),
+    deleteBucket: bucketId => update(s => ({ ...s, bucket: s.bucket.filter(item => item.id !== bucketId) })),
     saveHobby: hobbyId => update(s => ({ ...s, savedHobbies: s.savedHobbies.includes(hobbyId) ? s.savedHobbies.filter(item => item !== hobbyId) : [...s.savedHobbies, hobbyId] })),
     setDisplayName: displayName => update(s => ({ ...s, displayName })),
     setTheme: theme => update(s => ({ ...s, theme })),
+    completeOnboarding: chosenActivityIds => update(s => ({
+      ...s,
+      onboardingComplete: true,
+      chosenActivityIds,
+      savedHobbies: Array.from(new Set([...s.savedHobbies, ...chosenActivityIds.filter(item => item.startsWith('hobby:')).map(item => item.slice(6))])),
+    })),
     addRoutine: (name, wakeTime) => update(s => ({ ...s, routines: [...s.routines, { id: id(), name, wakeTime, reminder: false, steps: [] }] })),
     updateRoutine: (routineId, routine) => update(s => ({ ...s, routines: s.routines.map(item => item.id === routineId ? { ...item, ...routine } : item) })),
     deleteRoutine: routineId => update(s => ({ ...s, routines: s.routines.filter(item => item.id !== routineId) })),
@@ -235,11 +243,33 @@ export function DillyDoProvider({ children }: { children: ReactNode }) {
     toggleRoutineStep: (routineId, stepId) => update(s => ({ ...s, routines: s.routines.map(routine => routine.id === routineId ? { ...routine, steps: routine.steps.map(step => step.id === stepId ? { ...step, completed: !step.completed } : step) } : routine) })),
     setFocusSettings: settings => update(s => ({ ...s, focusSettings: { ...s.focusSettings, ...settings } })),
     requestNotificationPermission, scheduleTaskReminder, cancelTaskReminder, scheduleRoutineReminder, cancelRoutineReminder,
-    generateCrazyDay: () => update(s => {
-      const choices = activities.slice().sort(() => Math.random() - .5).slice(0, 3);
-      const generated = choices.map((activity, index) => ({ id: id(), title: activity.name, date: today, time: index === 0 ? '11:00' : index === 1 ? '15:00' : '18:30', category: activity.category, priority: 'low' as const, completed: false, notes: activity.description, doodle: activity.doodle ?? getDoodleScene(activity.name, activity.category) }));
-      return { ...s, tasks: [...s.tasks, ...generated] };
-    }),
+    generateCrazyDay: () => {
+      const chosen = state.chosenActivityIds.flatMap(reference => {
+        if (reference.startsWith('activity:')) {
+          const activity = activities.find(item => item.id === reference.slice(9));
+          return activity ? [activity] : [];
+        }
+        if (reference.startsWith('hobby:')) {
+          const hobby = hobbies.find(item => item.id === reference.slice(6));
+          return hobby ? [{
+            id: reference,
+            name: `Try ${hobby.name}`,
+            description: hobby.reason,
+            category: hobby.category ?? 'Hobby',
+            time: hobby.time,
+            cost: hobby.cost,
+            indoor: hobby.indoor,
+            group: hobby.group,
+            icon: hobby.icon,
+            doodle: hobby.doodle,
+            difficulty: hobby.difficulty,
+            tags: hobby.tags,
+          } satisfies Activity] : [];
+        }
+        return [];
+      });
+      return chosen.slice().sort(() => Math.random() - .5).slice(0, 3);
+    },
   }), [state, loading]);
   return <ThemeContext.Provider value={state.theme}><Ctx.Provider value={value}>{children}</Ctx.Provider></ThemeContext.Provider>;
 }

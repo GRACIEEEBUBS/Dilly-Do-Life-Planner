@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { useColors } from '@/hooks/useColors';
 import { Task, useDillyDo } from '@/context/DillyDoContext';
 import { BubbleButton, Card, Field, Header, IconButton, Pill, Screen, VisualImage, styles } from '@/components/ui';
+import { confirmAction } from '@/components/confirmAction';
 
 type Filter = 'all' | 'open' | 'completed';
 
@@ -15,7 +16,7 @@ const readableDate = (date: string) => {
 
 export default function Tasks() {
   const colors = useColors();
-  const { tasks, toggleTask } = useDillyDo();
+  const { tasks, toggleTask, deleteTask, cancelTaskReminder } = useDillyDo();
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
   const openCount = tasks.filter(task => !task.completed).length;
@@ -26,6 +27,10 @@ export default function Tasks() {
     .sort((a, b) => `${a.date} ${a.time ?? ''}`.localeCompare(`${b.date} ${b.time ?? ''}`)), [tasks, filter, query]);
   const openTasks = visible.filter(task => !task.completed);
   const doneTasks = visible.filter(task => task.completed);
+  const removeTask = async (task: Task) => {
+    await cancelTaskReminder(task);
+    deleteTask(task.id);
+  };
 
   return (
     <Screen>
@@ -40,15 +45,15 @@ export default function Tasks() {
       </View>
 
       {visible.length === 0 ? <Card><Ionicons name="search-outline" size={24} color={colors.primary} /><Text style={[local.emptyTitle, { color: colors.foreground }]}>Nothing here yet.</Text><Text style={{ color: colors.mutedForeground, lineHeight: 20 }}>Try another search or open the planner to add something new.</Text><BubbleButton onPress={() => router.push('/plan')} style={[local.planButton, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, fontWeight: '900' }}>Open planner</Text></BubbleButton></Card> : <>
-        {filter !== 'completed' && openTasks.length > 0 && <TaskSection title="To do" count={openTasks.length} tasks={openTasks} colors={colors} onToggle={toggleTask} />}
-        {filter !== 'open' && doneTasks.length > 0 && <TaskSection title="Completed" count={doneTasks.length} tasks={doneTasks} colors={colors} onToggle={toggleTask} />}
+        {filter !== 'completed' && openTasks.length > 0 && <TaskSection title="To do" count={openTasks.length} tasks={openTasks} colors={colors} onToggle={toggleTask} onDelete={task => confirmAction('Delete task?', `"${task.title}" will be removed.`, () => removeTask(task))} />}
+        {filter !== 'open' && doneTasks.length > 0 && <TaskSection title="Completed" count={doneTasks.length} tasks={doneTasks} colors={colors} onToggle={toggleTask} onDelete={task => confirmAction('Delete task?', `"${task.title}" will be removed.`, () => removeTask(task))} />}
       </>}
     </Screen>
   );
 }
 
-function TaskSection({ title, count, tasks, colors, onToggle }: { title: string; count: number; tasks: Task[]; colors: ReturnType<typeof useColors>; onToggle: (id: string) => void }) {
-  return <View><View style={local.sectionHeading}><Text style={[local.sectionTitle, { color: colors.foreground }]}>{title}</Text><Pill>{count}</Pill></View>{tasks.map(task => <Card key={task.id} style={local.taskCard}><View style={styles.row}><IconButton name={task.completed ? 'checkmark-circle' : 'ellipse-outline'} color={task.completed ? colors.primary : colors.mutedForeground} onPress={() => onToggle(task.id)} />{task.image || task.doodle ? <VisualImage source={task.image} doodle={task.doodle} style={local.taskImage} icon="calendar-outline" /> : null}<View style={{ flex: 1, marginLeft: 11 }}><Text style={[local.taskTitle, { color: task.completed ? colors.mutedForeground : colors.foreground, textDecorationLine: task.completed ? 'line-through' : 'none' }]}>{task.title}</Text><Text style={{ color: colors.mutedForeground, marginTop: 4 }}>{readableDate(task.date)} · {task.time || 'Anytime'} · {task.category}</Text>{task.reminder ? <View style={local.reminder}><Ionicons name="notifications-outline" size={13} color={colors.primary} /><Text style={{ color: colors.primary, fontSize: 12, fontWeight: '700', marginLeft: 4 }}>Reminder on</Text></View> : null}</View><Pill active={task.priority === 'high'}>{task.priority}</Pill></View>{task.notes ? <Text style={{ color: colors.mutedForeground, lineHeight: 18, marginLeft: 36, marginTop: 9 }} numberOfLines={2}>{task.notes}</Text> : null}</Card>)}</View>;
+function TaskSection({ title, count, tasks, colors, onToggle, onDelete }: { title: string; count: number; tasks: Task[]; colors: ReturnType<typeof useColors>; onToggle: (id: string) => void; onDelete: (task: Task) => void }) {
+  return <View><View style={local.sectionHeading}><Text style={[local.sectionTitle, { color: colors.foreground }]}>{title}</Text><Pill>{count}</Pill></View>{tasks.map(task => <Card key={task.id} style={local.taskCard}><View style={styles.row}><IconButton name={task.completed ? 'checkmark-circle' : 'ellipse-outline'} color={task.completed ? colors.primary : colors.mutedForeground} onPress={() => onToggle(task.id)} />{task.image || task.doodle ? <VisualImage source={task.image} doodle={task.doodle} style={local.taskImage} icon="calendar-outline" /> : null}<View style={{ flex: 1, marginLeft: 11 }}><Text style={[local.taskTitle, { color: task.completed ? colors.mutedForeground : colors.foreground, textDecorationLine: task.completed ? 'line-through' : 'none' }]}>{task.title}</Text><Text style={{ color: colors.mutedForeground, marginTop: 4 }}>{readableDate(task.date)} · {task.time || 'Anytime'} · {task.category}</Text>{task.reminder ? <View style={local.reminder}><Ionicons name="notifications-outline" size={13} color={colors.primary} /><Text style={{ color: colors.primary, fontSize: 12, fontWeight: '700', marginLeft: 4 }}>Reminder on</Text></View> : null}</View><IconButton name="trash-outline" color={colors.mutedForeground} onPress={() => onDelete(task)} /></View>{task.notes ? <Text style={{ color: colors.mutedForeground, lineHeight: 18, marginLeft: 36, marginTop: 9 }} numberOfLines={2}>{task.notes}</Text> : null}</Card>)}</View>;
 }
 
 const local = StyleSheet.create({

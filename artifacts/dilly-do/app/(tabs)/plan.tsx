@@ -6,6 +6,7 @@ import { useColors } from '@/hooks/useColors';
 import { useDillyDo, Task } from '@/context/DillyDoContext';
 import { BubbleButton, Card, Field, Header, IconButton, Pill, Screen, styles, VisualImage } from '@/components/ui';
 import { getDoodleScene } from '@/components/DoodleIllustration';
+import { confirmAction } from '@/components/confirmAction';
 
 type ViewMode = 'day' | 'week' | 'month';
 type Draft = Omit<Task, 'id' | 'createdAt'>;
@@ -113,12 +114,13 @@ export default function Plan() {
   const removeTask = async (task: Task) => {
     await cancelTaskReminder(task);
     deleteTask(task.id);
+    if (editing?.id === task.id) {
+      setEditing(null);
+      setModal(false);
+    }
   };
 
-  const confirmDelete = (task: Task) => Alert.alert('Delete task?', `"${task.title}" will be removed from your plan.`, [
-    { text: 'Keep it', style: 'cancel' },
-    { text: 'Delete', style: 'destructive', onPress: () => { void removeTask(task); } },
-  ]);
+  const confirmDelete = (task: Task) => confirmAction('Delete task?', `"${task.title}" will be removed from your plan.`, () => removeTask(task));
 
   const changeMonth = (amount: number) => {
     const current = fromDateKey(selectedDate);
@@ -237,6 +239,7 @@ export default function Plan() {
                 <Text style={{ color: colors.foreground, marginLeft: 9, fontWeight: '700' }}>Remind me about this task</Text>
               </Pressable>
               <Pressable disabled={!draft.title.trim()} onPress={save} style={[local.saveButton, { backgroundColor: colors.primary, opacity: draft.title.trim() ? 1 : 0.45 }]}><Text style={{ color: colors.primaryForeground, textAlign: 'center', fontWeight: '900' }}>{editing ? 'Save changes' : 'Add to plan'}</Text></Pressable>
+               {editing ? <Pressable onPress={() => confirmDelete(editing)} style={local.deleteButton}><Ionicons name="trash-outline" size={18} color="#a64b4b" /><Text style={{ color: '#a64b4b', fontWeight: '900', marginLeft: 7 }}>Delete task</Text></Pressable> : null}
             </ScrollView>
           </View>
         </View>
@@ -287,4 +290,5 @@ const local = StyleSheet.create({
   photoButton: { borderWidth: 1, borderRadius: 15, padding: 13, flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
   photoPreview: { width: '100%', height: 120, borderRadius: 15, marginTop: -4, marginBottom: 13 },
   saveButton: { padding: 15, borderRadius: 16, marginTop: 14 },
+  deleteButton: { padding: 14, borderRadius: 16, marginTop: 9, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
 });
