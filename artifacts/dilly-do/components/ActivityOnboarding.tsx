@@ -51,10 +51,10 @@ export function ActivityOnboarding({ visible, initialSelected, mode = 'onboardin
       <ScrollView style={{ flex: 1 }} contentContainerStyle={local.grid} showsVerticalScrollIndicator={false}>
          {visibleChoices.map(item => {
           const active = selected.includes(item.id);
-          return <Pressable key={item.id} onPress={() => toggle(item.id)} style={[local.choice, { backgroundColor: colors.card, borderColor: active ? colors.primary : colors.border }]}>
-            <VisualImage doodle={item.doodle} style={local.thumb} />
-            <View style={{ flex: 1, marginLeft: 11 }}><Text style={{ color: colors.foreground, fontWeight: '900' }}>{item.name}</Text><Text style={{ color: colors.mutedForeground, fontSize: 12, marginTop: 3 }}>{item.detail}</Text></View>
-            <Ionicons name={active ? 'checkmark-circle' : 'ellipse-outline'} size={24} color={active ? colors.primary : colors.mutedForeground} />
+           return <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: active }} accessibilityLabel={`Choose ${item.name}`} key={item.id} onPress={() => toggle(item.id)} style={[local.choice, { backgroundColor: colors.card, borderColor: active ? colors.primary : colors.border }]}>
+             <VisualImage doodle={item.doodle} accessibilityLabel={`${item.name} illustration`} style={local.thumb} />
+             <View style={{ flex: 1, marginTop: 8 }}><Text numberOfLines={3} style={{ color: colors.foreground, fontWeight: '900' }}>{item.name}</Text><Text style={{ color: colors.mutedForeground, fontSize: 12, marginTop: 3 }}>{item.detail}</Text></View>
+             <View style={local.choiceCheck}><Ionicons name={active ? 'checkmark-circle' : 'ellipse-outline'} size={24} color={active ? colors.primary : colors.mutedForeground} /></View>
           </Pressable>;
         })}
       </ScrollView>
@@ -72,8 +72,9 @@ const local = StyleSheet.create({
   title: { fontSize: 31, lineHeight: 36, fontWeight: '900', marginTop: 7 },
   copy: { fontSize: 15, lineHeight: 21, marginTop: 9, marginBottom: 16 },
   selectionRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 },
-  grid: { gap: 9, paddingBottom: 16 },
-  choice: { borderWidth: 1.5, borderRadius: 17, padding: 9, flexDirection: 'row', alignItems: 'center' },
-  thumb: { width: 70, height: 52, borderRadius: 12 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 9, paddingBottom: 16 },
+  choice: { width: '48.5%', minHeight: 164, borderWidth: 1.5, borderRadius: 17, padding: 9, position: 'relative' },
+  thumb: { width: '100%', height: 76, borderRadius: 12 },
+  choiceCheck: { position: 'absolute', top: 10, right: 10, borderRadius: 14 },
   continueButton: { minHeight: 54, borderRadius: 17, alignItems: 'center', justifyContent: 'center', marginTop: 9 },
 });

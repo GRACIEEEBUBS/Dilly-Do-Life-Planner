@@ -211,7 +211,7 @@ export default function Discover() {
         {chosen && <HobbyDetail hobby={chosen} colors={colors} saved={savedHobbies.includes(chosen.id)} onClose={() => setSelectedHobby(null)} onSave={() => saveHobby(chosen.id)} onAdd={() => addHobbyToPlan(chosen)} />}
          <Text style={[local.heading, { color: colors.foreground }]}>{finderResults ? 'Your matches' : showingPersonalizedRecommendations ? 'Picked for you' : 'Hobbies'} · {recommended.length}</Text>
          {showingPersonalizedRecommendations && <Text style={{ color: colors.mutedForeground, marginTop: -5, marginBottom: 12 }}>Based on your activity choices. Search or filter to explore beyond them.</Text>}
-         {recommended.length === 0 ? <Card><Text style={{ color: colors.mutedForeground }}>No matches yet. Try a broader search, clear a filter, or take the Hobby Finder quiz.</Text></Card> : recommended.slice(0, showAll ? recommended.length : 24).map(hobby => <HobbyCard key={hobby.id} hobby={hobby} colors={colors} saved={savedHobbies.includes(hobby.id)} onSave={() => saveHobby(hobby.id)} onOpen={() => setSelectedHobby(hobby.id)} />)}
+          {recommended.length === 0 ? <Card><Text style={{ color: colors.mutedForeground }}>No matches yet. Try a broader search, clear a filter, or take the Hobby Finder quiz.</Text></Card> : <View style={local.hobbyGrid}>{recommended.slice(0, showAll ? recommended.length : 24).map(hobby => <HobbyCard key={hobby.id} hobby={hobby} colors={colors} saved={savedHobbies.includes(hobby.id)} onSave={() => saveHobby(hobby.id)} onOpen={() => setSelectedHobby(hobby.id)} />)}</View>}
          {!finderResults && recommended.length > 24 && !showAll ? <BubbleButton onPress={() => setShowAll(true)} style={[local.showAll, { borderColor: colors.primary }]}><Text style={{ color: colors.primary, fontWeight: '900' }}>Show all {recommended.length} hobbies</Text></BubbleButton> : null}
       </> : <>
          <Text style={[local.heading, { color: colors.foreground }]}>{showingPersonalizedRecommendations ? 'Activities picked for you' : 'Activities'} · {prioritizedActivities.length}</Text>
@@ -268,7 +268,8 @@ const local = StyleSheet.create({
   showAll: { borderWidth: 1.5, borderRadius: 15, padding: 14, alignItems: 'center', marginBottom: 12 },
   cta: { marginTop: 17, borderRadius: 14, padding: 13, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   heading: { fontSize: 21, fontWeight: '800', marginTop: 11, marginBottom: 12 },
-  visualCard: { padding: 12 },
+  hobbyGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  visualCard: { padding: 12, width: '48.5%', marginBottom: 0 },
   heroImage: { width: '100%', height: 168, borderRadius: 17 },
   detailImage: { width: '100%', height: 190, borderRadius: 17 },
   heart: { position: 'absolute', right: 11, top: 11, width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },

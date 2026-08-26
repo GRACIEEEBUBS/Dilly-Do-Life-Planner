@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import React, { createContext, ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 import { ImageSourcePropType, Platform } from 'react-native';
-import { additionalActivitySeeds, additionalHobbySeeds, catalogInstructions, catalogMaterials } from '../data/activityCatalog';
+import { additionalActivitySeeds, additionalHobbySeeds, catalogDescription, catalogInstructions, catalogMaterials } from '../data/activityCatalog';
 import { DoodleScene, getDoodleScene } from '../components/DoodleIllustration';
 
 export type Task = {
@@ -131,7 +131,7 @@ const hobbies: Hobby[] = [
   ...starterHobbies,
   ...additionalHobbySeeds.map(seed => ({
     ...seed,
-    reason: `${seed.name} is a low-pressure ${seed.category.toLowerCase()} hobby you can begin with a simple first session and return to whenever you want a change of pace.`,
+    reason: catalogDescription(seed.name, seed.category),
     doodle: getDoodleScene(seed.name, seed.category),
     materials: catalogMaterials(seed.category),
     instructions: catalogInstructions(seed.name, seed.category),
@@ -144,7 +144,7 @@ const activities: Activity[] = [
   ...starterActivities,
   ...additionalActivitySeeds.map(seed => ({
     ...seed,
-    description: `Try ${seed.name.toLowerCase()} as a small ${seed.category.toLowerCase()} reset with an easy first step.`,
+    description: catalogDescription(seed.name, seed.category),
     doodle: getDoodleScene(seed.name, seed.category),
     materials: catalogMaterials(seed.category),
     instructions: catalogInstructions(seed.name, seed.category),
