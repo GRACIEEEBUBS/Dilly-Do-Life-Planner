@@ -5,6 +5,7 @@ import { useColors } from '@/hooks/useColors';
 import { getAutoSeason, seasonLabels } from '@/constants/colors';
 import { Activity, Hobby, useDillyDo } from '@/context/DillyDoContext';
 import { SeasonalTag } from '@/data/activityCatalog';
+import { daySections, DaySection, groupByDaySection } from '@/data/daySections';
 import { BubbleButton, Card, Field, Header, IconButton, Pill, Screen, styles, VisualImage } from '@/components/ui';
 
 type Mode = 'hobbies' | 'activities';
@@ -18,6 +19,7 @@ const timeOptions = ['Any', '5–10 min', '15–30 min', '30–60 min', '1+ hour
 const difficultyOptions = ['Any', 'Beginner', 'Intermediate', 'Advanced'];
 const placeOptions = ['Either', 'Indoor', 'Outdoor'];
 const moodOptions = ['Any', 'Calm', 'Creative', 'Energetic', 'Social', 'Curious', 'Productive'];
+const sectionIcons: Record<DaySection, keyof typeof Ionicons.glyphMap> = { morning: 'sunny-outline', extra: 'sparkles-outline', evening: 'moon-outline' };
 
 const finderQuestions: FinderQuestion[] = [
   { key: 'place', title: 'Where would you rather spend time?', detail: 'Choose the setting that feels easiest today.', options: [{ value: 'inside', label: 'Inside', tags: ['indoor'] }, { value: 'outside', label: 'Outside', tags: ['outdoor', 'nature'] }] },
@@ -163,6 +165,10 @@ export default function Discover() {
     ? finderResults.map(id => searchHobbies.find(hobby => hobby.id === id)).filter((hobby): hobby is Hobby => Boolean(hobby))
     : [], [finderResults, searchHobbies]);
   const recommended = finderResults ? finderMatches : prioritizedHobbies;
+  const visibleHobbies = recommended.slice(0, showAll ? recommended.length : 24);
+  const visibleActivities = prioritizedActivities.slice(0, showAll ? prioritizedActivities.length : 24);
+  const groupedHobbies = useMemo(() => groupByDaySection(visibleHobbies), [visibleHobbies]);
+  const groupedActivities = useMemo(() => groupByDaySection(visibleActivities), [visibleActivities]);
   const hasActiveFilters = Object.values(filters).some(value => !['All', 'Any', 'Either'].includes(value));
   const showingPersonalizedRecommendations = chosenActivityIds.length > 0 && !finderResults && !query.trim() && !hasActiveFilters;
   const chosen = hobbies.find(hobby => hobby.id === selectedHobby);
@@ -220,13 +226,13 @@ export default function Discover() {
           <Text style={[local.heading, { color: colors.foreground }]}>{finderResults ? 'Your matches' : showingPersonalizedRecommendations ? 'Picked for you' : 'Hobbies'} · {recommended.length}</Text>
           {!finderResults && <Text style={{ color: colors.mutedForeground, marginTop: -5, marginBottom: 12 }}>{currentSeasonLabel} ideas are gently shown first. Search anytime to explore everything.</Text>}
          {showingPersonalizedRecommendations && <Text style={{ color: colors.mutedForeground, marginTop: -5, marginBottom: 12 }}>Based on your activity choices. Search or filter to explore beyond them.</Text>}
-          {recommended.length === 0 ? <Card><Text style={{ color: colors.mutedForeground }}>No matches yet. Try a broader search, clear a filter, or take the Hobby Finder quiz.</Text></Card> : <View style={local.hobbyGrid}>{recommended.slice(0, showAll ? recommended.length : 24).map(hobby => <HobbyCard key={hobby.id} hobby={hobby} colors={colors} saved={savedHobbies.includes(hobby.id)} onSave={() => saveHobby(hobby.id)} onOpen={() => setSelectedHobby(hobby.id)} />)}</View>}
+           {recommended.length === 0 ? <Card><Text style={{ color: colors.mutedForeground }}>No matches yet. Try a broader search, clear a filter, or take the Hobby Finder quiz.</Text></Card> : daySections.map(section => groupedHobbies[section.key].length ? <View key={section.key} style={local.daySection}><View style={local.daySectionHeading}><View style={[local.daySectionIcon, { backgroundColor: colors.secondary }]}><Ionicons name={sectionIcons[section.key]} size={20} color={colors.primary} /></View><View style={{ flex: 1 }}><Text style={[local.daySectionTitle, { color: colors.foreground }]}>{section.title} · {groupedHobbies[section.key].length}</Text><Text style={{ color: colors.mutedForeground, fontSize: 12, lineHeight: 17, marginTop: 2 }}>{section.subtitle}</Text></View></View><View style={local.hobbyGrid}>{groupedHobbies[section.key].map(hobby => <HobbyCard key={hobby.id} hobby={hobby} colors={colors} saved={savedHobbies.includes(hobby.id)} onSave={() => saveHobby(hobby.id)} onOpen={() => setSelectedHobby(hobby.id)} />)}</View></View> : null)}
          {!finderResults && recommended.length > 24 && !showAll ? <BubbleButton onPress={() => setShowAll(true)} style={[local.showAll, { borderColor: colors.primary }]}><Text style={{ color: colors.primary, fontWeight: '900' }}>Show all {recommended.length} hobbies</Text></BubbleButton> : null}
       </> : <>
           <Text style={[local.heading, { color: colors.foreground }]}>{showingPersonalizedRecommendations ? 'Activities picked for you' : 'Activities'} · {prioritizedActivities.length}</Text>
           <Text style={{ color: colors.mutedForeground, marginTop: -5, marginBottom: 12 }}>{currentSeasonLabel} ideas are gently shown first. Search anytime to explore everything.</Text>
          {showingPersonalizedRecommendations && <Text style={{ color: colors.mutedForeground, marginTop: -5, marginBottom: 12 }}>Related to your activity choices. Search or filter to change the mix.</Text>}
-          {prioritizedActivities.length === 0 ? <Card><Text style={{ color: colors.mutedForeground }}>Nothing matched that search. Try “creative”, “outside”, or “friends”.</Text></Card> : prioritizedActivities.slice(0, showAll ? prioritizedActivities.length : 24).map(activity => <ActivityCard key={activity.id} activity={activity} colors={colors} onOpen={() => setSelectedActivity(activity.id)} onStart={() => addTask({ title: activity.name, date: today, time: 'Anytime', category: activity.category, priority: 'low', completed: false, notes: activity.description, image: activity.image })} />)}
+          {prioritizedActivities.length === 0 ? <Card><Text style={{ color: colors.mutedForeground }}>Nothing matched that search. Try “creative”, “outside”, or “friends”.</Text></Card> : daySections.map(section => groupedActivities[section.key].length ? <View key={section.key} style={local.daySection}><View style={local.daySectionHeading}><View style={[local.daySectionIcon, { backgroundColor: colors.secondary }]}><Ionicons name={sectionIcons[section.key]} size={20} color={colors.primary} /></View><View style={{ flex: 1 }}><Text style={[local.daySectionTitle, { color: colors.foreground }]}>{section.title} · {groupedActivities[section.key].length}</Text><Text style={{ color: colors.mutedForeground, fontSize: 12, lineHeight: 17, marginTop: 2 }}>{section.subtitle}</Text></View></View>{groupedActivities[section.key].map(activity => <ActivityCard key={activity.id} activity={activity} colors={colors} onOpen={() => setSelectedActivity(activity.id)} onStart={() => addTask({ title: activity.name, date: today, time: 'Anytime', category: activity.category, priority: 'low', completed: false, notes: activity.description, image: activity.image })} />)}</View> : null)}
          {prioritizedActivities.length > 24 && !showAll ? <BubbleButton onPress={() => setShowAll(true)} style={[local.showAll, { borderColor: colors.primary }]}><Text style={{ color: colors.primary, fontWeight: '900' }}>Show all {prioritizedActivities.length} activities</Text></BubbleButton> : null}
        </>}
 
@@ -289,6 +295,10 @@ const local = StyleSheet.create({
   showAll: { borderWidth: 1.5, borderRadius: 15, padding: 14, alignItems: 'center', marginBottom: 12 },
   cta: { marginTop: 17, borderRadius: 14, padding: 13, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   heading: { fontSize: 21, fontWeight: '800', marginTop: 11, marginBottom: 12 },
+  daySection: { marginBottom: 18 },
+  daySectionHeading: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 },
+  daySectionIcon: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  daySectionTitle: { fontSize: 18, fontWeight: '900' },
   hobbyGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   visualCard: { padding: 12, width: '48.5%', marginBottom: 0 },
   activityCard: { padding: 12, width: '100%' },

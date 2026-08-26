@@ -5,6 +5,8 @@ import { ImageSourcePropType, Platform } from 'react-native';
 import { SeasonalTag } from '../data/activityCatalog';
 import { DoodleScene, getDoodleScene } from '../components/DoodleIllustration';
 import { catalogImageFor } from '../data/catalogImages';
+import { daySectionFor, DaySection } from '../data/daySections';
+import { localDateKey } from '../data/dateKeys';
 
 export type Task = {
   id: string;
@@ -76,7 +78,7 @@ const ThemeContext = createContext<{ theme: string; customPalette?: CustomPalett
 
 const key = 'dilly-do-state-v2';
 const legacyKey = 'dilly-do-state-v1';
-const today = new Date().toISOString().slice(0, 10);
+const today = localDateKey();
 export function getCategoryDoodle(category: string): DoodleScene {
   return getDoodleScene('', category);
 }
@@ -411,7 +413,7 @@ type ContextValue = State & {
   addRoutine: (name: string, wakeTime: string) => string; updateRoutine: (id: string, routine: Partial<Omit<Routine, 'id'>>) => void; deleteRoutine: (id: string) => void; addRoutineStep: (routineId: string, title: string, minutes: number, time?: string) => void; toggleRoutineStep: (routineId: string, stepId: string) => void; setFocusSettings: (settings: Partial<FocusSettings>) => void;
   requestNotificationPermission: () => Promise<boolean>; scheduleTaskReminder: (task: Task) => Promise<boolean>; cancelTaskReminder: (task: Task) => Promise<void>; scheduleRoutineReminder: (routine: Routine) => Promise<boolean>; cancelRoutineReminder: (routine: Routine) => Promise<void>;
   completeOnboarding: (ids: string[]) => void; updateActivityChoices: (ids: string[]) => void; updateRecommendationAnswers: (answers: RecommendationAnswers) => void; addGeneratedIdeas: (hobbies: Hobby[], activities: Activity[]) => void;
-  generateCrazyDay: () => Activity[];
+  generateCrazyDay: (date: string) => Activity[];
 };
 const Ctx = createContext<ContextValue | null>(null);
 const id = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -561,7 +563,7 @@ export function DillyDoProvider({ children }: { children: ReactNode }) {
     toggleRoutineStep: (routineId, stepId) => update(s => ({ ...s, routines: s.routines.map(routine => routine.id === routineId ? { ...routine, steps: routine.steps.map(step => step.id === stepId ? { ...step, completed: !step.completed } : step) } : routine) })),
     setFocusSettings: settings => update(s => ({ ...s, focusSettings: { ...s.focusSettings, ...settings } })),
     requestNotificationPermission, scheduleTaskReminder, cancelTaskReminder, scheduleRoutineReminder, cancelRoutineReminder,
-    generateCrazyDay: () => {
+     generateCrazyDay: date => {
       const chosen = state.chosenActivityIds.flatMap(reference => {
         if (reference.startsWith('activity:')) {
           const activity = [...state.generatedActivities, ...curatedActivities].find(item => item.id === reference.slice(9));
@@ -579,14 +581,44 @@ export function DillyDoProvider({ children }: { children: ReactNode }) {
             indoor: hobby.indoor,
             group: hobby.group,
             icon: hobby.icon,
+             image: hobby.image,
             doodle: hobby.doodle,
+             materials: hobby.materials,
+             instructions: hobby.instructions,
+             details: hobby.details,
             difficulty: hobby.difficulty,
             tags: hobby.tags,
           } satisfies Activity] : [];
         }
         return [];
       });
-      return chosen.slice().sort(() => Math.random() - .5).slice(0, 3);
+       const allIdeas = [...state.generatedActivities, ...curatedActivities];
+       const preferredIds = new Set(chosen.map(item => item.id));
+       const candidates = [...chosen, ...allIdeas.filter(item => !preferredIds.has(item.id))];
+       const score = (item: Activity) => {
+         const input = `${date}:${item.id}`;
+         let hash = 2166136261;
+         for (let index = 0; index < input.length; index += 1) hash = Math.imul(hash ^ input.charCodeAt(index), 16777619);
+         return hash >>> 0;
+       };
+       const selected = new Set<string>();
+       const pick = (section: DaySection, count: number) => candidates
+         .filter(item => daySectionFor(item) === section && !selected.has(item.id))
+         .sort((a, b) => Number(!preferredIds.has(a.id)) - Number(!preferredIds.has(b.id)) || score(a) - score(b))
+         .slice(0, count)
+         .map(item => {
+           selected.add(item.id);
+           return item;
+         });
+       const scheduled = [...pick('morning', 2), ...pick('extra', 2), ...pick('evening', 2)];
+       if (scheduled.length < 6) {
+         candidates
+           .filter(item => !selected.has(item.id))
+           .sort((a, b) => score(a) - score(b))
+           .slice(0, 6 - scheduled.length)
+           .forEach(item => scheduled.push(item));
+       }
+       return scheduled;
     },
   }), [state, loading]);
   return <ThemeContext.Provider value={{ theme: state.theme, customPalette: state.customPalette }}><Ctx.Provider value={value}>{children}</Ctx.Provider></ThemeContext.Provider>;

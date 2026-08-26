@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
-import React, { useMemo, useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useColors } from '@/hooks/useColors';
 import { useDillyDo, Task } from '@/context/DillyDoContext';
@@ -31,12 +32,20 @@ function emptyDraft(date: string): Draft {
 
 export default function Plan() {
   const colors = useColors();
+  const params = useLocalSearchParams<{ date?: string }>();
   const { tasks, today, addTask, updateTask, toggleTask, deleteTask, duplicateTask, scheduleTaskReminder, cancelTaskReminder } = useDillyDo();
   const [mode, setMode] = useState<ViewMode>('day');
-  const [selectedDate, setSelectedDate] = useState(today);
+  const requestedDate = typeof params.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(params.date) ? params.date : today;
+  const [selectedDate, setSelectedDate] = useState(requestedDate);
   const [editing, setEditing] = useState<Task | null>(null);
   const [modal, setModal] = useState(false);
   const [draft, setDraft] = useState<Draft>(emptyDraft(today));
+  useEffect(() => {
+    if (requestedDate !== selectedDate) {
+      setSelectedDate(requestedDate);
+      setMode('day');
+    }
+  }, [requestedDate]);
 
   const weekDates = useMemo(() => {
     const monday = startOfWeek(fromDateKey(today));
