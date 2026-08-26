@@ -54,33 +54,56 @@ const legacyKey = 'dilly-do-state-v1';
 const today = new Date().toISOString().slice(0, 10);
 const pizzaImage = require('../assets/images/pizza-making.jpeg');
 const curatedImages = {
-  painting: { uri: 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1200&q=85' },
-  clay: { uri: 'https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=1200&q=85' },
-  photo: { uri: 'https://images.unsplash.com/photo-1452780212940-6f5c0d14d848?auto=format&fit=crop&w=1200&q=85' },
-  baking: { uri: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=85' },
-  paper: { uri: 'https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=1200&q=85' },
-  jewelry: { uri: 'https://images.unsplash.com/photo-1611652022419-a9419f74343d?auto=format&fit=crop&w=1200&q=85' },
-  garden: { uri: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=1200&q=85' },
-  nature: { uri: 'https://images.unsplash.com/photo-1444464666168-49d633b86797?auto=format&fit=crop&w=1200&q=85' },
-  calligraphy: { uri: 'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1200&q=85' },
-  collage: { uri: 'https://images.unsplash.com/photo-1549490349-864c1f6a77b?auto=format&fit=crop&w=1200&q=85' },
-  dance: { uri: 'https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?auto=format&fit=crop&w=1200&q=85' },
-  drink: { uri: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=1200&q=85' },
-  reading: { uri: 'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1200&q=85' },
-  friends: { uri: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1200&q=85' },
-  reset: { uri: 'https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?auto=format&fit=crop&w=1200&q=85' },
-  picnic: { uri: 'https://images.unsplash.com/photo-1470115636492-6d2b56f9142f?auto=format&fit=crop&w=1200&q=85' },
-  music: { uri: 'https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=1200&q=85' },
-  movement: { uri: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1200&q=85' },
+  painting: require('../assets/images/catalog/creative-painting.jpg'),
+  clay: require('../assets/images/catalog/creative-paper.jpg'),
+  photo: require('../assets/images/catalog/nature-outdoor.jpg'),
+  baking: require('../assets/images/catalog/food-baking.jpg'),
+  paper: require('../assets/images/catalog/creative-paper.jpg'),
+  jewelry: require('../assets/images/catalog/creative-jewelry.jpg'),
+  garden: require('../assets/images/catalog/nature-garden.jpg'),
+  nature: require('../assets/images/catalog/nature-bird.jpg'),
+  calligraphy: require('../assets/images/catalog/creative-paper.jpg'),
+  collage: require('../assets/images/catalog/creative-paper.jpg'),
+  dance: require('../assets/images/catalog/movement-yoga.jpg'),
+  drink: require('../assets/images/catalog/food-drink.jpg'),
+  reading: require('../assets/images/catalog/relax-reading.jpg'),
+  friends: require('../assets/images/catalog/social-table.jpg'),
+  reset: require('../assets/images/catalog/relax-still.jpg'),
+  picnic: require('../assets/images/catalog/nature-outdoor.jpg'),
+  music: require('../assets/images/catalog/music-instrument.jpg'),
+  movement: require('../assets/images/catalog/movement-sport.jpg'),
 } satisfies Record<string, ImageSourcePropType>;
-export function getCategoryImage(category: string): ImageSourcePropType {
-  const normalized = category.toLowerCase();
-  if (normalized.includes('creative') || normalized.includes('hobby')) return curatedImages.painting;
-  if (normalized.includes('relax')) return curatedImages.reading;
-  if (normalized.includes('movement')) return curatedImages.movement;
-  if (normalized.includes('social')) return curatedImages.friends;
-  if (normalized.includes('errand') || normalized.includes('work') || normalized.includes('school')) return curatedImages.reset;
+
+const includesOne = (value: string, terms: string[]) => terms.some(term => value.includes(term));
+
+function catalogImage(category: string, name = ''): ImageSourcePropType {
+  const label = `${category} ${name}`.toLowerCase();
+  if (includesOne(label, ['pizza'])) return pizzaImage;
+  if (includesOne(label, ['jewelry', 'bead', 'bracelet', 'wire wrapping'])) return curatedImages.jewelry;
+  if (includesOne(label, ['embroidery', 'mending', 'sewing', 'crochet', 'knitting', 'macramé', 'textile'])) return require('../assets/images/catalog/creative-textile.jpg');
+  if (includesOne(label, ['origami', 'paper', 'zine', 'bookbinding', 'card', 'collage', 'stamp', 'calligraphy', 'lettering', 'marbling', 'cyanotype'])) return curatedImages.paper;
+  if (includesOne(label, ['painting', 'drawing', 'sketch', 'illustration', 'watercolor', 'gouache', 'printmaking', 'clay', 'pottery', 'color palette'])) return curatedImages.painting;
+  if (includesOne(label, ['guitar', 'piano', 'ukulele', 'violin', 'singing', 'drumming', 'harmonica', 'melody', 'chord'])) return curatedImages.music;
+  if (includesOne(label, ['music', 'song', 'dj', 'beat', 'playlist', 'production', 'mix'])) return require('../assets/images/catalog/music-studio.jpg');
+  if (includesOne(label, ['bird', 'binocular'])) return curatedImages.nature;
+  if (includesOne(label, ['garden', 'herb', 'succulent', 'plant', 'grow', 'mushroom'])) return curatedImages.garden;
+  if (includesOne(label, ['kayak', 'paddle', 'water'])) return require('../assets/images/catalog/nature-water.jpg');
+  if (includesOne(label, ['hike', 'walk', 'cycle', 'beach', 'cloud', 'rock', 'leaf', 'geocach', 'nature', 'outdoor', 'photo'])) return curatedImages.photo;
+  if (includesOne(label, ['bread', 'bake', 'cookie', 'cake', 'sourdough', 'dough', 'granola'])) return curatedImages.baking;
+  if (includesOne(label, ['tea', 'smoothie', 'drink', 'iced'])) return curatedImages.drink;
+  if (includesOne(label, ['pasta', 'cook', 'recipe', 'pickle', 'ferment', 'spice', 'salad', 'snack', 'food'])) return require('../assets/images/catalog/food-cooking.jpg');
+  if (includesOne(label, ['astronomy', 'stargaz', 'constellation'])) return require('../assets/images/catalog/learning-astronomy.jpg');
+  if (includesOne(label, ['learn', 'coding', 'history', 'archaeology', 'language', 'writing', 'chess', 'geography', 'psychology', 'science', 'architecture', 'philosophy', 'finance', 'museum', 'map'])) return require('../assets/images/catalog/learning-desk.jpg');
+  if (includesOne(label, ['yoga', 'pilates', 'dance', 'stretch', 'meditation', 'breathwork'])) return require('../assets/images/catalog/movement-yoga.jpg');
+  if (includesOne(label, ['badminton', 'tennis', 'swimming', 'skate', 'roller', 'climb', 'martial', 'running', 'table tennis', 'volleyball', 'active', 'movement'])) return curatedImages.movement;
+  if (includesOne(label, ['read', 'album', 'book'])) return curatedImages.reading;
+  if (includesOne(label, ['relax', 'puzzle', 'coloring', 'pressing flowers', 'reset'])) return curatedImages.reset;
+  if (includesOne(label, ['social', 'friend', 'board game', 'club', 'volunteer', 'debate', 'theater', 'improv', 'craft night'])) return curatedImages.friends;
   return curatedImages.garden;
+}
+
+export function getCategoryImage(category: string): ImageSourcePropType {
+  return catalogImage(category);
 }
 
 if (Platform.OS !== 'web') {
@@ -131,24 +154,12 @@ const starterActivities: Activity[] = [
   { id: 'a9', name: 'Stretch and reset', description: 'A gentle ten-minute movement break with slow breathing.', category: 'Movement', time: '10 min', cost: 'Free', indoor: true, group: false, icon: 'body-outline', image: curatedImages.movement },
 ];
 
-const catalogImage = (category: string): ImageSourcePropType => {
-  if (category === 'Creative') return curatedImages.painting;
-  if (category === 'Music') return curatedImages.music;
-  if (category === 'Nature & Outdoors') return curatedImages.nature;
-  if (category === 'Food') return curatedImages.baking;
-  if (category === 'Learning') return curatedImages.paper;
-  if (category === 'Active') return curatedImages.movement;
-  if (category === 'Relaxing') return curatedImages.reading;
-  if (category === 'Social') return curatedImages.friends;
-  return curatedImages.garden;
-};
-
 const hobbies: Hobby[] = [
   ...starterHobbies,
   ...additionalHobbySeeds.map(seed => ({
     ...seed,
     reason: `${seed.name} is a low-pressure ${seed.category.toLowerCase()} hobby you can begin with a simple first session and return to whenever you want a change of pace.`,
-    image: catalogImage(seed.category),
+    image: catalogImage(seed.category, seed.name),
     materials: catalogMaterials(seed.category),
     instructions: catalogInstructions(seed.name, seed.category),
     details: `A beginner-friendly way to explore ${seed.name.toLowerCase()} without needing a perfect setup.`,
@@ -161,7 +172,7 @@ const activities: Activity[] = [
   ...additionalActivitySeeds.map(seed => ({
     ...seed,
     description: `Try ${seed.name.toLowerCase()} as a small ${seed.category.toLowerCase()} reset with an easy first step.`,
-    image: catalogImage(seed.category),
+    image: catalogImage(seed.category, seed.name),
     materials: catalogMaterials(seed.category),
     instructions: catalogInstructions(seed.name, seed.category),
     details: `This is a practical, beginner-friendly invitation to explore ${seed.name.toLowerCase()} and notice what you enjoy.`,

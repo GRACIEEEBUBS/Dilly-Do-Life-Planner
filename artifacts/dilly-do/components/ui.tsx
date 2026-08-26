@@ -15,7 +15,7 @@ export function Screen({ children, scroll = true }: { children: ReactNode; scrol
 }
 export function Header({ eyebrow, title, action, onAction }: { eyebrow?: string; title: string; action?: string; onAction?: () => void }) {
   const colors = useColors();
-  return <View style={styles.header}><View><Text style={[styles.eyebrow, { color: colors.primary }]}>{eyebrow?.toUpperCase()}</Text><Text style={[styles.title, { color: colors.foreground }]}>{title}</Text></View>{action && <BubbleButton onPress={onAction} style={styles.headerAction}><Text style={{ color: colors.primary, fontWeight: '700' }}>{action}</Text></BubbleButton>}</View>;
+  return <View style={styles.header}><View style={styles.headerCopy}><Text style={[styles.eyebrow, { color: colors.primary }]}>{eyebrow?.toUpperCase()}</Text><Text style={[styles.title, { color: colors.foreground }]}>{title}</Text></View>{action && <BubbleButton onPress={onAction} style={styles.headerAction}><Text style={{ color: colors.primary, fontWeight: '700' }}>{action}</Text></BubbleButton>}</View>;
 }
 export function Card({ children, style, onPress }: { children: ReactNode; style?: object; onPress?: () => void }) {
   const colors = useColors();
@@ -53,7 +53,8 @@ export function Pill({ children, active = false }: { children: ReactNode; active
 export const styles = StyleSheet.create({
   screen: { flex: 1 }, content: { padding: 20, paddingBottom: 110 },
   seasonalMark: { position: 'absolute', top: 12, right: 16, width: 29, height: 29, borderRadius: 15, alignItems: 'center', justifyContent: 'center', opacity: .72, zIndex: 2 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 22, paddingTop: 8 },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12, marginBottom: 22, paddingTop: 8 },
+  headerCopy: { flex: 1, minWidth: 0 },
   eyebrow: { fontSize: 12, letterSpacing: 1.4, fontWeight: '700', marginBottom: 6 }, title: { fontSize: 32, lineHeight: 37, fontWeight: '700', letterSpacing: -.7 }, headerAction: { paddingBottom: 4 },
   card: { borderRadius: 22, borderWidth: 1, padding: 17, marginBottom: 13, shadowColor: '#4b3535', shadowOpacity: .06, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 2 },
   row: { flexDirection: 'row', alignItems: 'center' }, pill: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 20, alignSelf: 'flex-start' }, field: { borderWidth: 1, borderRadius: 16, paddingHorizontal: 15, paddingVertical: 13, fontSize: 16, marginBottom: 12 },
