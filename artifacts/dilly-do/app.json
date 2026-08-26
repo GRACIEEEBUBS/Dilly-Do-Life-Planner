@@ -3,7 +3,7 @@
     "name": "Dilly Do",
     "slug": "dilly-do",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "dilly-do",
     "userInterfaceStyle": "automatic",
@@ -14,9 +14,12 @@
       "backgroundColor": "#ffffff"
     },
     "ios": {
-      "supportsTablet": false
+      "supportsTablet": true,
+      "bundleIdentifier": "com.dillydo.app"
     },
-    "android": {},
+    "android": {
+      "package": "com.dillydo.app"
+    },
     "web": {
       "favicon": "./assets/images/icon.png"
     },

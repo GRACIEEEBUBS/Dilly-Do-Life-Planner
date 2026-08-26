@@ -32,6 +32,19 @@ export type Project = {
   subtasks: ProjectSubtask[];
   createdAt?: string;
 };
+export type ImportantProject = {
+  id: string;
+  title: string;
+  description: string;
+  priority: 'top' | 'high' | 'normal';
+  completed: boolean;
+  sourceType: 'custom' | 'project' | 'hobby' | 'activity' | 'challenge';
+  sourceId?: string;
+  image?: ImageSourcePropType;
+  doodle?: DoodleScene;
+  order: number;
+  createdAt?: string;
+};
 export type JournalEntry = { id: string; title: string; body: string; mood: string; date: string; tags?: string[] };
 export type BucketItem = { id: string; title: string; category: string; completed: boolean; deadline?: string; notes?: string };
 export type Hobby = {
@@ -45,12 +58,18 @@ export type Activity = {
 export type RoutineStep = { id: string; title: string; minutes: number; completed: boolean; time?: string };
 export type Routine = { id: string; name: string; wakeTime: string; reminder: boolean; notificationId?: string; steps: RoutineStep[] };
 export type FocusSettings = { enabled: boolean; minutes: number; message: string };
+export type CustomPalette = {
+  background: string; foreground: string; card: string; cardForeground: string; primary: string; primaryForeground: string;
+  secondary: string; secondaryForeground: string; muted: string; mutedForeground: string; accent: string; accentForeground: string;
+  destructive: string; destructiveForeground: string; border: string; input: string;
+};
 type State = {
-  tasks: Task[]; projects: Project[]; journal: JournalEntry[]; bucket: BucketItem[]; savedHobbies: string[];
+  tasks: Task[]; projects: Project[]; importantProjects: ImportantProject[]; journal: JournalEntry[]; bucket: BucketItem[]; savedHobbies: string[];
   displayName: string; theme: string; routines: Routine[]; focusSettings: FocusSettings;
+  customPalette?: CustomPalette;
   onboardingComplete: boolean; chosenActivityIds: string[];
 };
-const ThemeContext = createContext<string>('classic');
+const ThemeContext = createContext<{ theme: string; customPalette?: CustomPalette }>({ theme: 'classic' });
 
 const key = 'dilly-do-state-v2';
 const legacyKey = 'dilly-do-state-v1';
@@ -70,11 +89,13 @@ const starter: State = {
   theme: 'auto',
   tasks: [],
   projects: [],
+  importantProjects: [],
   journal: [],
   bucket: [],
   savedHobbies: [],
   routines: [],
   focusSettings: { enabled: false, minutes: 25, message: 'A little quiet space for what matters.' },
+  customPalette: undefined,
   onboardingComplete: false,
   chosenActivityIds: [],
 };
@@ -136,7 +157,8 @@ type ContextValue = State & {
   loading: boolean; today: string; hobbies: Hobby[]; activities: Activity[]; notificationSupported: boolean;
   addTask: (task: Omit<Task, 'id'>) => string; updateTask: (id: string, task: Partial<Omit<Task, 'id'>>) => void; toggleTask: (id: string) => void; deleteTask: (id: string) => void; duplicateTask: (id: string) => void;
   addProject: (title: string, description: string, subtasks?: string[]) => void; updateProject: (id: string, project: Partial<Omit<Project, 'id'>>) => void; deleteProject: (id: string) => void; addSubtask: (projectId: string, title: string) => void; toggleSubtask: (projectId: string, subtaskId: string) => void;
-  addJournal: (entry: Omit<JournalEntry, 'id'>) => void; deleteJournal: (id: string) => void; toggleBucket: (id: string) => void; addBucket: (title: string) => void; deleteBucket: (id: string) => void; saveHobby: (id: string) => void; setDisplayName: (name: string) => void; setTheme: (theme: string) => void;
+  addImportantProject: (project: Omit<ImportantProject, 'id' | 'order' | 'createdAt'>) => string; updateImportantProject: (id: string, project: Partial<Omit<ImportantProject, 'id'>>) => void; toggleImportantProject: (id: string) => void; deleteImportantProject: (id: string) => void; moveImportantProject: (id: string, direction: 'up' | 'down') => void;
+  addJournal: (entry: Omit<JournalEntry, 'id'>) => void; deleteJournal: (id: string) => void; toggleBucket: (id: string) => void; addBucket: (title: string) => void; deleteBucket: (id: string) => void; saveHobby: (id: string) => void; setDisplayName: (name: string) => void; setTheme: (theme: string) => void; setCustomPalette: (palette: CustomPalette) => void;
   addRoutine: (name: string, wakeTime: string) => string; updateRoutine: (id: string, routine: Partial<Omit<Routine, 'id'>>) => void; deleteRoutine: (id: string) => void; addRoutineStep: (routineId: string, title: string, minutes: number, time?: string) => void; toggleRoutineStep: (routineId: string, stepId: string) => void; setFocusSettings: (settings: Partial<FocusSettings>) => void;
   requestNotificationPermission: () => Promise<boolean>; scheduleTaskReminder: (task: Task) => Promise<boolean>; cancelTaskReminder: (task: Task) => Promise<void>; scheduleRoutineReminder: (routine: Routine) => Promise<boolean>; cancelRoutineReminder: (routine: Routine) => Promise<void>;
   completeOnboarding: (ids: string[]) => void; updateActivityChoices: (ids: string[]) => void;
@@ -161,20 +183,31 @@ export function DillyDoProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State>(starter);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
-    Promise.all([AsyncStorage.getItem(key), AsyncStorage.getItem(legacyKey)]).then(([current, legacy]) => {
-      const raw = current ?? legacy;
-      if (raw) {
-        const saved = JSON.parse(raw) as Partial<State>;
-        const restoredTasks = (saved.tasks ?? []).map(task => ({
-          ...task,
-          doodle: task.doodle ?? getDoodleScene(task.title, task.category),
-          image: task.doodle ? undefined : task.image,
-        }));
-        setState({ ...starter, ...saved, tasks: restoredTasks, projects: saved.projects ?? [], journal: saved.journal ?? [], bucket: saved.bucket ?? [], savedHobbies: saved.savedHobbies ?? [], routines: saved.routines ?? [], focusSettings: saved.focusSettings ?? starter.focusSettings, onboardingComplete: saved.onboardingComplete ?? false, chosenActivityIds: saved.chosenActivityIds ?? [] });
+    const restore = async () => {
+      try {
+        const [current, legacy] = await Promise.all([AsyncStorage.getItem(key), AsyncStorage.getItem(legacyKey)]);
+        const raw = current ?? legacy;
+        if (raw) {
+          const saved = JSON.parse(raw) as Partial<State>;
+          const restoredTasks = (Array.isArray(saved.tasks) ? saved.tasks : []).map(task => ({
+            ...task,
+            doodle: task.doodle ?? getDoodleScene(task.title, task.category),
+            image: task.doodle ? undefined : task.image,
+          }));
+          setState({ ...starter, ...saved, tasks: restoredTasks, projects: Array.isArray(saved.projects) ? saved.projects : [], importantProjects: (Array.isArray(saved.importantProjects) ? saved.importantProjects : []).map((project, index) => ({ ...project, order: project.order ?? index })), journal: Array.isArray(saved.journal) ? saved.journal : [], bucket: Array.isArray(saved.bucket) ? saved.bucket : [], savedHobbies: Array.isArray(saved.savedHobbies) ? saved.savedHobbies : [], routines: Array.isArray(saved.routines) ? saved.routines : [], focusSettings: saved.focusSettings ?? starter.focusSettings, onboardingComplete: saved.onboardingComplete ?? false, chosenActivityIds: Array.isArray(saved.chosenActivityIds) ? saved.chosenActivityIds : [] });
+        }
+      } catch (error) {
+        console.warn('Dilly Do could not restore saved data and started safely.', error);
+        setState(starter);
+      } finally {
+        setLoading(false);
       }
-    }).finally(() => setLoading(false));
+    };
+    restore();
   }, []);
-  useEffect(() => { if (!loading) AsyncStorage.setItem(key, JSON.stringify(state)); }, [state, loading]);
+  useEffect(() => {
+    if (!loading) AsyncStorage.setItem(key, JSON.stringify(state)).catch(error => console.warn('Dilly Do could not save the latest change.', error));
+  }, [state, loading]);
   const update = (fn: (s: State) => State) => setState(s => fn(s));
 
   const requestNotificationPermission = async () => {
@@ -222,6 +255,22 @@ export function DillyDoProvider({ children }: { children: ReactNode }) {
     deleteProject: projectId => update(s => ({ ...s, projects: s.projects.filter(item => item.id !== projectId) })),
     addSubtask: (projectId, title) => update(s => ({ ...s, projects: s.projects.map(project => project.id === projectId ? { ...project, subtasks: [...project.subtasks, { id: id(), title, completed: false }] } : project) })),
     toggleSubtask: (projectId, subtaskId) => update(s => ({ ...s, projects: s.projects.map(project => project.id === projectId ? { ...project, subtasks: project.subtasks.map(step => step.id === subtaskId ? { ...step, completed: !step.completed } : step) } : project) })),
+    addImportantProject: project => {
+      const projectId = id();
+      update(s => ({ ...s, importantProjects: [...s.importantProjects, { ...project, id: projectId, order: s.importantProjects.length, createdAt: new Date().toISOString() }] }));
+      return projectId;
+    },
+    updateImportantProject: (projectId, project) => update(s => ({ ...s, importantProjects: s.importantProjects.map(item => item.id === projectId ? { ...item, ...project } : item) })),
+    toggleImportantProject: projectId => update(s => ({ ...s, importantProjects: s.importantProjects.map(item => item.id === projectId ? { ...item, completed: !item.completed } : item) })),
+    deleteImportantProject: projectId => update(s => ({ ...s, importantProjects: s.importantProjects.filter(item => item.id !== projectId).map((item, order) => ({ ...item, order })) })),
+    moveImportantProject: (projectId, direction) => update(s => {
+      const ordered = [...s.importantProjects].sort((a, b) => a.order - b.order);
+      const current = ordered.findIndex(item => item.id === projectId);
+      const next = direction === 'up' ? current - 1 : current + 1;
+      if (current < 0 || next < 0 || next >= ordered.length) return s;
+      [ordered[current], ordered[next]] = [ordered[next], ordered[current]];
+      return { ...s, importantProjects: ordered.map((item, order) => ({ ...item, order })) };
+    }),
     addJournal: entry => update(s => ({ ...s, journal: [{ ...entry, id: id() }, ...s.journal] })),
     deleteJournal: entryId => update(s => ({ ...s, journal: s.journal.filter(entry => entry.id !== entryId) })),
     toggleBucket: bucketId => update(s => ({ ...s, bucket: s.bucket.map(item => item.id === bucketId ? { ...item, completed: !item.completed } : item) })),
@@ -230,6 +279,7 @@ export function DillyDoProvider({ children }: { children: ReactNode }) {
     saveHobby: hobbyId => update(s => ({ ...s, savedHobbies: s.savedHobbies.includes(hobbyId) ? s.savedHobbies.filter(item => item !== hobbyId) : [...s.savedHobbies, hobbyId] })),
     setDisplayName: displayName => update(s => ({ ...s, displayName })),
     setTheme: theme => update(s => ({ ...s, theme })),
+    setCustomPalette: customPalette => update(s => ({ ...s, customPalette, theme: 'custom' })),
     completeOnboarding: chosenActivityIds => update(s => ({
       ...s,
       onboardingComplete: true,
@@ -276,7 +326,7 @@ export function DillyDoProvider({ children }: { children: ReactNode }) {
       return chosen.slice().sort(() => Math.random() - .5).slice(0, 3);
     },
   }), [state, loading]);
-  return <ThemeContext.Provider value={state.theme}><Ctx.Provider value={value}>{children}</Ctx.Provider></ThemeContext.Provider>;
+  return <ThemeContext.Provider value={{ theme: state.theme, customPalette: state.customPalette }}><Ctx.Provider value={value}>{children}</Ctx.Provider></ThemeContext.Provider>;
 }
 export const useDillyDo = () => { const value = useContext(Ctx); if (!value) throw new Error('useDillyDo must be used inside DillyDoProvider'); return value; };
 export const useDillyDoTheme = () => useContext(ThemeContext);

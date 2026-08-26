@@ -27,7 +27,8 @@ function RootLayoutNav() {
   return (
     <Stack screenOptions={{ headerBackTitle: 'Back' }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="focus" options={{ headerShown: false, presentation: 'card' }} />
+      <Stack.Screen name="focus" options={{ headerShown: false, presentation: 'card' }} />
+      <Stack.Screen name="important-projects" options={{ headerShown: false, presentation: 'card' }} />
     </Stack>
   );
 }

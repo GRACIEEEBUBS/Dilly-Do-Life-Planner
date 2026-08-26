@@ -1,16 +1,4 @@
-/**
- * Semantic design tokens for the mobile app.
- *
- * These tokens mirror the naming conventions used in web artifacts (index.css)
- * so that multi-artifact projects share a cohesive visual identity.
- *
- * Replace the placeholder values below with values that match the project's
- * brand. If a sibling web artifact exists, read its index.css and convert the
- * HSL values to hex so both artifacts use the same palette.
- *
- * To add dark mode, add a `dark` key with the same token names.
- * The useColors() hook will automatically pick it up.
- */
+/** Semantic design tokens shared across Dilly Do. */
 
 const colors = {
   light: {
@@ -79,6 +67,8 @@ const colors = {
 export default colors;
 
 export type SeasonName = 'classic' | 'spring' | 'summer' | 'fall' | 'winter' | 'christmas' | 'easter' | 'auto';
+export type MatureThemeName = 'ink' | 'olive' | 'terracotta' | 'coastal' | 'plum';
+export type ThemeName = SeasonName | MatureThemeName | 'custom';
 export const seasonalPalettes = {
   spring: { background: '#fcfaf3', foreground: '#302b31', card: '#fffefa', cardForeground: '#302b31', primary: '#d98297', primaryForeground: '#ffffff', secondary: '#e8f1e3', secondaryForeground: '#52604c', muted: '#f3ece7', mutedForeground: '#8e7e7c', accent: '#f4d9e0', accentForeground: '#8f4b54', destructive: '#c6545f', destructiveForeground: '#ffffff', border: '#eaded8', input: '#eaded8' },
   summer: { background: '#f7fcfb', foreground: '#203334', card: '#ffffff', cardForeground: '#203334', primary: '#47aeb2', primaryForeground: '#ffffff', secondary: '#e3f3f1', secondaryForeground: '#376665', muted: '#eaf3f2', mutedForeground: '#728887', accent: '#f8dfad', accentForeground: '#795b2b', destructive: '#c6545f', destructiveForeground: '#ffffff', border: '#d8e9e6', input: '#d8e9e6' },
@@ -86,6 +76,14 @@ export const seasonalPalettes = {
   winter: { background: '#f6f9fb', foreground: '#28343a', card: '#ffffff', cardForeground: '#28343a', primary: '#6f9fbd', primaryForeground: '#ffffff', secondary: '#e7eef1', secondaryForeground: '#536a72', muted: '#edf1f4', mutedForeground: '#819199', accent: '#ddd9ef', accentForeground: '#625987', destructive: '#bd626b', destructiveForeground: '#ffffff', border: '#dce6ea', input: '#dce6ea' },
   christmas: { background: '#fbf7ef', foreground: '#302c29', card: '#fffdf8', cardForeground: '#302c29', primary: '#9a4d53', primaryForeground: '#ffffff', secondary: '#e4eee3', secondaryForeground: '#48604e', muted: '#f2e9dc', mutedForeground: '#8b7d70', accent: '#ead9b1', accentForeground: '#765b29', destructive: '#a9424c', destructiveForeground: '#ffffff', border: '#e7dacc', input: '#e7dacc' },
   easter: { background: '#fffaf5', foreground: '#342f36', card: '#fffefa', cardForeground: '#342f36', primary: '#a686c1', primaryForeground: '#ffffff', secondary: '#e4f0df', secondaryForeground: '#566653', muted: '#f5ebe9', mutedForeground: '#91848a', accent: '#f4dc9a', accentForeground: '#7d6330', destructive: '#c65d6d', destructiveForeground: '#ffffff', border: '#ecdfdc', input: '#ecdfdc' },
+} as const;
+
+export const maturePalettes = {
+  ink: { background: '#F6F7F8', foreground: '#263238', card: '#FFFFFF', cardForeground: '#263238', primary: '#506A78', primaryForeground: '#FFFFFF', secondary: '#E6ECEF', secondaryForeground: '#3F5662', muted: '#EDEFF0', mutedForeground: '#718087', accent: '#DCE5E9', accentForeground: '#3C5663', destructive: '#B95358', destructiveForeground: '#FFFFFF', border: '#D8E0E4', input: '#D8E0E4' },
+  olive: { background: '#F7F7F0', foreground: '#30352B', card: '#FFFFFA', cardForeground: '#30352B', primary: '#697657', primaryForeground: '#FFFFFF', secondary: '#E7EBDD', secondaryForeground: '#536044', muted: '#EFF0E9', mutedForeground: '#7F8775', accent: '#E6DEC9', accentForeground: '#6C5C3F', destructive: '#B85D56', destructiveForeground: '#FFFFFF', border: '#DDE1D3', input: '#DDE1D3' },
+  terracotta: { background: '#FBF6F0', foreground: '#392E29', card: '#FFFCF7', cardForeground: '#392E29', primary: '#B86F5A', primaryForeground: '#FFFFFF', secondary: '#F0E5D8', secondaryForeground: '#735A4B', muted: '#F4ECE4', mutedForeground: '#947E70', accent: '#EAD2C0', accentForeground: '#7C4E3C', destructive: '#B94E50', destructiveForeground: '#FFFFFF', border: '#E9D9CC', input: '#E9D9CC' },
+  coastal: { background: '#F2F8F8', foreground: '#263B3D', card: '#FCFFFF', cardForeground: '#263B3D', primary: '#4E8587', primaryForeground: '#FFFFFF', secondary: '#DFEFED', secondaryForeground: '#416968', muted: '#E9F1F0', mutedForeground: '#718A89', accent: '#D9E5E8', accentForeground: '#42616A', destructive: '#B7555A', destructiveForeground: '#FFFFFF', border: '#D2E4E1', input: '#D2E4E1' },
+  plum: { background: '#F8F5F8', foreground: '#382F3A', card: '#FFFCFF', cardForeground: '#382F3A', primary: '#80627E', primaryForeground: '#FFFFFF', secondary: '#EEE5EE', secondaryForeground: '#665368', muted: '#F1EBF1', mutedForeground: '#897C8A', accent: '#E7D9E1', accentForeground: '#704C61', destructive: '#B95362', destructiveForeground: '#FFFFFF', border: '#E3D8E4', input: '#E3D8E4' },
 } as const;
 
 export const seasonLabels: Record<SeasonName, string> = {
@@ -98,6 +96,28 @@ export const seasonLabels: Record<SeasonName, string> = {
   easter: 'Easter',
   auto: 'Auto season',
 };
+
+export const matureLabels: Record<MatureThemeName, string> = {
+  ink: 'Ink & Stone',
+  olive: 'Soft Olive',
+  terracotta: 'Quiet Terracotta',
+  coastal: 'Calm Coastal',
+  plum: 'Dusty Plum',
+};
+
+export const customThemeSwatches = {
+  backgrounds: ['#FCFAF6', '#F5F8F7', '#F7F5F8', '#F8F5F0', '#F3F7FA'],
+  primaries: ['#556B78', '#6E7959', '#B26D59', '#4E8587', '#80627E', '#A36572'],
+  accents: ['#E6ECEF', '#E6EBDD', '#EAD4C5', '#DCEBEC', '#E8DDE8', '#EBD8DC'],
+} as const;
+
+export function readableForeground(background: string) {
+  const hex = background.replace('#', '');
+  const [r, g, b] = [hex.slice(0, 2), hex.slice(2, 4), hex.slice(4, 6)].map(value => parseInt(value, 16) / 255);
+  const linear = [r, g, b].map(value => value <= 0.03928 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4));
+  const luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+  return luminance > 0.42 ? '#2F2525' : '#FFFFFF';
+}
 
 export function getAutoSeason(date = new Date()): Exclude<SeasonName, 'classic' | 'auto' | 'christmas' | 'easter'> {
   const month = date.getMonth();

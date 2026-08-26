@@ -90,6 +90,7 @@ export default function Create() {
       </ScrollView>
 
       <View style={local.sectionRow}><Text style={[local.heading, { color: colors.foreground, marginBottom: 0 }]}>Your projects</Text><Pill>{projects.length}</Pill></View>
+      <Card onPress={() => router.push('/important-projects' as never)}><View style={styles.row}><Ionicons name="star-outline" size={24} color={colors.primary} /><View style={{ marginLeft: 12, flex: 1 }}><Text style={[local.title, { color: colors.foreground, marginTop: 0 }]}>Important Projects</Text><Text style={{ color: colors.mutedForeground }}>Save the things you want to keep moving forward.</Text></View><Ionicons name="chevron-forward" size={19} color={colors.mutedForeground} /></View></Card>
       {projects.length === 0 ? <Card><Text style={{ color: colors.mutedForeground }}>Got something big to tackle? Let’s break it into smaller steps.</Text></Card> : projects.map(project => <ProjectCard key={project.id} project={project} colors={colors} onToggle={toggleSubtask} onAddSubtask={() => { setActiveProjectId(project.id); setModal('subtask'); }} onEdit={() => startEdit(project)} onDelete={() => confirmAction('Delete project?', 'Its subtasks will be removed too.', () => deleteProject(project.id))} />)}
 
       <Card style={{ backgroundColor: colors.accent, borderColor: colors.accent }}>

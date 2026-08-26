@@ -1,5 +1,5 @@
 import { useColorScheme } from 'react-native';
-import colors, { getAutoSeason, seasonalPalettes, SeasonName } from '@/constants/colors';
+import colors, { getAutoSeason, maturePalettes, seasonalPalettes, ThemeName } from '@/constants/colors';
 import { useDillyDoTheme } from '@/context/DillyDoContext';
 
 /**
@@ -17,11 +17,14 @@ import { useDillyDoTheme } from '@/context/DillyDoContext';
 export function useColors() {
   const scheme = useColorScheme();
   type Palette = typeof colors.light;
-  const selectedTheme = useDillyDoTheme() as SeasonName;
+  const { theme: selectedTheme, customPalette } = useDillyDoTheme();
   const season = selectedTheme === 'auto' ? getAutoSeason() : selectedTheme;
+  if (selectedTheme === 'custom' && customPalette) return { ...customPalette, radius: colors.radius, season: 'custom', seasonalIcon: 'color-palette-outline' };
   const palette =
-    season !== 'classic' && season in seasonalPalettes
+    season in seasonalPalettes
       ? ({ ...seasonalPalettes[season as keyof typeof seasonalPalettes], tint: seasonalPalettes[season as keyof typeof seasonalPalettes].primary, text: seasonalPalettes[season as keyof typeof seasonalPalettes].foreground } as Palette)
+      : season in maturePalettes
+      ? ({ ...maturePalettes[season as keyof typeof maturePalettes], tint: maturePalettes[season as keyof typeof maturePalettes].primary, text: maturePalettes[season as keyof typeof maturePalettes].foreground } as Palette)
       :
     scheme === 'dark' && 'dark' in colors
       ? (colors.dark as Palette)

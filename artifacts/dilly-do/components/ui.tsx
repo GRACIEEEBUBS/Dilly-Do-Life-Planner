@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { useReducedMotion, useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import React, { ReactNode, useState } from 'react';
-import { Image, ImageSourcePropType, ImageStyle, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextInput, View, ViewStyle } from 'react-native';
+import { AccessibilityState, Image, ImageSourcePropType, ImageStyle, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextInput, View, ViewStyle } from 'react-native';
 import { useColors } from '@/hooks/useColors';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DoodleIllustration, DoodleScene } from '@/components/DoodleIllustration';
@@ -12,7 +12,7 @@ export function Screen({ children, scroll = true }: { children: ReactNode; scrol
   const insets = useSafeAreaInsets();
   const Body = scroll ? ScrollView : View;
   const bottomPadding = Platform.OS === 'web' ? 128 : 104 + insets.bottom;
-  return <View style={[styles.screen, { backgroundColor: colors.background }]}><View pointerEvents="none" style={[styles.seasonalMark, { backgroundColor: colors.secondary }]}><Ionicons name={colors.seasonalIcon as keyof typeof Ionicons.glyphMap} size={15} color={colors.primary} /></View><Body style={[styles.screen, { backgroundColor: 'transparent' }]} contentContainerStyle={scroll ? [styles.content, { paddingBottom: bottomPadding }] : undefined} showsVerticalScrollIndicator={false}>{children}</Body></View>;
+  return <View style={[styles.screen, { backgroundColor: colors.background }]}><View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.seasonalMark, { backgroundColor: colors.secondary }]}><Ionicons name={colors.seasonalIcon as keyof typeof Ionicons.glyphMap} size={15} color={colors.primary} /></View><Body style={[styles.screen, { backgroundColor: 'transparent' }]} contentContainerStyle={scroll ? [styles.content, { paddingBottom: bottomPadding }] : undefined} showsVerticalScrollIndicator={false}>{children}</Body></View>;
 }
 export function Header({ eyebrow, title, action, onAction }: { eyebrow?: string; title: string; action?: string; onAction?: () => void }) {
   const colors = useColors();
@@ -23,11 +23,12 @@ export function Card({ children, style, onPress }: { children: ReactNode; style?
   const cardStyle = [styles.card, { backgroundColor: colors.card, borderColor: colors.border }, style];
   return onPress ? <BubbleButton onPress={onPress} style={cardStyle}>{children}</BubbleButton> : <View style={cardStyle}>{children}</View>;
 }
-export function IconButton({ name, onPress, color, size = 22, disabled = false }: { name: keyof typeof Ionicons.glyphMap; onPress: () => void; color?: string; size?: number; disabled?: boolean }) {
+export function IconButton({ name, onPress, color, size = 22, disabled = false, accessibilityLabel }: { name: keyof typeof Ionicons.glyphMap; onPress: () => void; color?: string; size?: number; disabled?: boolean; accessibilityLabel?: string }) {
   const colors = useColors();
-  return <BubbleButton onPress={onPress} hitSlop={10} disabled={disabled}><Ionicons name={name} size={size} color={color ?? colors.foreground} /></BubbleButton>;
+  const fallbackLabel = name.replace(/-outline$/, '').replace(/-/g, ' ');
+  return <BubbleButton onPress={onPress} hitSlop={10} disabled={disabled} accessibilityLabel={accessibilityLabel ?? fallbackLabel} accessibilityState={{ disabled }} style={styles.iconButton}><Ionicons name={name} size={size} color={color ?? colors.foreground} /></BubbleButton>;
 }
-export function BubbleButton({ children, onPress, style, hitSlop, disabled, accessibilityLabel }: { children: ReactNode; onPress?: () => void; style?: StyleProp<ViewStyle>; hitSlop?: number; disabled?: boolean; accessibilityLabel?: string }) {
+export function BubbleButton({ children, onPress, style, hitSlop, disabled, accessibilityLabel, accessibilityState }: { children: ReactNode; onPress?: () => void; style?: StyleProp<ViewStyle>; hitSlop?: number; disabled?: boolean; accessibilityLabel?: string; accessibilityState?: AccessibilityState }) {
   const scale = useSharedValue(1);
   const reduceMotion = useReducedMotion();
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
@@ -35,18 +36,18 @@ export function BubbleButton({ children, onPress, style, hitSlop, disabled, acce
     if (!reduceMotion && !disabled) scale.value = withSequence(withTiming(1.05, { duration: 100 }), withTiming(1, { duration: 180 }));
     onPress?.();
   };
-  return <AnimatedPressable accessibilityRole="button" accessibilityLabel={accessibilityLabel} disabled={disabled} onPress={handlePress} hitSlop={hitSlop} style={[style, animatedStyle]}>{children}</AnimatedPressable>;
+  return <AnimatedPressable accessibilityRole="button" accessibilityLabel={accessibilityLabel} accessibilityState={accessibilityState} disabled={disabled} onPress={handlePress} hitSlop={hitSlop} style={[style, animatedStyle]}>{children}</AnimatedPressable>;
 }
-export function VisualImage({ source, doodle, style, icon = 'sparkles-outline' }: { source?: ImageSourcePropType; doodle?: DoodleScene; style?: StyleProp<ImageStyle>; icon?: keyof typeof Ionicons.glyphMap }) {
+export function VisualImage({ source, doodle, style, icon = 'sparkles-outline', accessibilityLabel }: { source?: ImageSourcePropType; doodle?: DoodleScene; style?: StyleProp<ImageStyle>; icon?: keyof typeof Ionicons.glyphMap; accessibilityLabel?: string }) {
   const colors = useColors();
   const [failed, setFailed] = useState(false);
   if (doodle) return <DoodleIllustration scene={doodle} style={style as StyleProp<ViewStyle>} />;
   if (!source || failed) return <View style={[style, { backgroundColor: colors.secondary, alignItems: 'center', justifyContent: 'center' }]}><Ionicons name={icon} size={32} color={colors.primary} /></View>;
-  return <Image source={source} onError={() => setFailed(true)} style={style} resizeMode="cover" />;
+  return <Image source={source} onError={() => setFailed(true)} style={style} resizeMode="cover" accessibilityLabel={accessibilityLabel} />;
 }
-export function Field({ value, onChangeText, placeholder, multiline = false }: { value: string; onChangeText: (v: string) => void; placeholder: string; multiline?: boolean }) {
+export function Field({ value, onChangeText, placeholder, multiline = false, accessibilityLabel }: { value: string; onChangeText: (v: string) => void; placeholder: string; multiline?: boolean; accessibilityLabel?: string }) {
   const colors = useColors();
-  return <TextInput value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={colors.mutedForeground} multiline={multiline} style={[styles.field, { color: colors.foreground, borderColor: colors.border, backgroundColor: colors.card }, multiline && { minHeight: 96, textAlignVertical: 'top' }]} />;
+  return <TextInput accessibilityLabel={accessibilityLabel ?? placeholder} value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={colors.mutedForeground} multiline={multiline} style={[styles.field, { color: colors.foreground, borderColor: colors.border, backgroundColor: colors.card }, multiline && { minHeight: 96, textAlignVertical: 'top' }]} />;
 }
 export function Pill({ children, active = false }: { children: ReactNode; active?: boolean }) {
   const colors = useColors();
@@ -59,5 +60,5 @@ export const styles = StyleSheet.create({
   headerCopy: { flex: 1, minWidth: 0 },
   eyebrow: { fontSize: 12, letterSpacing: 1.4, fontWeight: '700', marginBottom: 6 }, title: { fontSize: 32, lineHeight: 37, fontWeight: '700', letterSpacing: -.7 }, headerAction: { paddingBottom: 4 },
   card: { borderRadius: 22, borderWidth: 1, padding: 17, marginBottom: 13, shadowColor: '#4b3535', shadowOpacity: .06, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 2 },
-  row: { flexDirection: 'row', alignItems: 'center' }, pill: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 20, alignSelf: 'flex-start' }, field: { borderWidth: 1, borderRadius: 16, paddingHorizontal: 15, paddingVertical: 13, fontSize: 16, marginBottom: 12 },
+  row: { flexDirection: 'row', alignItems: 'center' }, iconButton: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }, pill: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 20, alignSelf: 'flex-start' }, field: { borderWidth: 1, borderRadius: 16, paddingHorizontal: 15, paddingVertical: 13, fontSize: 16, marginBottom: 12 },
 });
