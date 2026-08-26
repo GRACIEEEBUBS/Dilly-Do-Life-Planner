@@ -67,6 +67,7 @@ const colors = {
 export default colors;
 
 export type SeasonName = 'classic' | 'spring' | 'summer' | 'fall' | 'winter' | 'christmas' | 'easter' | 'auto';
+export type SeasonalName = 'spring' | 'summer' | 'fall' | 'christmas';
 export type MatureThemeName = 'ink' | 'olive' | 'terracotta' | 'coastal' | 'plum';
 export type ThemeName = SeasonName | MatureThemeName | 'custom';
 export const seasonalPalettes = {
@@ -106,9 +107,9 @@ export const matureLabels: Record<MatureThemeName, string> = {
 };
 
 export const customThemeSwatches = {
-  backgrounds: ['#FCFAF6', '#F5F8F7', '#F7F5F8', '#F8F5F0', '#F3F7FA'],
-  primaries: ['#556B78', '#6E7959', '#B26D59', '#4E8587', '#80627E', '#A36572'],
-  accents: ['#E6ECEF', '#E6EBDD', '#EAD4C5', '#DCEBEC', '#E8DDE8', '#EBD8DC'],
+  backgrounds: ['#FCFAF6', '#F5F8F7', '#F7F5F8', '#F8F5F0', '#F3F7FA', '#FFF8F0', '#F6F7F2', '#F2F7F5', '#FAF5F2', '#F5F4FA', '#F8F8F2', '#F2F6FA', '#FFF9F4', '#F4F8F3', '#FAF3F7'],
+  primaries: ['#556B78', '#6E7959', '#B26D59', '#4E8587', '#80627E', '#A36572', '#8A6A4A', '#59758D', '#72805B', '#9A5F57', '#6E617E', '#4C7771', '#7C684F', '#A15F78', '#52647A', '#8B6658'],
+  accents: ['#E6ECEF', '#E6EBDD', '#EAD4C5', '#DCEBEC', '#E8DDE8', '#EBD8DC', '#EFE2C9', '#DDE6F0', '#E3EBD6', '#F0D9D2', '#E2DCEF', '#D8EAE5', '#E9E0D2', '#EEDAE5', '#D9E2ED', '#E8D9CE'],
 } as const;
 
 export function readableForeground(background: string) {
@@ -119,10 +120,11 @@ export function readableForeground(background: string) {
   return luminance > 0.42 ? '#2F2525' : '#FFFFFF';
 }
 
-export function getAutoSeason(date = new Date()): Exclude<SeasonName, 'classic' | 'auto' | 'christmas' | 'easter'> {
+export function getAutoSeason(date = new Date()): SeasonalName {
   const month = date.getMonth();
-  if (month >= 2 && month <= 4) return 'spring';
+  if (month === 10) return date.getDate() <= 15 ? 'fall' : 'christmas';
+  if (month === 11 || month === 0) return 'christmas';
+  if (month >= 1 && month <= 4) return 'spring';
   if (month >= 5 && month <= 7) return 'summer';
-  if (month >= 8 && month <= 10) return 'fall';
-  return 'winter';
+  return 'fall';
 }

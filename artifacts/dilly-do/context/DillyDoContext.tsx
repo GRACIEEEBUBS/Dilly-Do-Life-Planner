@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import React, { createContext, ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 import { ImageSourcePropType, Platform } from 'react-native';
-import { additionalActivitySeeds, additionalHobbySeeds, catalogDescription, catalogInstructions, catalogMaterials } from '../data/activityCatalog';
+import { additionalActivitySeeds, additionalHobbySeeds, catalogDescription, catalogInstructions, catalogMaterials, SeasonalTag } from '../data/activityCatalog';
 import { DoodleScene, getDoodleScene } from '../components/DoodleIllustration';
 
 export type Task = {
@@ -49,11 +49,11 @@ export type JournalEntry = { id: string; title: string; body: string; mood: stri
 export type BucketItem = { id: string; title: string; category: string; completed: boolean; deadline?: string; notes?: string };
 export type Hobby = {
   id: string; name: string; reason: string; difficulty: string; time: string; cost: string; icon: string; tags: string[]; indoor: boolean; group: boolean; category?: string;
-  image?: ImageSourcePropType; doodle?: DoodleScene; materials?: string[]; instructions?: string[]; details?: string; beginnerFriendly?: boolean; relatedIds?: string[];
+  image?: ImageSourcePropType; doodle?: DoodleScene; materials?: string[]; instructions?: string[]; details?: string; beginnerFriendly?: boolean; relatedIds?: string[]; seasons?: SeasonalTag[];
 };
 export type Activity = {
   id: string; name: string; description: string; category: string; time: string; cost: string; indoor: boolean; group: boolean; icon: string;
-  image?: ImageSourcePropType; doodle?: DoodleScene; materials?: string[]; instructions?: string[]; details?: string; difficulty?: string; beginnerFriendly?: boolean; tags?: string[]; relatedIds?: string[];
+  image?: ImageSourcePropType; doodle?: DoodleScene; materials?: string[]; instructions?: string[]; details?: string; difficulty?: string; beginnerFriendly?: boolean; tags?: string[]; relatedIds?: string[]; seasons?: SeasonalTag[];
 };
 export type RoutineStep = { id: string; title: string; minutes: number; completed: boolean; time?: string };
 export type Routine = { id: string; name: string; wakeTime: string; reminder: boolean; notificationId?: string; steps: RoutineStep[] };

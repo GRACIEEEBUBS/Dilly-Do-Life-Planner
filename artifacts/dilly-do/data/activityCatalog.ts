@@ -9,7 +9,10 @@ export type CatalogSeed = {
   difficulty: string;
   cost: string;
   tags: string[];
+  seasons?: SeasonalTag[];
 };
+
+export type SeasonalTag = 'spring' | 'summer' | 'fall' | 'christmas';
 
 type CategoryProfile = Omit<CatalogSeed, 'id' | 'name' | 'category' | 'tags'> & {
   tags: string[];
@@ -151,6 +154,13 @@ const hobbyGroups: Record<string, string[]> = {
     'Create a tiny gallery wall',
     'Build a shadow box',
     'Make a paper bouquet',
+    'Make paper snowflakes',
+    'Create a Christmas card set',
+    'Make a winter window garland',
+    'Design a spring flower journal',
+    'Make a summer travel scrapbook',
+    'Create a fall leaf collage',
+    'Design a Halloween costume mood board',
   ],
   Music: [
     'Guitar',
@@ -192,6 +202,13 @@ const hobbyGroups: Record<string, string[]> = {
     'Plant strawberries in a container',
     'Grow spring onions from scraps',
     'Make a seed-starting calendar',
+    'Plant winter greens',
+    'Start tomato seedlings',
+    'Plan a spring pollinator garden',
+    'Grow a summer container garden',
+    'Make a fall leaf-collecting walk',
+    'Collect pinecones for winter crafts',
+    'Plan a Christmas tree nature walk',
   ],
   Food: [
     'Sourdough',
@@ -216,6 +233,14 @@ const hobbyGroups: Record<string, string[]> = {
     'Make a fruit-and-yogurt bark',
     'Create a hot chocolate bar',
     'Bake cinnamon rolls',
+    'Make winter hot chocolate',
+    'Decorate a gingerbread house',
+    'Make peppermint bark',
+    'Make a spring picnic spread',
+    'Blend a summer berry smoothie',
+    'Make apple crumble',
+    'Bake pumpkin muffins',
+    'Create a Halloween snack board',
   ],
   Learning: [
     'Astronomy',
@@ -259,6 +284,11 @@ const hobbyGroups: Record<string, string[]> = {
     'Build an everything shower routine',
     'Listen to a podcast',
     'Make a cosy evening playlist',
+    'Make a winter reading nook',
+    'Write a Christmas gratitude note',
+    'Make a spring morning playlist',
+    'Plan a summer sunset picnic',
+    'Make a fall movie night basket',
   ],
   Social: [
     'Board games',
@@ -268,6 +298,10 @@ const hobbyGroups: Record<string, string[]> = {
     'Theater',
     'Improv',
     'Craft night',
+    'Host a Christmas cookie swap',
+    'Plan a spring picnic with friends',
+    'Host a summer ice-cream tasting',
+    'Organize a fall soup night',
   ],
 };
 
@@ -288,6 +322,10 @@ const activityGroups: Record<string, string[]> = {
     'Write a six-word story',
     'Make a clay pinch pot',
     'Photograph textures',
+    'Fold a winter paper village',
+    'Make a spring flower crown',
+    'Paint a summer postcard',
+    'Make a fall leaf rubbing',
   ],
   Music: [
     'Learn a guitar chord',
@@ -300,6 +338,10 @@ const activityGroups: Record<string, string[]> = {
     'Learn a melody',
     'Map a favorite song',
     'Build a desk percussion kit',
+    'Make a Christmas playlist',
+    'Curate a spring cleaning playlist',
+    'Make a summer road-trip playlist',
+    'Build a fall evening playlist',
   ],
   'Nature & Outdoors': [
     'Watch sunrise',
@@ -327,6 +369,11 @@ const activityGroups: Record<string, string[]> = {
     'Make a tiny balcony garden plan',
     'Take a before-and-after plant photo',
     'Pick herbs for a simple meal',
+    'Plant a tomato seedling',
+    'Plan a spring garden bed',
+    'Take a summer sunset walk',
+    'Photograph fall colours',
+    'Spot winter birds',
   ],
   Food: [
     'Bake banana bread',
@@ -361,6 +408,12 @@ const activityGroups: Record<string, string[]> = {
     'Try a homemade sauce flight',
     'Build a picnic from five ingredients',
     'Make a dessert inspired by a season',
+    'Make a winter hot chocolate bar',
+    'Decorate a gingerbread cookie',
+    'Mix a spring lemonade',
+    'Make a summer fruit salad',
+    'Bake a fall apple crisp',
+    'Build a Halloween treat plate',
   ],
   Learning: [
     'Learn five phrases',
@@ -418,6 +471,10 @@ const activityGroups: Record<string, string[]> = {
     'Listen to Normal Gossip',
     'Listen to The Happiness Lab',
     'Listen to Pop Culture Happy Hour',
+    'Listen to a winter comfort episode',
+    'Make a spring tea ritual',
+    'Read outside on a summer afternoon',
+    'Watch a cosy fall film',
   ],
   Social: [
     'Host a board game hour',
@@ -495,6 +552,15 @@ const intermediateNames = new Set([
 const difficultyFor = (name: string) =>
   advancedNames.has(name) ? 'Advanced' : intermediateNames.has(name) ? 'Intermediate' : 'Beginner';
 
+const seasonalTagsFor = (name: string): SeasonalTag[] => {
+  const tags = new Set<SeasonalTag>();
+  if (/christmas|gingerbread|peppermint|winter|snow|holiday/i.test(name)) tags.add('christmas');
+  if (/spring|seed|flower crown|pollinator|lettuce|tomato|basil|herb|strawberr|onion|garden bed/i.test(name)) tags.add('spring');
+  if (/summer|sunset|berry|lemonade|fruit salad|road-trip|balcony garden/i.test(name)) tags.add('summer');
+  if (/fall|autumn|pumpkin|apple|halloween|leaf|cosy fall/i.test(name)) tags.add('fall');
+  return [...tags];
+};
+
 const buildSeeds = (prefix: 'hobby' | 'activity', groups: Record<string, string[]>) =>
   Object.entries(groups).flatMap(([category, names]) => {
     const profile = profiles[category];
@@ -505,6 +571,7 @@ const buildSeeds = (prefix: 'hobby' | 'activity', groups: Record<string, string[
       ...profile,
       difficulty: difficultyFor(name),
       tags: [...profile.tags, category.toLowerCase()],
+      seasons: seasonalTagsFor(name),
     }));
   });
 
