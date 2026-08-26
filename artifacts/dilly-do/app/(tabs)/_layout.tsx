@@ -20,6 +20,7 @@ function NativeTabLayout() {
         <Label>Home</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="plan"><Icon sf={{ default: 'calendar', selected: 'calendar' }} /><Label>Plan</Label></NativeTabs.Trigger>
+      <NativeTabs.Trigger name="tasks"><Icon sf={{ default: 'checklist', selected: 'checklist' }} /><Label>Tasks</Label></NativeTabs.Trigger>
       <NativeTabs.Trigger name="discover"><Icon sf={{ default: 'sparkles', selected: 'sparkles' }} /><Label>Discover</Label></NativeTabs.Trigger>
       <NativeTabs.Trigger name="create"><Icon sf={{ default: 'plus.circle', selected: 'plus.circle.fill' }} /><Label>Create</Label></NativeTabs.Trigger>
       <NativeTabs.Trigger name="journal"><Icon sf={{ default: 'book', selected: 'book.fill' }} /><Label>Journal</Label></NativeTabs.Trigger>
@@ -79,6 +80,7 @@ function ClassicTabLayout() {
         }}
       />
       <Tabs.Screen name="plan" options={{ title: 'Plan', tabBarIcon: ({ color }) => <Feather name="calendar" size={22} color={color} /> }} />
+      <Tabs.Screen name="tasks" options={{ title: 'Tasks', tabBarIcon: ({ color }) => <Feather name="check-square" size={22} color={color} /> }} />
       <Tabs.Screen name="discover" options={{ title: 'Discover', tabBarIcon: ({ color }) => <Feather name="compass" size={22} color={color} /> }} />
       <Tabs.Screen name="create" options={{ title: 'Create', tabBarIcon: ({ color }) => <Feather name="plus-circle" size={22} color={color} /> }} />
       <Tabs.Screen name="journal" options={{ title: 'Journal', tabBarIcon: ({ color }) => <Feather name="book-open" size={22} color={color} /> }} />
