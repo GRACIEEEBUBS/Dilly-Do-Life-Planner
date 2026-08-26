@@ -148,8 +148,175 @@ const materialsFor = (name: string): string[] => {
   if (value.includes('bulletin board')) return ['Bulletin board', 'Photos or notes', 'Push pins or clips', 'Paper', 'Optional border trim'];
   return ['A clear surface', 'Something to write with', 'Water'];
 };
-const makeHobby = (item: Omit<Hobby, 'image'>): Hobby => ({ ...item, image: catalogImageFor(item.name, item.category), materials: item.materials ?? materialsFor(item.name) });
-const makeActivity = (item: Omit<Activity, 'image'>): Activity => ({ ...item, image: catalogImageFor(item.name, item.category), materials: item.materials ?? materialsFor(item.name) });
+
+type Tutorial = { details: string; instructions: string[] };
+const tutorialFor = (name: string): Tutorial => {
+  const value = name.toLowerCase();
+  if (value.includes('pizza')) return {
+    details: 'Makes one 10–12 inch pizza. For a crisp base, place a tray, pizza stone, or steel in the oven while it heats. Use oven mitts and keep an eye on the cheese near the end.',
+    instructions: ['Place an oven rack in the upper-middle position and put your tray or stone inside.', 'Preheat to 475°F (245°C) for at least 30 minutes; a cold tray can make the base soft.', 'Stretch the dough on a lightly floured surface, leaving a slightly thicker rim.', 'Spread a thin layer of sauce, then add cheese and toppings without piling them too high.', 'Slide the pizza onto the hot tray or stone and bake for 10–15 minutes, until the crust is golden and the cheese is bubbling.', 'Rest for 3–5 minutes before slicing so the cheese sets and the steam can escape.', 'Let the oven and hot tray cool completely before cleaning.'],
+  };
+  if (value.includes('cookie')) return {
+    details: 'A reliable small-batch cookie method: room-temperature butter mixes more evenly, and a short chill helps cookies hold their shape.',
+    instructions: ['Heat the oven to 350°F (175°C) and line a baking tray with parchment.', 'Cream softened butter and sugar until lighter and fluffy, then mix in the egg and vanilla if using.', 'Whisk flour, baking soda, and a pinch of salt separately before adding them to the wet mixture.', 'Fold in chocolate chips just until no dry flour remains; do not overmix.', 'Scoop evenly spaced portions onto the tray and chill for 15–20 minutes if the dough feels very soft.', 'Bake for 9–12 minutes, until the edges are set and the centers still look slightly soft.', 'Cool on the tray for 5 minutes, then move to a rack and let the tray cool before the next batch.'],
+  };
+  if (value.includes('cinnamon')) return {
+    details: 'Soft cinnamon rolls need time for the dough to rise. The dough should feel soft and slightly tacky, not wet or stiff.',
+    instructions: ['Warm the milk or water until lukewarm, not hot, and mix with yeast and a little sugar.', 'Add flour, butter, egg if using, and salt; knead for 6–8 minutes until smooth.', 'Cover and let the dough rise in a warm place for 60–90 minutes, until doubled.', 'Roll into a rectangle, spread with soft butter, and sprinkle evenly with cinnamon and sugar.', 'Roll from the long side, cut into equal pieces, and place in a greased pan with space between them.', 'Cover and rise again for 30–45 minutes while the oven heats to 350°F (175°C).', 'Bake for 22–28 minutes until lightly golden, cool briefly, then add icing if desired.'],
+  };
+  if (value.includes('painted picture frame') || value.includes('picture frame')) return {
+    details: 'A simple way to paint a wooden frame without getting paint on the glass: remove the backing and glass first, then build color in thin coats.',
+    instructions: ['Remove the glass, backing, and hardware, and wipe dust from the frame.', 'Lightly sand rough areas and wipe away the dust; use painter’s tape on anything that cannot be removed.', 'Plan two or three colors on scrap paper before painting the frame.', 'Brush on a thin base coat, following the grain, and let it dry according to the paint label.', 'Add the pattern with a small brush or tape, using light coats instead of one thick coat.', 'Let the frame cure fully, usually 24 hours for handling, before putting the glass and photo back.', 'Clean brushes with the paint’s recommended cleaner and keep the finished frame away from moisture.'],
+  };
+  if (value.includes('mini painting') || value.includes('paint colorful')) return {
+    details: 'A low-pressure mini painting session: work from large shapes to small details and let each layer dry so colors stay clean.',
+    instructions: ['Protect the table, fill a water cup, and tape paper or canvas flat.', 'Choose three colors plus white, and mix a small test swatch before starting.', 'Sketch only the biggest shapes with a very light pencil line.', 'Paint the background first, then the main shapes, using thin even layers.', 'Wait 5–10 minutes between layers or until the surface is touch-dry.', 'Add a few confident details and highlights; stop before the piece feels crowded.', 'Leave it flat to dry overnight, then write the date and title on the back.'],
+  };
+  if (value.includes('draw') || value.includes('face')) return {
+    details: 'The goal is observation rather than a perfect portrait. Start with light construction lines and press harder only for the final marks.',
+    instructions: ['Choose a simple reference with clear light and shadow.', 'Draw an oval or loose shape first, then mark the center line and eye line lightly.', 'Place the eyes, nose, and mouth as simple shapes before adding details.', 'Check the spacing by holding the page at arm’s length or turning it upside down.', 'Build hair, clothing, and shadows with repeated light strokes instead of one dark line.', 'Erase construction lines gently and add a few intentional colors or textures.', 'Sign and date the page, then photograph it if you want to track progress.'],
+  };
+  if (value.includes('garden') || value.includes('plant')) return {
+    details: 'Choose a plant that fits the light you actually have. Good drainage and a simple care reminder are more useful than overwatering.',
+    instructions: ['Check the plant’s light needs and choose a spot with enough room to grow.', 'Cover the work surface and loosen the plant from its pot without pulling the leaves.', 'Use fresh potting mix and a pot with a drainage hole; keep the stem at its original soil level.', 'Press soil gently around the roots without packing it hard.', 'Water slowly until a little drains from the bottom, then empty the saucer.', 'Label the plant and write down the date, light, and next check-in.', 'Check soil moisture with a finger before watering again instead of following a rigid schedule.'],
+  };
+  if (value.includes('puzzle')) return {
+    details: 'Make puzzling easier by giving yourself a clear work zone. A tray lets you pause without losing the section you built.',
+    instructions: ['Clear a flat, well-lit surface and keep the box image nearby.', 'Turn every piece face-up and separate edge pieces from the middle.', 'Build the outside border first, checking the shape rather than forcing pieces.', 'Sort the remaining pieces by color, texture, or distinctive marks.', 'Work on one small section at a time and keep completed sections together.', 'If a piece needs force, set it aside; correct pieces should fit without bending.', 'Take a photo of your progress before packing it away in a bag or tray.'],
+  };
+  if (value.includes('bedazzl')) return {
+    details: 'Use a small washable or non-valuable item and craft glue made for the surface. Work over a tray so loose gems do not spread.',
+    instructions: ['Choose one small item and wipe it clean and dry.', 'Arrange gems on the surface before adding glue so the pattern is balanced.', 'Work in sections, placing tiny dots of glue rather than flooding the item.', 'Pick up gems with tweezers or a wax pencil and press each one gently into place.', 'Leave the decorated item flat and untouched for the full glue drying time.', 'Add a second layer only after the first is secure and not tacky.', 'Keep loose gems and glue away from children, pets, food, and eyes.'],
+  };
+  if (value.includes('sing')) return {
+    details: 'This is a gentle vocal session, not a test. Stop if your throat hurts, and keep water nearby rather than pushing for higher or louder notes.',
+    instructions: ['Stand or sit tall with relaxed shoulders and sip water.', 'Breathe in quietly for four counts and exhale on a soft “sss” for six counts.', 'Hum gently in a comfortable middle range for 2–3 minutes.', 'Sing simple five-note patterns on “mm” or “oo” without reaching for strain.', 'Choose one familiar song and mark the easiest chorus or verse.', 'Sing at a conversational volume, taking a breath before each phrase.', 'Cool down with a quiet hum and note which part felt comfortable.'],
+  };
+  if (value.includes('guitar')) return {
+    details: 'Short, consistent practice is kinder to your fingers than one long session. Use a tuner and slow the song down before adding speed.',
+    instructions: ['Tune each string with a tuner or tuning app before playing.', 'Warm up with slow open-string picking and relaxed finger stretches.', 'Choose one chord and place each finger close behind its fret.', 'Pick each string one at a time and correct any muted or buzzing note.', 'Practice changing between two chords slowly for five clean changes.', 'Play a familiar song at half speed with a metronome or backing track.', 'Stop when your fingertips feel sore rather than painful, and wipe down the strings.'],
+  };
+  if (value.includes('songwriting') || value.includes('write a song')) return {
+    details: 'A tiny song can start with one specific moment. Do not edit while generating; collect raw lines first, then choose the strongest ones.',
+    instructions: ['Set a 10-minute timer and write one honest sentence about today.', 'Add three sensory details: something you saw, heard, and felt.', 'Circle the words that have the strongest rhythm or image.', 'Write four lines that keep one repeated phrase or idea.', 'Speak the lines aloud and adjust only words that feel awkward to say.', 'Give the section a simple melody by humming three nearby notes.', 'Record a voice memo and save the date, even if it is only a first draft.'],
+  };
+  if (value.includes('bird')) return {
+    details: 'Bird watching works best when you stay still and listen. Never approach a nest or feed wildlife unless local guidance says it is safe.',
+    instructions: ['Choose a quiet, safe place and check the weather before leaving.', 'Bring a bird guide or identification app, a notebook, and binoculars if you have them.', 'Stand still for five minutes and listen before trying to identify anything.', 'Notice size, shape, color patches, movement, and the kind of call you hear.', 'Write the time, place, and one detail instead of guessing every species.', 'Take a photo only from a respectful distance and never disturb nests.', 'Look up your notes afterward and circle one bird to learn more about.'],
+  };
+  if (value.includes('soap')) return {
+    details: 'This beginner tutorial uses melt-and-pour soap, not lye. Follow the product label, use heat-safe tools, and keep fragrance away from eyes and irritated skin.',
+    instructions: ['Cover the surface and prepare a heat-safe jug, mold, base, and skin-safe fragrance.', 'Cut the soap base into small cubes so it melts evenly.', 'Microwave in 15–20 second bursts, stirring between bursts, until just melted; do not boil it.', 'Stir in fragrance or color at the label’s recommended amount and avoid splashing.', 'Pour slowly into the mold and pop surface bubbles with a light mist of rubbing alcohol only if the product instructions allow it.', 'Let the soap set undisturbed for 2–4 hours, or overnight for a firmer bar.', 'Unmold, wrap, label the ingredients, and wash tools before using the soap.'],
+  };
+  if (value.includes('picnic')) return {
+    details: 'Keep a picnic simple and food-safe: pack cold foods with an ice pack, wash produce, and do not leave perishable food in the heat.',
+    instructions: ['Check the weather and choose a shaded, clean, accessible spot.', 'Pack water, a blanket, hand sanitizer, napkins, and a small rubbish bag.', 'Prepare food in clean containers and keep dairy, meat, and cut fruit chilled.', 'Add one easy activity such as cards, conversation prompts, or a short walk.', 'Set the food out only when everyone is ready to eat.', 'Pack leftovers back into the cooler within two hours, or within one hour on a very hot day.', 'Leave the space cleaner than you found it and wash reusable items at home.'],
+  };
+  if (value.includes('hike')) return {
+    details: 'Choose a route that matches your experience and daylight. Tell someone where you are going, and turn back before you feel depleted.',
+    instructions: ['Check trail conditions, weather, daylight, and whether the route is open.', 'Tell someone your route and expected return time.', 'Wear shoes with grip and pack water, a snack, sun protection, and a charged phone.', 'Start slowly for the first 10 minutes and notice how your body feels.', 'Stay on the marked route, follow signs, and keep distance from wildlife.', 'Take breaks in shade and turn back if weather, pain, or fatigue changes.', 'Do a quick check for ticks, water, and safe arrival when you return.'],
+  };
+  if (value.includes('paddle')) return {
+    details: 'Keep beach paddle playful and low-pressure. Use an open area away from swimmers, roads, glass, and anything that could be hit.',
+    instructions: ['Choose a clear, level area and check local beach rules.', 'Warm up your shoulders and wrists with gentle circles.', 'Stand a comfortable distance apart and begin with underhand taps.', 'Aim for the partner’s center rather than hitting hard.', 'Take turns moving one small step at a time to keep the rally going.', 'Pause for water and sunscreen, especially in direct sun.', 'Pack the paddles and ball away from walkways when you finish.'],
+  };
+  if (value.includes('market')) return {
+    details: 'A farmers market visit can be about noticing, not buying everything. Set a budget and bring a reusable bag so the outing stays easy.',
+    instructions: ['Check opening hours and bring a reusable tote, water, and a small budget.', 'Walk one full lap before buying so you can compare produce and prices.', 'Ask vendors how to store or prepare anything unfamiliar.', 'Choose one seasonal item to take home and one thing you already know you enjoy.', 'Keep chilled or delicate foods shaded and take them home promptly.', 'Wash produce before eating and follow any vendor storage guidance.', 'Write down one ingredient you would like to use this week.'],
+  };
+  if (value.includes('thrift')) return {
+    details: 'A short wish list and a firm budget make thrifting feel creative rather than overwhelming. Inspect items before paying.',
+    instructions: ['Choose one category and set a maximum spend before entering.', 'Scan the rails or shelves once without grabbing everything.', 'Check seams, zippers, stains, odour, missing pieces, and care labels.', 'Ask yourself whether you would use the item this week, not only whether it is cheap.', 'Try on clothing safely or measure the item if a fitting room is unavailable.', 'Compare the total with your budget and leave it behind if it is not a clear yes.', 'Wash or clean the item appropriately before using it at home.'],
+  };
+  if (value.includes('room') || value.includes('corner')) return {
+    details: 'Style one small zone instead of reorganizing the whole room. Use what you already own and leave enough clear space for daily life.',
+    instructions: ['Choose one surface or corner and take a quick before photo.', 'Remove rubbish and items that clearly belong somewhere else.', 'Group what remains into keep here, move, donate, and decide later.', 'Choose one visual anchor, such as a lamp, print, plant, or favorite object.', 'Place the largest item first, then add only two or three supporting pieces.', 'Leave a useful amount of empty space so the corner stays easy to maintain.', 'Take an after photo and return the moved items to their homes.'],
+  };
+  if (value.includes('makeup')) return {
+    details: 'Use products you already tolerate and avoid sharing eye or lip products. Patch-test unfamiliar products and stop if your skin or eyes sting.',
+    instructions: ['Wash your hands, cleanse gently, and work in good light with a clean mirror.', 'Choose one feature to focus on instead of layering a full new routine.', 'Apply a small amount of base or moisturizer first if you use it.', 'Add one color gradually, checking the result in natural light if possible.', 'Use clean brushes or fingertips and avoid applying product to broken or irritated skin.', 'Take a photo if you want to remember the look, then remove makeup gently before bed.', 'Wash reusable tools and check product expiry dates before storing them.'],
+  };
+  if (value.includes('nail')) return {
+    details: 'A tidy manicure does not need complicated nail art. Keep polish off the surrounding skin and give each coat time to dry.',
+    instructions: ['Wash and dry your hands, then remove old polish without scraping.', 'File in one direction and keep the shape comfortable rather than cutting deeply.', 'Gently push back only loose cuticle skin; never cut live skin.', 'Apply a thin base coat and let it dry for a minute or two.', 'Add one or two thin color coats, waiting between coats to reduce smudges.', 'Seal the tip with a top coat and clean stray polish with a small brush.', 'Apply hand cream after everything is fully dry and stop if skin becomes irritated.'],
+  };
+  if (value.includes('slime')) return {
+    details: 'Use a labelled, kid-safe recipe or kit and keep slime away from mouths, eyes, fabrics, and pets. Wash hands before and after playing.',
+    instructions: ['Cover the table and gather the exact ingredients in the recipe or kit.', 'Measure carefully; adding extra activator too quickly can make slime hard and rubbery.', 'Mix the base ingredients slowly until the texture begins to pull away from the bowl.', 'Knead with clean hands for several minutes, adding tiny amounts of activator only if needed.', 'Stop when it stretches without tearing immediately and is not leaving wet residue.', 'Play on a clean surface and keep it away from carpets, hair, and clothing.', 'Store in a labelled airtight container and discard it if it smells unusual or grows mould.'],
+  };
+  if (value.includes('scrapbook')) return {
+    details: 'Build one page around one memory rather than trying to use every decoration. Test the layout before gluing so the page can still breathe.',
+    instructions: ['Choose one event, month, person, or feeling for the page theme.', 'Collect two to five photos, paper scraps, a title, and a few words.', 'Arrange everything without glue, leaving a margin and a little empty space.', 'Layer the largest paper and photos first, then add smaller pieces for texture.', 'Glue from the center outward and smooth each piece to avoid bubbles.', 'Write the date and a specific memory in your own handwriting.', 'Let the page dry flat, then store it in a sleeve or dry album.'],
+  };
+  if (value.includes('altoid') || /(^|\s)tin(s)?(\s|$)/.test(value)) return {
+    details: 'A clean empty tin can become a tiny sewing kit, first-aid reminder box, travel kit, or keepsake. Do not store food in a tin that held non-food craft materials.',
+    instructions: ['Wash the empty tin, remove sharp edges or labels, and let it dry completely.', 'Measure the lid and base, then make paper or fabric templates before cutting the final pieces.', 'Plan where the design, label, and any small compartments will go.', 'Apply a thin layer of suitable glue and smooth the covering from one edge to the other.', 'Let the outside dry fully before adding a second layer or trim.', 'Fill it with a small useful kit and keep tiny parts away from children or pets.', 'Label the contents and check the edges once more before carrying it around.'],
+  };
+  if (value.includes('sticker')) return {
+    details: 'Sticker paper works best with bold shapes and a small outline. Clear tape can protect designs, but test it on a scrap first.',
+    instructions: ['Choose sticker paper or paper plus a safe adhesive sheet and protect the table.', 'Sketch simple designs with a dark outline so they stay readable when small.', 'Color with markers or pencils and let wet ink dry completely.', 'Add a clear tape or laminate layer if the material allows it.', 'Cut around each design, leaving a narrow border and rounding sharp corners.', 'Test one sticker on a scrap surface before decorating anything important.', 'Store finished stickers flat with the backing protected from dust.'],
+  };
+  if (value.includes('tan') || value.includes('sunny')) return {
+    details: 'For outdoor sun time, protection comes first: broad-spectrum SPF 30+ is not optional, and tanning oil is not sunscreen. Shade, clothing, water, and shorter sessions reduce exposure; never tan through a sunburn.',
+    instructions: ['Check the UV index and choose a time with shade available; postpone if the heat or UV is high.', 'Apply broad-spectrum SPF 30+ to exposed skin before going out, following the product label.', 'Wear sunglasses, a hat, and protective clothing, and keep water and shade nearby.', 'Set a short timer and take regular shade breaks instead of staying out until skin changes color.', 'Reapply sunscreen as directed, especially after swimming, sweating, or towel drying.', 'Leave immediately if skin feels hot, painful, itchy, or red; do not try to “push through.”', 'Cool down, moisturize, and seek medical advice for blistering or a severe reaction.'],
+  };
+  if (value.includes('scrub')) return {
+    details: 'Simple body scrub recipe: mix 2 tablespoons of sugar with 1 tablespoon of a plain oil. This is for gentle body use only, not broken skin, the face, or freshly shaved areas.',
+    instructions: ['Wash a small bowl and jar, then dry them completely so water does not contaminate the mixture.', 'Mix 2 tablespoons of fine sugar with 1 tablespoon of coconut, olive, or another tolerated oil.', 'Add one drop of optional skin-safe fragrance only if the product is intended for skin.', 'Patch-test a small area and wait to check for irritation before wider use.', 'In the shower, apply a teaspoon to damp body skin and massage lightly for 10–15 seconds.', 'Rinse thoroughly, avoid slippery floors, and apply a plain moisturizer afterward.', 'Keep the jar sealed, use clean dry hands, and discard it if water, odour, or mould appears.'],
+  };
+  if (value.includes('self-care') || value.includes('self care') || value.includes('pause')) return {
+    details: 'Self-care is a small supportive action, not a productivity task. Choose one or two things that help you feel safer, calmer, cleaner, rested, or fed.',
+    instructions: ['Put your phone on a gentle focus mode and choose a comfortable place.', 'Drink water and check whether you need food, rest, warmth, or fresh air first.', 'Choose one care action, such as washing your face, moisturizing, stretching, or changing clothes.', 'Add one calming input: quiet music, a book, a warm drink, or a few slow breaths.', 'Set a realistic stopping point so the ritual does not become another obligation.', 'Notice one change in your body or mood without judging it.', 'Put supplies away and choose the next kind thing you need, even if it is sleep.'],
+  };
+  if (value.includes('read')) return {
+    details: 'A reading session can be one chapter, ten pages, or five minutes. Pick a book that suits your energy rather than forcing yourself through the “right” book.',
+    instructions: ['Choose a comfortable, well-lit spot and silence notifications if you can.', 'Set a small goal: five pages, one chapter, or 20 minutes.', 'Keep a bookmark and water nearby so you do not need to keep getting up.', 'If your attention wanders, reread the last paragraph and continue without self-criticism.', 'Mark one line, image, or question that stays with you.', 'Pause at a natural break and write one sentence about what you read.', 'Return the book to a dry, safe place and decide whether you want to continue tomorrow.'],
+  };
+  if (value.includes('gym') || value.includes('workout')) return {
+    details: 'Keep this session familiar and adjustable. Warm up, use a weight you can control, rest between sets, and stop for sharp pain, dizziness, or unusual shortness of breath.',
+    instructions: ['Bring water, a towel, comfortable shoes, and any required gym access details.', 'Warm up for 5–10 minutes with easy walking, cycling, or mobility movements.', 'Choose two or three familiar exercises, such as a push, pull, squat, hinge, or easy cardio.', 'Start with a light set to check your range of motion and technique.', 'Complete 2–3 comfortable sets with 60–120 seconds of rest, keeping one or two repetitions in reserve.', 'Cool down with easy movement and gentle breathing rather than forcing stretches.', 'Drink water, note what you completed, and give sore muscles recovery time.'],
+  };
+  if (value.includes('yoga')) return {
+    details: 'Use a stable, comfortable surface and choose a beginner-friendly flow. Move within a pain-free range; yoga should not require forcing a joint or holding your breath.',
+    instructions: ['Clear the floor, place the mat away from sharp edges, and keep water nearby.', 'Begin seated or standing with five slow breaths and relaxed shoulders.', 'Warm up with gentle neck, shoulder, wrist, and ankle movements.', 'Move through familiar poses slowly, using a wall, cushion, or block for support.', 'Hold each pose for 3–5 comfortable breaths and keep the breath steady.', 'Rest in child’s pose, seated, or lying down whenever you need to pause.', 'Finish with one minute of stillness and notice how your body feels before standing.'],
+  };
+  if (value.includes('journal')) return {
+    details: 'Journaling does not need polished writing. Use a timer and write honestly; you can keep the page private, tear it up, or return to it later.',
+    instructions: ['Choose a quiet spot, open to a fresh page, and write the date.', 'Start with one prompt: “Right now I notice…”, “I need…”, or “Today I want…”.', 'Write continuously for five to ten minutes without fixing grammar or making it sound impressive.', 'Name one fact, one feeling, and one small need separately.', 'Underline one sentence that feels useful or true, without trying to solve everything.', 'Close with one doable next step or one thing you can release for tonight.', 'Store the journal somewhere private and stop when the timer ends.'],
+  };
+  if (value.includes('pillow') || value.includes('sew a')) return {
+    details: 'A beginner envelope pillow cover avoids a zipper and can be sewn by hand or machine. If using a needle, work slowly and keep pins contained.',
+    instructions: ['Choose washable medium-weight fabric and measure the cushion insert.', 'Cut one front piece the same size as the insert and two back pieces with overlapping flaps.', 'Finish the raw edges of the back pieces by folding and pressing a small hem.', 'Place the front and back pieces right-side together, with the finished hems overlapping.', 'Pin or clip the edges, sew around all four sides, and backstitch at the beginning and end.', 'Trim bulky corners, turn the cover right-side out, and push corners gently with a blunt tool.', 'Insert the cushion, close the flaps, and keep pins, needles, and loose thread off the floor.'],
+  };
+  if (value.includes('name flag') || value.includes('felt flag')) return {
+    details: 'Felt name flags are easiest when the letters are planned on paper first. Fabric glue is beginner-friendly; stitching can make the finished flag more durable.',
+    instructions: ['Write the name on paper and cut paper letter templates that fit the flag.', 'Cut the flag shape from felt, leaving extra room for trim and a hanging loop.', 'Arrange the letters and take a photo before gluing.', 'Trace or cut the letters from contrasting felt, keeping the shapes simple.', 'Attach letters and trim with fabric glue or small supervised stitches.', 'Let glue cure fully on a flat surface according to its label.', 'Add ribbon or a dowel sleeve, then check that every edge is secure before hanging.'],
+  };
+  if (value.includes('bookmark')) return {
+    details: 'A sturdy bookmark is a small rectangle of cardstock with a reinforced top. Let ink dry before adding tape so it does not smear.',
+    instructions: ['Cut cardstock to about 2 by 6 inches, or choose a size that fits your book.', 'Round the corners with scissors so they do not catch on pages.', 'Plan a title, quote, pattern, or color palette before decorating.', 'Add the design in layers, allowing markers or paint to dry between layers.', 'Cover both sides with clear tape or laminate if you want extra durability.', 'Punch a hole near the top and tie ribbon or yarn without making a bulky knot.', 'Test it in a book and trim any edge that catches on the pages.'],
+  };
+  if (value.includes('squish')) return {
+    details: 'Paper squishies are a sealed paper craft, not a food item. Use soft clean stuffing, make rounded edges, and keep tape and small pieces away from young children and pets.',
+    instructions: ['Choose a simple shape and draw two matching outlines with a clear dark border.', 'Color both sides before cutting so the paper stays flat and clean.', 'Cut around the shapes, leaving a small margin outside the outline.', 'Tape the edges together in short overlapping strips, leaving one small opening.', 'Add soft stuffing or clean scrap paper until the shape is gently full, not stretched.', 'Seal the opening with several overlapping tape strips and press down the edges.', 'Check for sharp corners or loose tape before squeezing, and discard it if it tears.'],
+  };
+  if (value.includes('bulletin board')) return {
+    details: 'A bulletin board works best when it mixes useful reminders with a few joyful things. Leave open space so it can keep changing.',
+    instructions: ['Choose a board location away from heat, moisture, and a busy walkway.', 'Gather photos, notes, calendar pieces, clips, pins, and an optional border.', 'Lay everything on the floor first and group items by purpose or color.', 'Place the largest memory or heading first, then balance smaller pieces around it.', 'Secure paper with push pins or clips; avoid overloading one area.', 'Add a small “next” space for current reminders and a “memory” space for keepsakes.', 'Check the board monthly, remove outdated notes, and recycle anything no longer useful.'],
+  };
+  return {
+    details: 'Keep this activity simple, safe, and sized to the time you have. Gather what you need first, then take a short break before deciding whether to continue.',
+    instructions: ['Choose a clear surface and gather the listed materials.', 'Set a short timer and begin with the smallest visible step.', 'Work slowly enough to notice mistakes before they become difficult to fix.', 'Pause halfway to tidy the space and check how the activity feels.', 'Finish one small section rather than starting several unfinished sections.', 'Clean tools and return unused materials to storage.', 'Write down what you would change or repeat next time.'],
+  };
+};
+const makeHobby = (item: Omit<Hobby, 'image'>): Hobby => {
+  const tutorial = tutorialFor(item.name);
+  return { ...item, image: catalogImageFor(item.name, item.category), materials: materialsFor(item.name), details: item.details ?? tutorial.details, instructions: tutorial.instructions };
+};
+const makeActivity = (item: Omit<Activity, 'image'>): Activity => {
+  const tutorial = tutorialFor(item.name);
+  return { ...item, image: catalogImageFor(item.name, item.category), materials: materialsFor(item.name), details: item.details ?? tutorial.details, instructions: tutorial.instructions };
+};
 
 // Only show ideas with a matching user-provided image. New catalog content stays
 // intentionally small until the user supplies the next set of references.
