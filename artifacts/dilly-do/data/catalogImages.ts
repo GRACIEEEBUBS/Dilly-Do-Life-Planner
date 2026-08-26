@@ -6,7 +6,7 @@ const images = {
   'face-drawing': require('../assets/images/catalog/user/IMG_1394_1787740041450.jpeg'),
   food: require('../assets/images/catalog/user/IMG_1381_1787723260336.jpeg'),
   cookies: require('../assets/images/catalog/user/IMG_1393_1787740041450.jpeg'),
-  scrapbook: require('../assets/images/catalog/user/IMG_1392_1787740041450.jpeg'),
+  scrapbook: require('../assets/images/catalog/user/IMG_1392_1787747614944.jpeg'),
   painting: require('../assets/images/catalog/user/IMG_1400_1787740013072.jpeg'),
   guitar: require('../assets/images/catalog/user/IMG_1406_1787740002407.jpeg'),
   singing: require('../assets/images/catalog/user/IMG_1407_1787740002406.jpeg'),
@@ -38,10 +38,38 @@ const images = {
   bookmarks: require('../assets/images/catalog/user/IMG_1452_1787741810292.jpeg'),
   squishies: require('../assets/images/catalog/user/IMG_1456_1787741971759.jpeg'),
   bulletin: require('../assets/images/catalog/user/IMG_1457_1787742060581.jpeg'),
+  piano: require('../assets/images/catalog/user/IMG_1474_1787747489545.jpeg'),
+  chess: require('../assets/images/catalog/user/IMG_1475_1787747489545.jpeg'),
+  vlogging: require('../assets/images/catalog/user/IMG_1476_1787747489545.jpeg'),
+  story: require('../assets/images/catalog/user/IMG_1477_1787747489545.jpeg'),
+  donate: require('../assets/images/catalog/user/IMG_1478_1787747489546.jpeg'),
+  organize: require('../assets/images/catalog/user/IMG_1479_1787747489546.jpeg'),
+  oats: require('../assets/images/catalog/user/IMG_1481_1787747489546.jpeg'),
+  posters: require('../assets/images/catalog/user/IMG_1482_1787747489546.jpeg'),
+  fan: require('../assets/images/catalog/user/IMG_1437_1787747572702.jpeg'),
+  colouring: require('../assets/images/catalog/user/IMG_1418_1787747572703.jpeg'),
+  knitting: require('../assets/images/catalog/user/IMG_1414_1787747572703.jpeg'),
+  calendar: require('../assets/images/catalog/user/IMG_1413_1787747572703.jpeg'),
+  sewing: require('../assets/images/catalog/user/IMG_1403_1787747572703.jpeg'),
+  calligraphy: require('../assets/images/catalog/user/IMG_1398_1787747614944.jpeg'),
 } as const;
 
 export function catalogImageFor(name: string, _category = ''): ImageSourcePropType | undefined {
   const value = name.toLowerCase();
+  if (value.includes('piano')) return images.piano;
+  if (value.includes('chess')) return images.chess;
+  if (value.includes('vlog')) return images.vlogging;
+  if (value.includes('story')) return images.story;
+  if (value.includes('donat')) return images.donate;
+  if (value.includes('organis') || value.includes('organiz')) return images.organize;
+  if (value.includes('oat')) return images.oats;
+  if (value.includes('poster')) return images.posters;
+  if (value.includes('fan paint')) return images.fan;
+  if (value.includes('colour') || value.includes('coloring')) return images.colouring;
+  if (value.includes('knit')) return images.knitting;
+  if (value.includes('calendar') || value.includes('calander')) return images.calendar;
+  if (value.includes('sew')) return images.sewing;
+  if (value.includes('calligraph')) return images.calligraphy;
   if (value.includes('bedazzl')) return images.bedazzling;
   if (value.includes('bird') || value.includes('nature journal')) return images.birds;
   if (value.includes('pizza')) return images.food;
