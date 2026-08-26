@@ -110,6 +110,10 @@ const starter: State = {
 
 const materialsFor = (name: string): string[] => {
   const value = name.toLowerCase();
+  if (value.includes('time capsule')) return ['Sturdy box or container', 'Paper and pens', 'A few meaningful keepsakes', 'Labels or date card', 'Tape or ribbon'];
+  if (value.includes('crossword')) return ['Crossword book or printable', 'Pencil or erasable pen', 'Quiet place', 'Dictionary (optional)'];
+  if (value.includes('rock paint') || value.includes('paint a rock')) return ['Clean, dry smooth rocks', 'Acrylic paint', 'Small brushes', 'Water cup', 'Paper towel', 'Outdoor sealant (optional)'];
+  if (value.includes('tie dye') || value.includes('tie-dye')) return ['Washable cotton item', 'Fabric dye', 'Rubber bands', 'Gloves', 'Plastic covering', 'Rinse water'];
   if (value.includes('berry')) return ['Basket or shallow container', 'Sun protection', 'Water', 'Comfortable shoes', 'A way to check which berries are ripe'];
   if (value.includes('rock climb') || value.includes('climbing')) return ['Climbing gym or supervised climbing area', 'Harness and climbing shoes', 'Belay equipment from the facility', 'Water', 'Qualified instructor or experienced belayer'];
   if (value.includes('design clothing') || value.includes('clothing design')) return ['Sketchbook or fashion templates', 'Pencil and eraser', 'Colored pencils or markers', 'Ruler', 'Fabric swatches (optional)'];
@@ -333,6 +337,18 @@ const tutorialFor = (name: string): Tutorial => {
     details: 'Indoor climbing should happen at a supervised facility with properly fitted equipment. A qualified instructor or trained belayer must handle safety systems; never climb or belay alone.',
     instructions: ['Book an induction or beginner lesson and tell the instructor that you are new.', 'Check the harness fit, climbing shoes, and facility rules with staff before climbing.', 'Warm up your hands, shoulders, and legs with gentle movement.', 'Start on an easy route and use your legs more than pulling hard with your arms.', 'Climb only while the safety system is actively managed by trained staff or a qualified belayer.', 'Come down when you feel tired, shaky, or uncomfortable, and rest between attempts.', 'Return equipment as instructed and report any damaged gear or unsafe condition immediately.'],
   };
+  if (value.includes('rock paint') || value.includes('paint a rock')) return {
+    details: 'Rock painting is a simple way to make a tiny piece of art. Use clean, dry stones, work in a ventilated space, and seal them only with a product suitable for the surface.',
+    instructions: ['Choose smooth, clean, dry rocks and cover the work surface.', 'Sketch a simple pattern, character, landscape, or kind message in pencil.', 'Paint the base color first and let it dry before adding smaller details.', 'Use a fine brush for outlines and keep a cup of water nearby for rinsing.', 'Let the paint dry fully, then add a suitable outdoor sealant only if you need one.', 'Do not leave painted rocks where they could block paths, harm wildlife, or be mistaken for official signs.', 'Wash brushes and hands, and store leftover paint safely.'],
+  };
+  if (value.includes('time capsule')) return {
+    details: 'A time capsule is a small snapshot of now. Choose items that are safe to store, avoid private information you would not want found later, and write a clear opening date.',
+    instructions: ['Choose a future opening date and write it clearly on the container.', 'Gather a few small, meaningful items such as a note, drawing, photo copy, or current favorite list.', 'Add a letter describing an ordinary day, what you are learning, and what you hope to remember.', 'Leave out food, liquids, batteries, confidential information, and anything that could spoil or damage other items.', 'Pack everything in a dry, sealed container and add your name or a safe contact only if appropriate.', 'Store it somewhere protected from heat, moisture, pests, and accidental disposal.', 'Put the opening date in your calendar, then leave the capsule alone until that day.'],
+  };
+  if (value.includes('tie dye') || value.includes('tie-dye')) return {
+    details: 'Tie-dye works best on clean, damp natural-fiber fabric. Protect the surface, wear gloves, and follow the dye label for mixing, rinsing, and disposal.',
+    instructions: ['Wash the cotton item without fabric softener and dampen it before folding.', 'Cover the work area, put on gloves, and gather dye, bands, and a separate rinse space.', 'Fold, twist, or scrunch the fabric, then secure the shape with rubber bands.', 'Apply dye in sections without flooding the fabric; keep colors from spreading more than you want.', 'Seal the item in a bag or container for the label’s recommended setting time.', 'Rinse in cool water until it runs mostly clear, then remove the bands and wash separately.', 'Clean the area according to the dye instructions and wash hands after removing gloves.'],
+  };
   return {
     details: 'Keep this activity simple, safe, and sized to the time you have. Gather what you need first, then take a short break before deciding whether to continue.',
     instructions: ['Choose a clear surface and gather the listed materials.', 'Set a short timer and begin with the smallest visible step.', 'Work slowly enough to notice mistakes before they become difficult to fix.', 'Pause halfway to tidy the space and check how the activity feels.', 'Finish one small section rather than starting several unfinished sections.', 'Clean tools and return unused materials to storage.', 'Write down what you would change or repeat next time.'],
@@ -407,6 +423,10 @@ const curatedHobbies: Hobby[] = [
    makeHobby({ id: 'design-clothing', name: 'Design clothing', reason: 'Sketch outfits, experiment with shapes, and turn a clothing idea into a small collection.', difficulty: 'Easy', time: '30–90 min', cost: 'Free', icon: 'shirt-outline', tags: ['creative', 'indoor', 'fashion'], indoor: true, group: false }),
    makeHobby({ id: 'first-aid-kit', name: 'Learn first aid and make a kit', reason: 'Build practical confidence with a recognized lesson and an organized household first-aid kit.', difficulty: 'Medium', time: '45–90 min', cost: 'Under $20', icon: 'medkit-outline', tags: ['learning', 'practical', 'indoor'], indoor: true, group: false }),
    makeHobby({ id: 'colour-by-number', name: 'Colour by number', reason: 'Follow a numbered palette through a detailed page and enjoy a calm, guided finish.', difficulty: 'Easy', time: '30–90 min', cost: 'Under $20', icon: 'color-palette-outline', tags: ['creative', 'indoor', 'calm'], indoor: true, group: false }),
+   makeHobby({ id: 'time-capsule', name: 'Make a time capsule', reason: 'Collect a few safe, meaningful pieces of today and choose a future date to open them.', difficulty: 'Easy', time: '30–60 min', cost: 'Under $10', icon: 'archive-outline', tags: ['creative', 'indoor', 'memories'], indoor: true, group: false }),
+   makeHobby({ id: 'crosswords', name: 'Crosswords', reason: 'Settle into a word puzzle and let one clue at a time become a satisfying little challenge.', difficulty: 'Medium', time: '20–60 min', cost: 'Under $10', icon: 'newspaper-outline', tags: ['learning', 'indoor', 'calm'], indoor: true, group: false }),
+   makeHobby({ id: 'rock-painting', name: 'Rock painting', reason: 'Turn a smooth stone into a tiny painted character, pattern, or kind message.', difficulty: 'Easy', time: '30–60 min', cost: 'Under $10', icon: 'color-palette-outline', tags: ['creative', 'indoor', 'making'], indoor: true, group: false }),
+   makeHobby({ id: 'tie-dye', name: 'Tie-dye', reason: 'Give a cotton item a bright, one-of-a-kind pattern with folds, bands, and color.', difficulty: 'Medium', time: '60–90 min', cost: 'Under $20', icon: 'shirt-outline', tags: ['creative', 'indoor', 'making'], indoor: true, group: false }),
 ];
 
 const curatedActivities: Activity[] = [
@@ -467,6 +487,10 @@ const curatedActivities: Activity[] = [
    makeActivity({ id: 'design-an-outfit', name: 'Design clothing', description: 'Sketch outfits, experiment with shapes, and turn a clothing idea into a small collection.', category: 'Creative', time: '30–90 min', cost: 'Free', indoor: true, group: false, icon: 'shirt-outline' }),
    makeActivity({ id: 'learn-first-aid-and-make-a-kit', name: 'Learn first aid and make a kit', description: 'Build practical confidence with a recognized lesson and an organized household first-aid kit.', category: 'Learning', time: '45–90 min', cost: 'Under $20', indoor: true, group: false, icon: 'medkit-outline' }),
    makeActivity({ id: 'colour-by-number-page', name: 'Colour by number', description: 'Follow a numbered palette through a detailed page and enjoy a calm, guided finish.', category: 'Creative', time: '30–90 min', cost: 'Under $20', indoor: true, group: false, icon: 'color-palette-outline' }),
+   makeActivity({ id: 'make-a-time-capsule', name: 'Make a time capsule', description: 'Collect a few safe, meaningful pieces of today and choose a future date to open them.', category: 'Creative', time: '30–60 min', cost: 'Under $10', indoor: true, group: false, icon: 'archive-outline' }),
+   makeActivity({ id: 'do-a-crossword', name: 'Do a crossword', description: 'Settle into a word puzzle and let one clue at a time become a satisfying little challenge.', category: 'Learning', time: '20–60 min', cost: 'Under $10', indoor: true, group: false, icon: 'newspaper-outline' }),
+   makeActivity({ id: 'paint-a-rock', name: 'Paint a rock', description: 'Turn a smooth stone into a tiny painted character, pattern, or kind message.', category: 'Creative', time: '30–60 min', cost: 'Under $10', indoor: true, group: false, icon: 'color-palette-outline' }),
+   makeActivity({ id: 'tie-dye-an-item', name: 'Tie-dye an item', description: 'Give a cotton item a bright, one-of-a-kind pattern with folds, bands, and color.', category: 'Creative', time: '60–90 min', cost: 'Under $20', indoor: true, group: false, icon: 'shirt-outline' }),
 ];
 
 type ContextValue = State & {

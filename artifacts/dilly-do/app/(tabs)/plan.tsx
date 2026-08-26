@@ -33,7 +33,7 @@ function emptyDraft(date: string): Draft {
 export default function Plan() {
   const colors = useColors();
   const params = useLocalSearchParams<{ date?: string }>();
-  const { tasks, today, addTask, updateTask, toggleTask, deleteTask, duplicateTask, scheduleTaskReminder, cancelTaskReminder } = useDillyDo();
+  const { tasks, today, addTask, updateTask, toggleTask, deleteTask, duplicateTask, scheduleTaskReminder, cancelTaskReminder, notificationSupported } = useDillyDo();
   const [mode, setMode] = useState<ViewMode>('day');
   const requestedDate = typeof params.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(params.date) ? params.date : today;
   const [selectedDate, setSelectedDate] = useState(requestedDate);
@@ -111,10 +111,10 @@ export default function Plan() {
       const updated = { ...editing, ...clean };
       if (editing.notificationId) await cancelTaskReminder(editing);
       updateTask(editing.id, clean);
-      if (updated.reminder) await scheduleTaskReminder(updated);
+      if (updated.reminder && !(await scheduleTaskReminder(updated))) explainReminderFailure();
     } else {
       const taskId = addTask(clean);
-      if (clean.reminder) await scheduleTaskReminder({ ...clean, id: taskId });
+      if (clean.reminder && !(await scheduleTaskReminder({ ...clean, id: taskId }))) explainReminderFailure();
     }
     setSelectedDate(clean.date);
     setModal(false);
@@ -130,6 +130,7 @@ export default function Plan() {
   };
 
   const confirmDelete = (task: Task) => confirmAction('Delete task?', `"${task.title}" will be removed from your plan.`, () => removeTask(task));
+  const explainReminderFailure = () => Alert.alert('Reminder not scheduled', notificationSupported ? 'Choose a valid future start time and allow notifications when prompted.' : 'Task reminders need the Dilly Do app on an iPhone or Android device.');
 
   const changeMonth = (amount: number) => {
     const current = fromDateKey(selectedDate);

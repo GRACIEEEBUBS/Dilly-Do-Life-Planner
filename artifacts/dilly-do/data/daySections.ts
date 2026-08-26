@@ -14,7 +14,7 @@ export const daySections: Array<{ key: DaySection; title: string; subtitle: stri
 
 export function daySectionFor(item: SectionableIdea): DaySection {
   const text = `${item.name} ${item.category ?? ''} ${(item.tags ?? []).join(' ')}`.toLowerCase();
-  if (/(journal|read|puzzle|self-care|self care|makeup|nail|scrub|sing|song|guitar|piano|knit|calligraph|colour by number|color by number|relax|reflection|calm|room styling|story)/.test(text)) return 'evening';
+  if (/(journal|read|puzzle|crossword|self-care|self care|makeup|nail|scrub|sing|song|guitar|piano|knit|calligraph|colour by number|color by number|time capsule|relax|reflection|calm|room styling|story)/.test(text)) return 'evening';
   if (/(gym|workout|yoga|hike|hiking|garden|bird|market|picnic|paddle|berry|climb|sunny|tanning|movement|wellness|outdoor|nature|oat)/.test(text)) return 'morning';
   return 'extra';
 }

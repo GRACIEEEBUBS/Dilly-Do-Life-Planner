@@ -57,10 +57,18 @@ const images = {
   clothingDesign: require('../assets/images/catalog/user/IMG_1485_1787748257138.jpeg'),
   firstAid: require('../assets/images/catalog/user/IMG_1486_1787748257139.jpeg'),
   colourByNumber: require('../assets/images/catalog/user/IMG_1487_1787748257139.jpeg'),
+  timeCapsule: require('../assets/images/catalog/user/IMG_1491_1787749581455.jpeg'),
+  crosswords: require('../assets/images/catalog/user/IMG_1490_1787749581455.jpeg'),
+  rockPainting: require('../assets/images/catalog/user/IMG_1489_1787749581455.jpeg'),
+  tieDye: require('../assets/images/catalog/user/IMG_1488_1787749581455.jpeg'),
 } as const;
 
 export function catalogImageFor(name: string, _category = ''): ImageSourcePropType | undefined {
   const value = name.toLowerCase();
+  if (value.includes('time capsule')) return images.timeCapsule;
+  if (value.includes('crossword')) return images.crosswords;
+  if (value.includes('rock paint') || value.includes('paint a rock')) return images.rockPainting;
+  if (value.includes('tie dye') || value.includes('tie-dye')) return images.tieDye;
   if (value.includes('berry')) return images.berries;
   if (value.includes('rock climb') || value.includes('climbing')) return images.rockClimbing;
   if (value.includes('design clothing') || value.includes('clothing design')) return images.clothingDesign;
