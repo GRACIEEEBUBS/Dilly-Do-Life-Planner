@@ -1,0 +1,413 @@
+Dilly Do — IMPORTANT PROJECTS + FULL PRE-PUBLISHING AUDIT
+
+1. ADD AN “IMPORTANT PROJECTS” FEATURE
+
+Add a prominent “Important Projects” button/section to the app.
+
+The purpose is for users to save activities, hobbies, challenges, or other things they are currently working on and mark them as their top priorities.
+
+Important Projects screen
+
+Create a dedicated screen called Important Projects.
+
+Users should be able to:
+
+* Add any hobby, activity, project, or challenge to Important Projects.
+* Give the project a custom name.
+* Add a short description.
+* Set a priority level.
+* Mark a project as completed.
+* Remove a project from Important Projects.
+* Reorder projects so their most important projects appear first.
+* See their projects in a beautiful, clean card layout.
+* Open a project and view its full details.
+* Keep their Important Projects saved when they close and reopen the app.
+
+Priority system
+
+Allow users to organize projects by priority:
+
+TOP PRIORITY
+HIGH PRIORITY
+NORMAL
+
+Make the priority visually obvious but still minimal and aesthetic.
+
+Do NOT make the screen look like a boring productivity/business dashboard. It should match the existing Dilly Do aesthetic.
+
+Project cards
+
+Each project card should include:
+
+* Project/activity image where available
+* Project name
+* Short description
+* Priority
+* Progress/completion status
+* A clear button to mark it complete
+* An option to edit
+* An option to remove it
+
+Use smooth animations and subtle interactions.
+
+Do not use unnecessary emojis.
+
+Important Projects button
+
+Make the Important Projects button easy to find from the main navigation/home screen.
+
+It should feel like an important part of the app, but do not overcrowd the home screen.
+
+Make sure the button actually works and leads to the correct screen.
+
+⸻
+
+2. FULL APP FUNCTIONALITY AUDIT BEFORE PUBLISHING
+
+Before considering the app finished, thoroughly inspect the ENTIRE app.
+
+Do not just check the homepage.
+
+Go through every screen, button, menu, card, activity, hobby, setting, navigation item, image, and interactive feature.
+
+Navigation
+
+* Every navigation button works.
+* Every screen can actually be opened.
+* Back buttons work correctly.
+* Navigation never leads to a blank screen.
+* There are no dead-end screens.
+* There are no buttons that appear clickable but do nothing.
+* Bottom navigation works consistently.
+* The correct screen is highlighted when selected.
+* Navigation works after refreshing/reopening the app.
+
+Buttons
+
+Check EVERY button individually.
+
+* No fake buttons.
+* No dead buttons.
+* No placeholder buttons.
+* No buttons that cause errors.
+* No buttons that lead to missing pages.
+* No duplicate buttons that do the exact same unnecessary thing.
+* Buttons have clear labels.
+* Buttons have appropriate hover/pressed states.
+* Buttons work on both touch and desktop interactions where applicable.
+
+Activities and hobbies
+
+Because Dilly Do is built around activities and hobbies:
+
+* Every activity opens correctly.
+* Every hobby opens correctly.
+* Every activity has the correct name.
+* Every hobby has the correct name.
+* Every activity has an accurate description.
+* Every hobby has an accurate description.
+* The information actually matches the activity/hobby.
+* No repeated descriptions unless genuinely appropriate.
+* No placeholder text.
+* No “Lorem ipsum.”
+* No incorrect categories.
+* No broken activity cards.
+* No empty activity pages.
+* Search/filtering works if included.
+* Favorites/saving works if included.
+* Important Projects works with activities and hobbies.
+
+Images
+
+Audit EVERY image in the app.
+
+* Every activity has an image where intended.
+* Every hobby has an image where intended.
+* Images actually represent the activity/hobby.
+* Images are aesthetically pleasing.
+* Images are high quality.
+* No blurry images.
+* No stretched images.
+* No awkward cropping.
+* No broken image icons.
+* No random stock images that don’t match the activity.
+* No duplicate images everywhere unless intentionally used.
+* Images have consistent sizing and presentation.
+* Images fit the overall Dilly Do aesthetic.
+* Make sure image loading failures have a graceful fallback.
+
+Do NOT replace good existing images just for the sake of changing them.
+
+Seasonal themes
+
+Check all seasonal themes and make sure they actually work.
+
+Include the intended themes such as:
+
+* Autumn/Fall
+* Winter
+* Christmas
+* Spring
+* Easter
+* Summer
+
+Check that:
+
+* Themes actually change when they should.
+* Themes don’t break the layout.
+* Text remains readable.
+* Images remain properly displayed.
+* Animations remain functional.
+* Seasonal decorations do not cover buttons.
+* The app still feels minimal rather than cluttered.
+* The theme does not permanently affect unrelated screens.
+
+Animations
+
+Audit all animations.
+
+* Animated bubbles work.
+* Transitions work.
+* Animations don’t freeze.
+* Animations don’t cause the page to become laggy.
+* Animations don’t cover important text.
+* Animations don’t interfere with buttons.
+* Animations are subtle and polished.
+* There are no accidental flashing effects.
+
+⸻
+
+3. DESIGN AUDIT
+
+The entire app should feel like ONE cohesive product.
+
+Check:
+
+* Typography is consistent.
+* Font sizes are consistent.
+* Heading hierarchy is clear.
+* Spacing is consistent.
+* Buttons have consistent styling.
+* Cards have consistent styling.
+* Border radius is consistent.
+* Images have consistent presentation.
+* Colors are consistent.
+* Backgrounds are consistent.
+* No random design styles appear on individual screens.
+* No screen looks unfinished.
+* No screen looks like a generic AI-generated template.
+* The app remains minimal but visually interesting.
+* The personality of Dilly Do is present throughout the app.
+* Do NOT add unnecessary emojis.
+* Do NOT make it look childish.
+* Do NOT make it look like a corporate productivity app.
+
+The aesthetic should feel intentional, playful, clean, creative, and polished.
+
+⸻
+
+4. RESPONSIVE DESIGN
+
+Test the app at different screen sizes.
+
+Check:
+
+* iPhone-sized screen
+* iPad-sized screen
+* Desktop-sized screen
+
+Make sure:
+
+* Nothing gets cut off.
+* Text doesn’t overlap.
+* Buttons remain accessible.
+* Images scale correctly.
+* Cards resize correctly.
+* Navigation remains usable.
+* No horizontal scrolling unless intentionally designed.
+* Modals fit the screen.
+* Important Projects works properly on every screen size.
+
+⸻
+
+5. USER EXPERIENCE
+
+Pretend you are a completely new user.
+
+Start from the beginning and ask:
+
+“Would I understand what this app does within a few seconds?”
+
+Check:
+
+* The purpose of Dilly Do is immediately clear.
+* Users can easily discover hobbies.
+* Users can easily discover activities.
+* Users can easily save things.
+* Users can easily create Important Projects.
+* Users know what to do next.
+* There are no confusing menus.
+* There are no unnecessary steps.
+* There are no confusing labels.
+* Error messages are understandable.
+* Empty states are designed instead of showing blank screens.
+
+⸻
+
+6. DATA + SAVING
+
+Make sure user actions actually persist.
+
+Test:
+
+* Add an Important Project.
+* Close the app.
+* Reopen it.
+* Confirm the project still exists.
+* Change its priority.
+* Confirm the change persists.
+* Mark it complete.
+* Confirm completion persists.
+* Delete it.
+* Confirm it is removed.
+
+Do the same wherever the app allows users to save/favorite/customize content.
+
+Do not make features appear functional if their data disappears after refreshing.
+
+⸻
+
+7. ERRORS + EDGE CASES
+
+Test unusual situations.
+
+* Empty project name.
+* Very long project name.
+* Very long description.
+* No image available.
+* Slow image loading.
+* Refreshing the page.
+* Closing and reopening the app.
+* Rapidly clicking buttons.
+* Opening and closing screens quickly.
+* Creating many projects.
+* Completing and uncompleting projects.
+* Deleting projects.
+* Using the app with no saved projects.
+
+The app should never crash or become unusable.
+
+⸻
+
+8. REMOVE ALL PLACEHOLDERS
+
+Search the entire project for:
+
+* Lorem ipsum
+* TODO
+* FIXME
+* Coming soon
+* Test
+* Placeholder
+* Example text
+* Fake statistics
+* Fake user information
+* Fake buttons
+* Fake functionality
+* Dummy images
+* Empty links
+
+Remove or properly replace EVERYTHING that is not meant to be in the published version.
+
+⸻
+
+9. PERFORMANCE
+
+Before publishing:
+
+* Remove unnecessary code.
+* Remove unused assets.
+* Remove unused components.
+* Optimize large images.
+* Make sure screens load quickly.
+* Make sure animations don’t cause lag.
+* Make sure there are no obvious console errors.
+* Fix warnings that could affect functionality.
+* Make sure the app doesn’t repeatedly load the same resources unnecessarily.
+
+⸻
+
+10. ACCESSIBILITY
+
+Check:
+
+* Text is readable.
+* Buttons are large enough to tap.
+* Important information isn’t communicated only through color.
+* Images have appropriate alt text where applicable.
+* Interactive elements are distinguishable.
+* Text/background contrast is sufficient.
+* Users can understand what each button does from its label.
+
+⸻
+
+11. SECURITY + PRIVACY
+
+Before publishing:
+
+* Do not expose API keys in frontend code.
+* Do not expose passwords or secrets.
+* Do not expose private database credentials.
+* Do not store unnecessary personal information.
+* Check authentication if the app uses accounts.
+* Check that one user cannot accidentally access another user’s private data.
+* Remove development/debug credentials.
+* Remove test accounts or test data from production.
+
+⸻
+
+12. MOBILE APP / PUBLISHING CHECK
+
+If this is being packaged as a mobile app:
+
+* App name is correct.
+* App icon is correct.
+* Splash/loading screen is polished.
+* App doesn’t show development branding.
+* No Replit branding appears where it shouldn’t.
+* No browser/development error messages appear.
+* Keyboard does not cover important fields.
+* Touch targets work properly.
+* Scrolling works correctly.
+* App works after being completely closed and reopened.
+
+⸻
+
+13. FINAL “PRE-PUBLISH” TEST
+
+Do one complete test as if you are a real user.
+
+Start at the home screen and test EVERYTHING from beginning to end.
+
+Do NOT tell me the app is finished just because the code exists.
+
+Only consider a feature finished if you have verified that it actually works.
+
+If you find something broken:
+
+1. Identify the problem.
+2. Fix it.
+3. Test the fix.
+4. Check that fixing it didn’t break another part of the app.
+
+MOST IMPORTANT RULE
+
+DO NOT CHANGE THINGS THAT ALREADY LOOK GOOD JUST FOR THE SAKE OF CHANGING THEM.
+
+Preserve the existing Dilly Do personality and aesthetic.
+
+The goal is:
+
+MORE FUNCTIONAL + MORE POLISHED + MORE COMPLETE — NOT MORE CLUTTERED.
+
+Finally, perform one last full audit of the entire app and fix every obvious issue you can find before I publish it.
