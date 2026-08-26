@@ -1,11 +1,252 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useMemo, useState } from 'react';
-import { Alert, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
-import { useColors } from '@/hooks/useColors'; import { useDillyDo } from '@/context/DillyDoContext'; import { Card, Field, Header, IconButton, Pill, Screen, styles } from '@/components/ui';
-export default function Plan() {
-  const colors = useColors(); const { tasks, today, addTask, toggleTask, deleteTask } = useDillyDo(); const [modal, setModal] = useState(false); const [draft, setDraft] = useState(''); const [date, setDate] = useState(today);
-  const dates = useMemo(() => Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() + i); return d.toISOString().slice(0, 10); }), []);
-  const visible = tasks.filter(t => t.date === date); const add = () => { if (!draft.trim()) return; addTask({ title: draft.trim(), date, time: 'Anytime', category: 'Personal', priority: 'medium', completed: false }); setDraft(''); setModal(false); };
-  return <Screen><Header eyebrow="YOUR WEEK" title="Make space for what matters." action="Add" onAction={() => setModal(true)} /><View style={local.days}>{dates.map((d, i) => <Pressable key={d} onPress={() => setDate(d)} style={[local.day, { backgroundColor: d === date ? colors.primary : colors.card, borderColor: colors.border }]}><Text style={{ color: d === date ? colors.primaryForeground : colors.mutedForeground, fontSize: 11 }}>{i === 0 ? 'TODAY' : new Date(`${d}T12:00:00`).toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase()}</Text><Text style={{ color: d === date ? colors.primaryForeground : colors.foreground, fontSize: 18, fontWeight: '700', marginTop: 5 }}>{new Date(`${d}T12:00:00`).getDate()}</Text></Pressable>)}</View><View style={local.heading}><Text style={[local.dateTitle, { color: colors.foreground }]}>{date === today ? 'Today' : new Date(`${date}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long' })}</Text><Pill>{visible.length} {visible.length === 1 ? 'thing' : 'things'}</Pill></View>{visible.length === 0 ? <Card><Ionicons name="leaf-outline" size={24} color={colors.primary} /><Text style={[local.emptyTitle, { color: colors.foreground }]}>A little breathing room</Text><Text style={{ color: colors.mutedForeground }}>Nothing planned here yet. Add something small or keep the space open.</Text></Card> : visible.map(task => <Card key={task.id}><View style={styles.row}><IconButton name={task.completed ? 'checkmark-circle' : 'ellipse-outline'} color={task.completed ? colors.primary : colors.mutedForeground} onPress={() => toggleTask(task.id)} /><View style={{ flex: 1, marginLeft: 13 }}><Text style={[local.task, { color: colors.foreground, textDecorationLine: task.completed ? 'line-through' : 'none' }]}>{task.title}</Text><Text style={{ color: colors.mutedForeground, marginTop: 5 }}>{task.time} · {task.category}</Text></View><IconButton name="trash-outline" color={colors.mutedForeground} onPress={() => deleteTask(task.id)} /></View></Card>)}<Modal visible={modal} transparent animationType="slide"><View style={local.backdrop}><View style={[local.modal, { backgroundColor: colors.card }]}><View style={styles.row}><Text style={[local.modalTitle, { color: colors.foreground }]}>New task</Text><IconButton name="close" onPress={() => setModal(false)} /></View><Field value={draft} onChangeText={setDraft} placeholder="e.g. Call Mum, tidy desk..." /><Pressable onPress={add} style={[local.button, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, textAlign: 'center', fontWeight: '800' }}>Save task</Text></Pressable></View></View></Modal></Screen>;
+import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useColors } from '@/hooks/useColors';
+import { useDillyDo, Task } from '@/context/DillyDoContext';
+import { Card, Field, Header, IconButton, Pill, Screen, styles } from '@/components/ui';
+
+type ViewMode = 'day' | 'week' | 'month';
+type Draft = Omit<Task, 'id' | 'createdAt'>;
+
+const categories = ['Personal', 'School', 'Work', 'Hobby', 'Creative', 'Errands', 'Relaxation', 'Social', 'Movement'];
+const priorities: Draft['priority'][] = ['low', 'medium', 'high'];
+const pad = (value: number) => String(value).padStart(2, '0');
+const toDateKey = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+const fromDateKey = (date: string) => new Date(`${date}T12:00:00`);
+const readableDate = (date: string, options: Intl.DateTimeFormatOptions) => fromDateKey(date).toLocaleDateString('en-US', options);
+
+function startOfWeek(date: Date) {
+  const result = new Date(date);
+  const day = result.getDay();
+  result.setDate(result.getDate() - (day === 0 ? 6 : day - 1));
+  return result;
 }
-const local = StyleSheet.create({ days: { flexDirection: 'row', gap: 6, marginBottom: 24 }, day: { flex: 1, minHeight: 72, borderRadius: 16, borderWidth: 1, alignItems: 'center', justifyContent: 'center' }, heading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }, dateTitle: { fontSize: 21, fontWeight: '700' }, task: { fontSize: 16, fontWeight: '600' }, emptyTitle: { fontSize: 17, fontWeight: '700', marginTop: 11, marginBottom: 5 }, backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(31,22,22,.35)' }, modal: { borderTopLeftRadius: 26, borderTopRightRadius: 26, padding: 22, paddingBottom: 38 }, modalTitle: { flex: 1, fontSize: 21, fontWeight: '700' }, button: { padding: 15, borderRadius: 16 } });
+
+function emptyDraft(date: string): Draft {
+  return { title: '', date, time: '', endTime: '', category: 'Personal', priority: 'medium', completed: false, notes: '', repeat: 'none', reminder: false };
+}
+
+export default function Plan() {
+  const colors = useColors();
+  const { tasks, today, addTask, updateTask, toggleTask, deleteTask, duplicateTask } = useDillyDo();
+  const [mode, setMode] = useState<ViewMode>('day');
+  const [selectedDate, setSelectedDate] = useState(today);
+  const [editing, setEditing] = useState<Task | null>(null);
+  const [modal, setModal] = useState(false);
+  const [draft, setDraft] = useState<Draft>(emptyDraft(today));
+
+  const weekDates = useMemo(() => {
+    const monday = startOfWeek(fromDateKey(today));
+    return Array.from({ length: 7 }, (_, index) => {
+      const date = new Date(monday);
+      date.setDate(monday.getDate() + index);
+      return toDateKey(date);
+    });
+  }, [today]);
+
+  const monthDates = useMemo(() => {
+    const current = fromDateKey(selectedDate);
+    const first = new Date(current.getFullYear(), current.getMonth(), 1);
+    const last = new Date(current.getFullYear(), current.getMonth() + 1, 0);
+    const leading = first.getDay() === 0 ? 6 : first.getDay() - 1;
+    const cells = Array.from({ length: leading }, () => '');
+    for (let day = 1; day <= last.getDate(); day += 1) {
+      cells.push(toDateKey(new Date(current.getFullYear(), current.getMonth(), day)));
+    }
+    return cells;
+  }, [selectedDate]);
+
+  const visible = tasks
+    .filter(task => task.date === selectedDate)
+    .sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+
+  const openNew = (date = selectedDate) => {
+    setEditing(null);
+    setDraft(emptyDraft(date));
+    setModal(true);
+  };
+
+  const openEdit = (task: Task) => {
+    setEditing(task);
+    setDraft({
+      title: task.title,
+      date: task.date,
+      time: task.time || '',
+      endTime: task.endTime || '',
+      category: task.category,
+      priority: task.priority,
+      completed: task.completed,
+      notes: task.notes || '',
+      repeat: task.repeat || 'none',
+      reminder: Boolean(task.reminder),
+    });
+    setModal(true);
+  };
+
+  const save = () => {
+    if (!draft.title.trim()) return;
+    const clean = { ...draft, title: draft.title.trim(), date: draft.date.trim() || selectedDate, time: draft.time?.trim() || 'Anytime', notes: draft.notes?.trim() };
+    if (editing) updateTask(editing.id, clean);
+    else addTask(clean);
+    setSelectedDate(clean.date);
+    setModal(false);
+  };
+
+  const confirmDelete = (task: Task) => Alert.alert('Delete task?', `"${task.title}" will be removed from your plan.`, [
+    { text: 'Keep it', style: 'cancel' },
+    { text: 'Delete', style: 'destructive', onPress: () => deleteTask(task.id) },
+  ]);
+
+  const changeMonth = (amount: number) => {
+    const current = fromDateKey(selectedDate);
+    current.setMonth(current.getMonth() + amount, 1);
+    setSelectedDate(toDateKey(current));
+    setMode('month');
+  };
+
+  return (
+    <Screen>
+      <Header eyebrow="YOUR PLAN" title="A little room for everything." action="Add" onAction={() => openNew()} />
+      <View style={[local.modeBar, { backgroundColor: colors.secondary }]}>
+        {(['day', 'week', 'month'] as ViewMode[]).map(item => (
+          <Pressable key={item} onPress={() => setMode(item)} style={[local.modeButton, mode === item && { backgroundColor: colors.card }]}>
+            <Text style={{ color: mode === item ? colors.foreground : colors.secondaryForeground, fontWeight: '800' }}>{item.toUpperCase()}</Text>
+          </Pressable>
+        ))}
+      </View>
+
+      {mode === 'day' && (
+        <>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={local.dateStrip}>
+            {weekDates.map(date => (
+              <Pressable key={date} onPress={() => setSelectedDate(date)} style={[local.day, { backgroundColor: date === selectedDate ? colors.primary : colors.card, borderColor: colors.border }]}>
+                <Text style={{ color: date === selectedDate ? colors.primaryForeground : colors.mutedForeground, fontSize: 11, fontWeight: '700' }}>{date === today ? 'TODAY' : readableDate(date, { weekday: 'short' }).toUpperCase()}</Text>
+                <Text style={{ color: date === selectedDate ? colors.primaryForeground : colors.foreground, fontSize: 18, fontWeight: '800', marginTop: 5 }}>{fromDateKey(date).getDate()}</Text>
+                {tasks.some(task => task.date === date) && <View style={[local.dot, { backgroundColor: date === selectedDate ? colors.primaryForeground : colors.primary }]} />}
+              </Pressable>
+            ))}
+          </ScrollView>
+          <View style={local.heading}>
+            <View>
+              <Text style={[local.dateTitle, { color: colors.foreground }]}>{selectedDate === today ? 'Today' : readableDate(selectedDate, { weekday: 'long' })}</Text>
+              <Text style={{ color: colors.mutedForeground, marginTop: 3 }}>{readableDate(selectedDate, { month: 'long', day: 'numeric' })}</Text>
+            </View>
+            <Pill>{visible.length} {visible.length === 1 ? 'thing' : 'things'}</Pill>
+          </View>
+          <TaskList tasks={visible} colors={colors} onToggle={toggleTask} onEdit={openEdit} onDelete={confirmDelete} onDuplicate={duplicateTask} onAdd={() => openNew()} />
+        </>
+      )}
+
+      {mode === 'week' && (
+        <>
+          <Text style={[local.sectionTitle, { color: colors.foreground }]}>Monday–Sunday</Text>
+          {weekDates.map(date => {
+            const dayTasks = tasks.filter(task => task.date === date).sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+            return (
+              <Card key={date} style={{ borderColor: date === today ? colors.primary : colors.border }}>
+                <Pressable onPress={() => { setSelectedDate(date); setMode('day'); }} style={styles.row}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ color: colors.foreground, fontWeight: '800', fontSize: 16 }}>{date === today ? 'Today' : readableDate(date, { weekday: 'long' })}</Text>
+                    <Text style={{ color: colors.mutedForeground, marginTop: 3 }}>{readableDate(date, { month: 'short', day: 'numeric' })}</Text>
+                  </View>
+                  <Pill active={date === today}>{dayTasks.length} {dayTasks.length === 1 ? 'task' : 'tasks'}</Pill>
+                </Pressable>
+                {dayTasks.slice(0, 3).map(task => <MiniTask key={task.id} task={task} colors={colors} onToggle={() => toggleTask(task.id)} onEdit={() => openEdit(task)} />)}
+                {dayTasks.length > 3 && <Text style={{ color: colors.mutedForeground, fontSize: 12, marginTop: 7 }}>+ {dayTasks.length - 3} more · tap the date to see all</Text>}
+              </Card>
+            );
+          })}
+        </>
+      )}
+
+      {mode === 'month' && (
+        <>
+          <View style={local.monthHeader}>
+            <IconButton name="chevron-back" onPress={() => changeMonth(-1)} />
+            <Text style={[local.monthTitle, { color: colors.foreground }]}>{readableDate(selectedDate, { month: 'long', year: 'numeric' })}</Text>
+            <IconButton name="chevron-forward" onPress={() => changeMonth(1)} />
+          </View>
+          <View style={local.weekLabels}>{['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((label, index) => <Text key={`${label}-${index}`} style={[local.weekLabel, { color: colors.mutedForeground }]}>{label}</Text>)}</View>
+          <View style={local.calendar}>
+            {monthDates.map((date, index) => {
+              const count = date ? tasks.filter(task => task.date === date).length : 0;
+              return <Pressable key={`${date || 'blank'}-${index}`} disabled={!date} onPress={() => { setSelectedDate(date); setMode('day'); }} style={[local.calendarCell, { backgroundColor: date === selectedDate ? colors.accent : colors.card, borderColor: colors.border }]}>
+                {date && <><Text style={{ color: date === today ? colors.primary : colors.foreground, fontWeight: date === today ? '900' : '600' }}>{fromDateKey(date).getDate()}</Text>{count > 0 && <View style={[local.taskBadge, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, fontSize: 10, fontWeight: '800' }}>{count}</Text></View>}</>}
+              </Pressable>;
+            })}
+          </View>
+          <Card style={{ marginTop: 16, backgroundColor: colors.secondary, borderColor: colors.secondary }}>
+            <Text style={{ color: colors.secondaryForeground, fontWeight: '800' }}>Month view is connected</Text>
+            <Text style={{ color: colors.foreground, marginTop: 5, lineHeight: 20 }}>Every dot is a saved task. Tap a date to open its day and edit, move, duplicate, or complete anything there.</Text>
+          </Card>
+        </>
+      )}
+
+      <Modal visible={modal} transparent animationType="slide" onRequestClose={() => setModal(false)}>
+        <View style={local.backdrop}>
+          <View style={[local.modal, { backgroundColor: colors.card }]}>
+            <View style={styles.row}><Text style={[local.modalTitle, { color: colors.foreground }]}>{editing ? 'Edit task' : 'New task'}</Text><IconButton name="close" onPress={() => setModal(false)} /></View>
+            <ScrollView showsVerticalScrollIndicator={false}>
+              <Field value={draft.title} onChangeText={title => setDraft(current => ({ ...current, title }))} placeholder="What needs a place in your day?" />
+              <View style={local.twoFields}><View style={{ flex: 1 }}><Field value={draft.date} onChangeText={date => setDraft(current => ({ ...current, date }))} placeholder="Date · YYYY-MM-DD" /></View><View style={{ flex: 1 }}><Field value={draft.time || ''} onChangeText={time => setDraft(current => ({ ...current, time }))} placeholder="Start · 10:30" /></View></View>
+              <Field value={draft.endTime || ''} onChangeText={endTime => setDraft(current => ({ ...current, endTime }))} placeholder="End time (optional)" />
+              <Field value={draft.notes || ''} onChangeText={notes => setDraft(current => ({ ...current, notes }))} placeholder="Notes or a helpful first step" multiline />
+              <Text style={[local.label, { color: colors.mutedForeground }]}>CATEGORY</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={local.choiceRow}>{categories.map(category => <Pressable key={category} onPress={() => setDraft(current => ({ ...current, category }))} style={[local.choice, { backgroundColor: draft.category === category ? colors.primary : colors.secondary }]}><Text style={{ color: draft.category === category ? colors.primaryForeground : colors.secondaryForeground, fontWeight: '700' }}>{category}</Text></Pressable>)}</ScrollView>
+              <Text style={[local.label, { color: colors.mutedForeground }]}>PRIORITY</Text>
+              <View style={local.choiceRow}>{priorities.map(priority => <Pressable key={priority} onPress={() => setDraft(current => ({ ...current, priority }))} style={[local.choice, { backgroundColor: draft.priority === priority ? colors.accent : colors.secondary }]}><Text style={{ color: colors.foreground, fontWeight: '700' }}>{priority}</Text></Pressable>)}</View>
+              <Text style={[local.label, { color: colors.mutedForeground }]}>REPEAT</Text>
+              <View style={local.choiceRow}>{(['none', 'daily', 'weekly'] as const).map(repeat => <Pressable key={repeat} onPress={() => setDraft(current => ({ ...current, repeat }))} style={[local.choice, { backgroundColor: draft.repeat === repeat ? colors.accent : colors.secondary }]}><Text style={{ color: colors.foreground, fontWeight: '700' }}>{repeat}</Text></Pressable>)}</View>
+              <Pressable onPress={() => setDraft(current => ({ ...current, reminder: !current.reminder }))} style={[local.reminder, { borderColor: colors.border }]}>
+                <Ionicons name={draft.reminder ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={draft.reminder ? colors.primary : colors.mutedForeground} />
+                <Text style={{ color: colors.foreground, marginLeft: 9, fontWeight: '700' }}>Remind me about this task</Text>
+              </Pressable>
+              <Pressable onPress={save} style={[local.saveButton, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, textAlign: 'center', fontWeight: '900' }}>{editing ? 'Save changes' : 'Add to plan'}</Text></Pressable>
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+    </Screen>
+  );
+}
+
+function TaskList({ tasks, colors, onToggle, onEdit, onDelete, onDuplicate, onAdd }: { tasks: Task[]; colors: ReturnType<typeof useColors>; onToggle: (id: string) => void; onEdit: (task: Task) => void; onDelete: (task: Task) => void; onDuplicate: (id: string) => void; onAdd: () => void }) {
+  if (tasks.length === 0) return <Card><Ionicons name="leaf-outline" size={24} color={colors.primary} /><Text style={[local.emptyTitle, { color: colors.foreground }]}>Your day is wide open.</Text><Text style={{ color: colors.mutedForeground, lineHeight: 20 }}>Add your first task or keep this space open for something unexpected.</Text><Pressable onPress={onAdd} style={[local.inlineButton, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, fontWeight: '800' }}>Add a task</Text></Pressable></Card>;
+  return <>{tasks.map(task => <Card key={task.id}><View style={styles.row}><IconButton name={task.completed ? 'checkmark-circle' : 'ellipse-outline'} color={task.completed ? colors.primary : colors.mutedForeground} onPress={() => onToggle(task.id)} /><View style={{ flex: 1, marginLeft: 13 }}><Text style={[local.task, { color: colors.foreground, textDecorationLine: task.completed ? 'line-through' : 'none' }]}>{task.title}</Text><Text style={{ color: colors.mutedForeground, marginTop: 5 }}>{task.time || 'Anytime'}{task.endTime ? `–${task.endTime}` : ''} · {task.category}</Text>{task.notes ? <Text style={{ color: colors.mutedForeground, marginTop: 6, lineHeight: 18 }} numberOfLines={2}>{task.notes}</Text> : null}</View><Pill active={task.priority === 'high'}>{task.priority}</Pill></View><View style={local.taskActions}><IconButton name="create-outline" onPress={() => onEdit(task)} color={colors.primary} /><IconButton name="copy-outline" onPress={() => onDuplicate(task.id)} color={colors.mutedForeground} /><IconButton name="trash-outline" onPress={() => onDelete(task)} color={colors.mutedForeground} /></View></Card>)}</>;
+}
+
+function MiniTask({ task, colors, onToggle, onEdit }: { task: Task; colors: ReturnType<typeof useColors>; onToggle: () => void; onEdit: () => void }) {
+  return <Pressable onPress={onEdit} style={local.miniTask}><IconButton name={task.completed ? 'checkmark-circle' : 'ellipse-outline'} onPress={onToggle} color={task.completed ? colors.primary : colors.mutedForeground} size={19} /><Text numberOfLines={1} style={{ flex: 1, marginLeft: 8, color: task.completed ? colors.mutedForeground : colors.foreground, textDecorationLine: task.completed ? 'line-through' : 'none' }}>{task.time && task.time !== 'Anytime' ? `${task.time} · ` : ''}{task.title}</Text></Pressable>;
+}
+
+const local = StyleSheet.create({
+  modeBar: { flexDirection: 'row', padding: 4, borderRadius: 17, marginBottom: 18 },
+  modeButton: { flex: 1, paddingVertical: 10, borderRadius: 13, alignItems: 'center' },
+  dateStrip: { gap: 8, paddingBottom: 4 },
+  day: { width: 70, minHeight: 78, borderRadius: 17, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  dot: { width: 5, height: 5, borderRadius: 3, marginTop: 5 },
+  heading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 20, marginBottom: 12 },
+  dateTitle: { fontSize: 22, fontWeight: '800' },
+  sectionTitle: { fontSize: 21, fontWeight: '800', marginBottom: 12 },
+  task: { fontSize: 16, fontWeight: '700' },
+  taskActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 19, marginTop: 13, paddingTop: 10, borderTopWidth: 1, borderTopColor: '#eaded8' },
+  miniTask: { flexDirection: 'row', alignItems: 'center', marginTop: 13 },
+  emptyTitle: { fontSize: 18, fontWeight: '800', marginTop: 11, marginBottom: 5 },
+  inlineButton: { alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 11, borderRadius: 13, marginTop: 14 },
+  monthHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 15 },
+  monthTitle: { fontSize: 20, fontWeight: '800' },
+  weekLabels: { flexDirection: 'row', marginBottom: 6 },
+  weekLabel: { flex: 1, textAlign: 'center', fontSize: 12, fontWeight: '800' },
+  calendar: { flexDirection: 'row', flexWrap: 'wrap', gap: 5 },
+  calendarCell: { width: '13.45%', aspectRatio: 0.9, borderRadius: 12, borderWidth: 1, alignItems: 'center', paddingTop: 9 },
+  taskBadge: { minWidth: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center', marginTop: 7, paddingHorizontal: 4 },
+  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(31,22,22,.35)' },
+  modal: { maxHeight: '92%', borderTopLeftRadius: 26, borderTopRightRadius: 26, padding: 22, paddingBottom: 32 },
+  modalTitle: { flex: 1, fontSize: 22, fontWeight: '800', marginBottom: 17 },
+  twoFields: { flexDirection: 'row', gap: 9 },
+  label: { fontSize: 11, fontWeight: '900', letterSpacing: 1.1, marginTop: 5, marginBottom: 8 },
+  choiceRow: { flexDirection: 'row', gap: 8, paddingBottom: 13 },
+  choice: { paddingHorizontal: 12, paddingVertical: 9, borderRadius: 14 },
+  reminder: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: 15, padding: 13, marginTop: 5 },
+  saveButton: { padding: 15, borderRadius: 16, marginTop: 14 },
+});

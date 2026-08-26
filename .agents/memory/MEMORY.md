@@ -1,0 +1,1 @@
+- [Offline-first AI boundary](dilly-do-offline-first.md) — Dilly Do must remain useful without provider credentials; external AI should enhance, never gate core planning.

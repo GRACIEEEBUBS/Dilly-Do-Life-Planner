@@ -1,0 +1,1898 @@
+BUILD DILLY DO AS A COMPLETE FUNCTIONAL MOBILE APP — NOT A MOCKUP
+
+APP NAME: Dilly Do
+
+CORE TAGLINE:
+“Turn ‘I don’t know what to do’ into ‘Okay, I have a plan.’”
+
+IMPORTANT:
+Build this as a real functional mobile application using the Replit Expo/React Native setup.
+
+This is NOT a landing page, prototype, fake demo, or collection of static screens.
+
+Every important button must perform a real action.
+Every form must save data.
+Tasks must persist.
+Navigation must work.
+Projects must work.
+The calendar must work.
+Journal entries must save.
+Themes must persist.
+Saved hobbies must persist.
+AI features must have a real integration architecture.
+Pro features must have real entitlement/access-control architecture.
+
+If an external API is required, create the correct architecture and clearly isolate the API configuration.
+
+DO NOT put private API keys directly into the mobile app.
+
+IMPORTANT API FALLBACK:
+I may not have an OpenAI API key during development.
+
+Do NOT make fake AI buttons that pretend to call AI.
+
+Instead, create a clean AI service abstraction so an OpenAI-compatible API can be connected later through a secure backend/server route.
+
+Until an API key is supplied, use intelligent local/rule-based fallback logic for features where possible, so the app remains functional.
+
+Clearly separate:
+1. Real local functionality
+2. AI-powered functionality that requires an API
+3. Features requiring platform permissions
+4. Features requiring external services
+
+Do not replace functionality with fake “Coming Soon” buttons unless the feature genuinely cannot be implemented without an external service or platform permission.
+
+==================================================
+1. WHAT DILLY DO IS
+==================================================
+
+Dilly Do is an AI-powered lifestyle planner and discovery app.
+
+It combines:
+
+- Day planning
+- Week planning
+- Month planning
+- AI scheduling
+- Project organization
+- Hobby discovery
+- Activity discovery
+- Seasonal activities
+- Random Crazy Day generation
+- Party planning
+- Morning routines
+- Peaceful morning mode
+- Outfit planning
+- Bucket lists
+- Journaling
+- AI wellbeing support
+- Personalization
+- Themes
+- Icons
+- Free membership
+- Dilly Do Pro
+
+The app should feel like:
+
+A cute personal planner
++
+Pinterest-style discovery
++
+A smart AI assistant
++
+A hobby finder
++
+A project organizer
++
+A journal
++
+A fun lifestyle app
+
+The main goal is to turn:
+
+“I don't know what to do.”
+
+into:
+
+“Here are some good options.”
+
+or:
+
+“Here's your plan.”
+
+or:
+
+“Here's the first step.”
+
+The app should reduce decision fatigue rather than create more work.
+
+==================================================
+2. VERY IMPORTANT DESIGN DIRECTION
+==================================================
+
+The current design must NOT feel bland, generic, corporate, or like a standard productivity/calendar app.
+
+Make Dilly Do distinctive while keeping it minimal.
+
+DESIGN PHILOSOPHY:
+
+MINIMAL UI + DISTINCTIVE PERSONALITY
+
+The visual inspiration is:
+
+- Pinterest
+- Vintage lifestyle magazines
+- Editorial typography
+- Retro summer design
+- Italian summer
+- Scrapbook aesthetics
+- Hand-drawn illustrations
+- Warm photography
+- Soft cream backgrounds
+- Carefully placed colorful accents
+
+The uploaded reference images show the desired general vibe.
+
+DO NOT copy the exact artwork, layouts, logos, images, or copyrighted assets from the references.
+
+Use them only as visual inspiration.
+
+The app should feel:
+
+- Warm
+- Creative
+- Editorial
+- Nostalgic
+- Calm
+- Playful
+- Sophisticated
+- Personal
+- Premium
+- Memorable
+
+Do NOT make it:
+
+- Extremely childish
+- Corporate
+- Neon
+- Overly feminine
+- Overly masculine
+- Overly colorful
+- Cluttered
+- Extremely minimal and boring
+
+==================================================
+3. TYPOGRAPHY
+==================================================
+
+Typography is a major part of Dilly Do's identity.
+
+Use a distinctive editorial/retro serif font for:
+
+- Large page titles
+- Section headings
+- Featured hobby names
+- Important visual text
+
+Pair it with a clean sans-serif font for:
+
+- Body text
+- Buttons
+- Navigation
+- Forms
+- Labels
+- Small information
+
+Large titles should feel like a beautiful lifestyle magazine rather than generic app text.
+
+Examples:
+
+TODAY
+
+DISCOVER
+
+HOBBY FINDER
+
+CRAZY DAY
+
+YOUR PLAN
+
+Use generous whitespace around large typography.
+
+==================================================
+4. NO EMOJIS
+==================================================
+
+DO NOT USE EMOJIS ANYWHERE IN THE APP INTERFACE.
+
+Do not use emoji characters such as:
+
+heart emojis
+star emojis
+flower emojis
+food emojis
+calendar emojis
+sun emojis
+craft emojis
+
+Instead use:
+
+- Custom SVG icons
+- Clean line icons
+- Hand-drawn illustrations
+- Small illustrated objects
+- Simple decorative graphics
+
+The app should have its own illustration language instead of relying on emoji.
+
+==================================================
+5. ILLUSTRATION STYLE
+==================================================
+
+Create a consistent hand-drawn illustration system.
+
+Possible illustrations:
+
+- Flowers
+- Bows
+- Fruit
+- Seashells
+- Books
+- Cameras
+- Paintbrushes
+- Baking objects
+- Plants
+- Stars
+- Sun
+- Beach objects
+- Small animals
+- Hobby objects
+- Seasonal objects
+
+Use illustrations as small visual surprises and accents.
+
+Do NOT cover every screen with illustrations.
+
+They should feel intentional.
+
+==================================================
+6. COLORS
+==================================================
+
+FREE DEFAULT THEME:
+
+CLASSIC
+
+Use:
+
+- Soft pink
+- Cream/white
+- Sage green
+
+The interface should primarily use warm cream/white backgrounds with pink and sage accents.
+
+Do not turn the entire app rainbow-colored.
+
+PRO THEMES:
+
+COTTON CANDY
+- Baby pink
+- Sky blue
+- Lavender
+- White
+
+PASTEL GARDEN
+- Sage
+- Pastel yellow
+- Soft pink
+- Cream
+
+LEMON CREAM
+- Pastel yellow
+- Cream
+- Soft green
+- White
+
+LAVENDER
+- Lavender
+- Pale pink
+- Cream
+- Soft blue
+
+OCEAN
+- Soft blue
+- Teal
+- Cream
+- Pale green
+
+STRAWBERRY
+- Soft pink
+- Strawberry red
+- Cream
+- Pale green
+
+PRO CUSTOM PALETTE:
+Allow Pro users to create their own palette while automatically maintaining readable text and sufficient contrast.
+
+Theme changes must immediately update the app.
+
+Themes must persist after restarting.
+
+==================================================
+7. NAVIGATION
+==================================================
+
+Use a bottom navigation bar:
+
+HOME
+PLAN
+DISCOVER
+CREATE
+JOURNAL
+PROFILE
+
+Every navigation item must lead to a functional screen.
+
+No dead buttons.
+
+==================================================
+8. HOME
+==================================================
+
+Home is the main dashboard.
+
+Show:
+
+- Greeting
+- Current date
+- Current season
+- Today's progress
+- Next task
+- Today's schedule
+- Morning routine
+- Quick Add
+- AI Planner
+- What Should I Do?
+- Crazy Day
+- Hobby Finder
+
+Example:
+
+Good morning!
+
+Tuesday, August 25
+
+SUMMER
+
+TODAY
+[progress]
+
+NEXT UP
+10:30 — Finish science project
+
+QUICK ACTIONS
+
+Add Task
+Plan My Day
+What Should I Do?
+Crazy Day
+Hobby Finder
+
+Keep Home clean and visually interesting.
+
+==================================================
+9. QUICK ADD
+==================================================
+
+Create a global Quick Add button.
+
+Options:
+
+- Task
+- Event
+- Project
+- Journal entry
+- Bucket list item
+- Outfit
+- Hobby
+- Reminder
+
+Everything created must actually save.
+
+==================================================
+10. PLANNER
+==================================================
+
+Create:
+
+DAY
+WEEK
+MONTH
+
+All three views must use the same persistent task database.
+
+TASK DATA:
+
+- ID
+- Name
+- Description
+- Date
+- Start time
+- End time/duration
+- Category
+- Icon
+- Color
+- Completed
+- Priority
+- Reminder
+- Repeat
+- Notes
+- Created timestamp
+
+Categories:
+
+- School
+- Work
+- Hobby
+- Cleaning
+- Creative
+- Social
+- Relaxation
+- Movement
+- Food
+- Errands
+- Personal
+- Morning
+- Evening
+- Other
+
+Users can:
+
+- Create
+- Edit
+- Delete
+- Complete
+- Uncomplete
+- Reorder
+- Reschedule
+- Duplicate
+- Repeat
+
+Tasks must persist after closing the app.
+
+DAY VIEW:
+Show the day's timeline.
+
+WEEK VIEW:
+Show Monday–Sunday and allow tasks to be moved and edited.
+
+MONTH VIEW:
+Show a real calendar with indicators for tasks/events/deadlines.
+
+Changing something in one view must update the others.
+
+==================================================
+11. AI DAY PLANNER
+==================================================
+
+Create a natural-language planning feature.
+
+Example:
+
+“I have school from 9 to 3, guitar at 4, homework, cleaning and I want some free time.”
+
+The planner should:
+
+1. Understand fixed commitments.
+2. Identify flexible tasks.
+3. Estimate durations.
+4. Place fixed commitments first.
+5. Avoid overlaps.
+6. Add realistic breaks.
+7. Leave free time.
+8. Avoid overloading the user.
+9. Return editable tasks.
+
+Example output:
+
+9:00–3:00 School
+3:00–3:30 Break
+3:30–4:00 Homework
+4:00–5:00 Guitar
+5:00–6:00 Free time
+6:00–6:30 Room tidy
+6:30–7:30 Dinner/free time
+
+Never fill every minute.
+
+The user must be able to edit the result before adding it.
+
+BUTTON:
+
+ADD ALL TO PLAN
+
+AI output should use structured task objects whenever possible.
+
+==================================================
+12. AI LIFE ORGANIZER — PRO
+==================================================
+
+Allow users to paste messy lists.
+
+Example:
+
+“I need to clean my room, finish my project, buy a birthday present and organize my closet.”
+
+AI sorts items into:
+
+TODAY
+THIS WEEK
+LATER
+
+Identify:
+
+- Priority
+- Deadline
+- Dependencies
+- Estimated time
+- First step
+- Final step
+
+Allow the user to edit everything.
+
+BUTTON:
+
+ADD TO CALENDAR
+
+==================================================
+13. PROJECT ORGANIZER
+==================================================
+
+Users can create projects.
+
+Example:
+
+“Clean my room.”
+
+Generate:
+
+1. Collect rubbish
+2. Gather laundry
+3. Put clothes away
+4. Clear desk
+5. Organize surfaces
+6. Organize drawers
+7. Clean
+8. Vacuum
+9. Final reset
+
+Each project includes:
+
+- Name
+- Description
+- Progress
+- Priority
+- Deadline
+- Icon
+- Color
+- Subtasks
+
+Subtasks can be checked off.
+
+Progress automatically updates.
+
+==================================================
+14. HOBBY FINDER
+==================================================
+
+Create a multi-step quiz.
+
+Ask about:
+
+- Indoor/outdoor
+- Alone/with friends
+- Creative/practical
+- Art
+- Cooking
+- Nature
+- Animals
+- Technology
+- Making things
+- Energy level
+- Available space
+- Budget
+- Available time
+- How easily the user gets bored
+- Short-term/long-term
+- Skill development
+- Favorite seasons
+- Materials already owned
+
+Do NOT use one giant form.
+
+Use separate simple questions.
+
+Show:
+
+QUESTION X OF 12
+
+After completion, return MAXIMUM 10 recommendations.
+
+Never show 20, 50, or 100 options at once.
+
+Each recommendation includes:
+
+- Real image where legally available
+- Hobby name
+- Why it matches
+- Difficulty
+- Time
+- Approximate cost
+- Indoor/outdoor
+- Materials
+- Try It For Yourself
+- Add To My Schedule
+- Save
+
+==================================================
+15. HOBBY DETAIL SCREEN — VERY IMPORTANT
+==================================================
+
+The Hobby screen should be one of the most beautiful screens in the app.
+
+Make it feel Pinterest-inspired.
+
+At the top:
+
+LARGE IMAGE
+
+The image should be the main visual focus.
+
+Under it:
+
+HOBBY NAME
+
+Short friendly description.
+
+Then:
+
+TIME
+DIFFICULTY
+COST
+INDOOR / OUTDOOR
+
+Then:
+
+WHY YOU MIGHT LIKE IT
+
+Then:
+
+WHAT YOU NEED
+
+Then:
+
+HOW TO TRY IT
+
+Then three important actions:
+
+TRY IT FOR YOURSELF
+ADD TO MY SCHEDULE
+SAVE
+
+The layout should use lots of whitespace.
+
+Do not make it look like a generic card grid.
+
+It should feel like discovering something in a beautiful lifestyle magazine/Pinterest feed.
+
+==================================================
+16. REAL HOBBY/CRAFT IMAGES
+==================================================
+
+This is CRITICAL.
+
+For crafts, DIYs, baking, decorations, hobbies and activities:
+
+DO NOT use AI-generated images as the primary representation of the finished project.
+
+Use real photographs of real creations whenever legally possible.
+
+Use legitimate licensed image providers/APIs.
+
+DO NOT scrape:
+
+- Google Images
+- Pinterest
+- Instagram
+- TikTok
+- Random websites
+
+unless the source explicitly provides appropriate access/licensing.
+
+If no suitable licensed real image is available:
+
+Use a simple illustration or neutral placeholder.
+
+Never falsely represent an AI-generated image as a real craft result.
+
+Images must realistically match the instructions.
+
+==================================================
+17. ACTIVITY DISCOVERY
+==================================================
+
+DISCOVER should feel like a curated Pinterest/lifestyle magazine.
+
+Categories:
+
+- Creative
+- Outside
+- Cozy
+- With Friends
+- Seasonal
+- Productive
+- At Home
+
+Search examples:
+
+“things to do when bored”
+“rainy day activities”
+“things to do with friends”
+“creative activities”
+“activities at home”
+“activities outside”
+“activities under $10”
+
+Maximum 10 results at a time.
+
+Each result:
+
+- Image
+- Name
+- Description
+- Materials
+- Time
+- Difficulty
+- Indoor/outdoor
+- Number of people
+- Start
+- Save
+
+==================================================
+18. TREATS
+==================================================
+
+Allow treat searches.
+
+Examples:
+
+- Spring treats
+- Picnic snacks
+- Birthday treats
+- Christmas cookies
+- Halloween treats
+- Chocolate strawberries
+
+Maximum 10 results.
+
+Each:
+
+- Real/legally sourced image
+- Name
+- Ingredients
+- Instructions
+- Difficulty
+- Preparation time
+
+Include sensible safety warnings.
+
+==================================================
+19. SEASONAL SYSTEM
+==================================================
+
+Automatically detect season based on date and region.
+
+Support:
+
+SPRING
+SUMMER
+AUTUMN
+WINTER
+
+Season influences:
+
+- Discover
+- Hobby Finder
+- Crazy Day
+- Treats
+- Activities
+- Bucket List
+- Themes
+- Illustrations
+
+Allow manual season override.
+
+==================================================
+20. CRAZY DAY
+==================================================
+
+Create a large custom dice button.
+
+Generate a fun realistic day based on:
+
+- Existing schedule
+- Available time
+- Preferences
+- Season
+- Budget
+- Indoor/outdoor
+- Social preferences
+
+Never overwrite fixed appointments.
+
+Generated activities must be editable.
+
+Buttons:
+
+ACCEPT
+REGENERATE
+EDIT
+REPLACE ACTIVITY
+DELETE
+
+PRO MODES:
+
+- Cozy Day
+- Adventure Day
+- Creative Day
+- Social Day
+- Productive Day
+- Seasonal Day
+- Completely Chaotic Day
+
+Chaotic still means safe and realistic.
+
+Allow individual activities to regenerate.
+
+==================================================
+21. PARTY MODE
+==================================================
+
+Ask:
+
+- Guests
+- Age range
+- Theme
+- Location
+- Duration
+- Budget
+- Food preferences
+- Indoor/outdoor
+
+Generate:
+
+- Schedule
+- Games
+- Activities
+- Food
+- Decorations
+- Setup checklist
+- Cleanup checklist
+
+Everything editable.
+
+==================================================
+22. MORNING MODE
+==================================================
+
+Create a dedicated Morning Mode.
+
+Users can create routines containing:
+
+- Wake up
+- Open curtains
+- Make bed
+- Get dressed
+- Breakfast
+- Pack bag
+- Check planner
+- Custom tasks
+
+Include:
+
+- Timers
+- Reminders
+- Sounds
+- Completion tracking
+
+Do not make it aggressively productivity-focused.
+
+It should make mornings calmer.
+
+==================================================
+23. PEACEFUL ALARM
+==================================================
+
+The app currently needs a visible and functional PEACEFUL MORNING / ALARM feature.
+
+Create:
+
+PEACEFUL MORNING
+
+Show:
+
+- Wake-up time
+- Countdown
+- Current routine step
+- Today's first task
+- Optional calming sound
+- Gentle animation
+- Routine progress
+
+Use calm illustrations such as:
+
+- Sun
+- Clouds
+- Curtains
+- Flowers
+- Nature
+
+Do NOT use emojis.
+
+Allow:
+
+- Wake-up time
+- Sound
+- Volume
+- Fade-in where technically supported
+- Routine start
+- Reminder settings
+
+Only use capabilities actually supported by Expo/iOS.
+
+Do not falsely claim the app can run a background alarm if the platform does not permit it.
+
+If a true alarm is not possible, use supported local notifications/reminders.
+
+==================================================
+24. MORNING FOCUS / APP LOCK
+==================================================
+
+Create MORNING FOCUS.
+
+User chooses:
+
+START TIME
+END TIME
+
+Show:
+
+MORNING FOCUS
+
+with:
+
+- Countdown
+- Routine
+- First tasks
+- Optional calming sound
+- Gentle visual background
+
+IMPORTANT:
+
+Do NOT falsely claim Dilly Do can lock/block other iOS apps.
+
+If actual app blocking is unavailable through the permitted iOS APIs/entitlements, provide:
+
+- Focus Mode guidance
+- Reminder
+- Countdown
+- Morning routine
+
+Do not create a fake app-lock button.
+
+==================================================
+25. MORNING SOUNDS
+==================================================
+
+Use original or properly licensed sounds.
+
+Examples:
+
+- Ocean
+- Rain
+- Birds
+- Nature
+- Gentle instrumental
+
+Controls:
+
+- Volume
+- Start time
+- Fade-in
+- Sound selection
+
+Do not copy commercial app audio.
+
+==================================================
+26. OUTFIT PLANNER
+==================================================
+
+Users can add clothing.
+
+Each clothing item:
+
+- Photo
+- Type
+- Color
+- Season
+- Style
+- Tags
+
+Types:
+
+- Tops
+- Bottoms
+- Dresses
+- Shoes
+- Jackets
+- Accessories
+
+AI can create outfits using only clothing the user owns when selected.
+
+Allow:
+
+- Save
+- Favorite
+- Delete
+- Regenerate
+
+PRO:
+
+- Larger wardrobe
+- Vacation outfits
+- Party outfits
+- Seasonal outfits
+- Weather-based suggestions
+- Outfit collections
+- “I don't know what to wear”
+
+==================================================
+27. BUCKET LIST
+==================================================
+
+Categories:
+
+- Travel
+- Creative
+- Food
+- Friends
+- Nature
+- Skills
+- Experiences
+- Seasonal
+
+Each item:
+
+- Name
+- Description
+- Image
+- Deadline
+- Location
+- Completed
+
+Completion should have a subtle satisfying animation.
+
+==================================================
+28. JOURNAL
+==================================================
+
+Create a PRIVATE journal.
+
+Users can:
+
+- Add title
+- Write text
+- Add date
+- Add mood
+- Add tags
+- Add photos
+
+Show entries in:
+
+- Calendar
+- Timeline
+
+Journal entries must remain private.
+
+Do not sell journal information.
+
+Do not publicly expose journal entries.
+
+PRO JOURNAL:
+
+- Multiple photos
+- Monthly summaries
+- On This Day
+- Favorite memories
+- Yearly recap
+- Memory organization
+- Custom journal themes
+
+==================================================
+29. AI WELLBEING COMPANION
+==================================================
+
+Call it:
+
+AI WELLBEING COMPANION
+
+NOT AI THERAPIST.
+
+It can help with:
+
+- Reflection
+- Journaling prompts
+- Everyday stress
+- Organizing thoughts
+- Healthy routines
+- Planning enjoyable activities
+- Simple next steps
+
+It must NOT:
+
+- Diagnose
+- Claim to be a therapist
+- Claim to be a doctor
+- Replace professional care
+- Encourage emotional dependency
+- Give dangerous medical advice
+
+==================================================
+30. LOCAL DISCOVERY
+==================================================
+
+Create:
+
+DISCOVER > NEAR ME
+
+Possible categories:
+
+- Parks
+- Museums
+- Libraries
+- Beaches
+- Attractions
+- Art classes
+- Craft stores
+- Events
+- Appropriate local activities
+
+Request location only when needed.
+
+If location permission is denied:
+
+Allow manual location.
+
+Never expose exact user location publicly.
+
+If live location functionality requires an external API, isolate it properly.
+
+==================================================
+31. NOTIFICATIONS
+==================================================
+
+Allow optional notifications for:
+
+- Tasks
+- Reminders
+- Morning routines
+- Project deadlines
+- Bucket list
+- Journal reminders
+- Party preparation
+- Morning Focus
+
+Notifications must be opt-in.
+
+Do not spam.
+
+==================================================
+32. UNIVERSAL SEARCH
+==================================================
+
+Search:
+
+- Activities
+- Hobbies
+- Treats
+- Projects
+- Tasks
+- Journal
+- Bucket list
+- Outfits
+
+Include filters.
+
+==================================================
+33. ONBOARDING
+==================================================
+
+SCREEN 1:
+
+DILLY DO
+
+“Let's make your day a little easier.”
+
+SCREEN 2:
+
+“What do you want help with?”
+
+Options:
+
+- Planning
+- Hobbies
+- Organization
+- Morning routines
+- Creativity
+- Parties
+- Journaling
+- Wellbeing
+
+Then personalization questions.
+
+Then ask permissions only when necessary:
+
+- Notifications
+- Location
+- Photos
+
+Explain why each permission is needed.
+
+Then open Home.
+
+==================================================
+34. PROFILE
+==================================================
+
+Store:
+
+- Name/nickname
+- Favorite activities
+- Hobbies
+- Indoor/outdoor
+- Social/alone
+- Budget
+- Free time
+- Favorite seasons
+- Theme
+- Notification settings
+- Pro status
+
+==================================================
+35. DATA
+==================================================
+
+Create persistent data models for:
+
+USER
+TASK
+EVENT
+PROJECT
+PROJECT_SUBTASK
+ROUTINE
+HOBBY_PROFILE
+HOBBY
+ACTIVITY
+TREAT
+BUCKET_LIST_ITEM
+JOURNAL_ENTRY
+OUTFIT
+CLOTHING_ITEM
+PARTY_PLAN
+THEME
+ICON
+NOTIFICATION
+AI_REQUEST
+SUBSCRIPTION
+
+Every record needs an ID and timestamps where appropriate.
+
+Use real persistent storage.
+
+Do NOT rely on temporary in-memory state for important user data.
+
+After restarting the app, all important information must remain.
+
+==================================================
+36. OFFLINE
+==================================================
+
+Basic planner functionality should work offline where possible.
+
+Users should still be able to:
+
+- View tasks
+- Add tasks
+- Complete tasks
+- View calendar
+- View saved journal
+- View bucket list
+- View saved hobbies
+- View projects
+
+AI and live discovery can require internet.
+
+Clearly show when internet is required.
+
+==================================================
+37. FREE PLAN
+==================================================
+
+FREE:
+
+PLANNING
+- Day planner
+- Week planner
+- Month planner
+- Recurring tasks
+- Basic reminders
+- Basic projects
+
+AI:
+- Basic day planning
+- Basic project breakdown
+- Basic recommendations
+
+DISCOVERY:
+- Hobby Finder
+- Up to 10 recommendations
+- Activity search
+- Seasonal activities
+- Treat search
+
+CREATIVE:
+- Basic activities/crafts
+- Real images where legally available
+
+FUN:
+- Basic Crazy Day
+- Basic Party Mode
+- Bucket List
+
+PERSONAL:
+- Journal
+- Basic outfit planner
+- Morning routine
+- AI Wellbeing Companion
+
+CUSTOMIZATION:
+- Classic theme
+- Basic icons
+
+Free must still feel genuinely useful.
+
+==================================================
+38. DILLY DO PRO
+==================================================
+
+PRO includes everything in Free plus:
+
+THEMES:
+- Cotton Candy
+- Pastel Garden
+- Lemon Cream
+- Lavender
+- Ocean
+- Strawberry
+- Seasonal themes
+- Custom palettes
+
+ICONS:
+- Premium illustrated icons
+- Seasonal icons
+- Hobby icons
+- Animals
+- Food
+- Flowers
+- Crafts
+- Decorations
+
+ADVANCED AI:
+- Full-week planning
+- Full-month planning
+- Conflict detection
+- Schedule rearranging
+- Better time balancing
+- Smart free-time suggestions
+
+LIFE ORGANIZER:
+- Today
+- This Week
+- Later
+- Priorities
+- Dependencies
+- Estimated time
+- Calendar integration
+
+ADVANCED HOBBY FINDER:
+- Use what I own
+- Budget filtering
+- Friend matching
+- Boredom preference
+- Progression plans
+- Seasonal recommendations
+- Try-next suggestions
+
+ADVANCED CRAZY DAY:
+- Cozy
+- Adventure
+- Creative
+- Social
+- Productive
+- Seasonal
+- Completely Chaotic
+
+ADVANCED WARDROBE:
+- More wardrobe items
+- Vacation outfits
+- Party outfits
+- Weather-based outfits
+- Seasonal collections
+- Outfit collections
+
+ADVANCED PARTY:
+- More themes
+- More games
+- Shopping checklist
+- Decoration plans
+- Setup timeline
+- Cleanup timeline
+- Larger events
+
+JOURNAL MEMORIES:
+- Multiple photos
+- Monthly summaries
+- On This Day
+- Yearly recap
+- Favorites
+- Custom themes
+
+SMART REMINDERS:
+- Context-aware suggestions
+- Free-time suggestions
+- Deadline awareness
+
+ADVANCED LOCAL DISCOVERY:
+- Budget
+- Distance
+- Weather
+- Season
+- Time
+- Interests
+- Group size
+
+==================================================
+39. PRO SUBSCRIPTION ARCHITECTURE
+==================================================
+
+Create real subscription/access architecture.
+
+For native iOS, use Apple's official in-app purchase/subscription system when configured.
+
+Do not create fake subscription buttons.
+
+The app must determine:
+
+FREE
+or
+PRO
+
+Use entitlement checks to protect Pro features.
+
+Paywall must show:
+
+- Pro benefits
+- Price
+- Billing period
+- Trial information if applicable
+- Renewal information
+- Restore Purchases
+- Terms
+- Privacy Policy
+
+Never trick users into subscribing.
+
+==================================================
+40. PRO PAYWALL
+==================================================
+
+When a Free user taps a Pro feature:
+
+Show a preview.
+
+Example:
+
+COTTON CANDY
+
+Baby pink + sky blue + lavender
+
+DILLY DO PRO
+
+“Unlock Cotton Candy and all premium themes.”
+
+Buttons:
+
+START PRO
+NOT NOW
+
+The paywall should not block the rest of the app.
+
+==================================================
+41. ICON SYSTEM
+==================================================
+
+Free icons:
+
+- Calendar
+- Star
+- Heart
+- Book
+- Paintbrush
+- Camera
+- Music
+- Food
+- Cleaning
+- Exercise
+- Nature
+- School
+- Home
+- Shopping
+- Friends
+
+Pro icons:
+
+- Flowers
+- Bows
+- Candles
+- Clouds
+- Stars
+- Hearts
+- Fruit
+- Animals
+- Cameras
+- Art supplies
+- Baking
+- Plants
+- Seashells
+- Books
+- Ribbons
+- Seasonal objects
+- Hobby objects
+
+Use actual custom icons/illustrations rather than emojis.
+
+==================================================
+42. ACCESSIBILITY
+==================================================
+
+Support:
+
+- Dynamic text sizing
+- VoiceOver
+- Large touch targets
+- Good contrast
+- Text labels
+- Alternative text
+- Do not communicate important information through color alone
+
+==================================================
+43. PRIVACY
+==================================================
+
+Protect:
+
+- Journal entries
+- Photos
+- Location
+- Schedule
+- Preferences
+
+Include:
+
+- Privacy settings
+- Permission controls
+- Data deletion
+- Secure storage
+- Clear explanations
+
+Never publicly expose exact location.
+
+Never sell journal content.
+
+Do not use private journal content for unrelated advertising.
+
+==================================================
+44. ERROR / LOADING / EMPTY STATES
+==================================================
+
+Every network/API request needs:
+
+- Loading
+- Success
+- Error
+- Retry
+
+Friendly error:
+
+“Hmm, Dilly Do couldn't generate that right now.”
+
+TRY AGAIN
+
+Do not expose technical error messages.
+
+EMPTY STATES:
+
+NO TASKS:
+“Your day is wide open.
+Add your first task or let Dilly Do plan it.”
+
+NO JOURNAL:
+“Your memories will live here.
+Write about your day or add a photo.”
+
+NO BUCKET LIST:
+“What is something you've always wanted to do?”
+
+NO OUTFITS:
+“Add a few clothes and we'll help you put together an outfit.”
+
+NO PROJECTS:
+“Got something big to tackle?
+Let's break it into smaller steps.”
+
+==================================================
+45. AI ARCHITECTURE
+==================================================
+
+Create secure backend/API routes for:
+
+- Schedule generation
+- Project breakdown
+- Hobby recommendations
+- Activity recommendations
+- Party planning
+- Morning routine generation
+- Outfit recommendations
+- Journal prompts
+- Smart reminders
+- Wellbeing support
+
+AI outputs should be structured.
+
+For example, schedule generation should return task objects.
+
+The app converts those objects into real editable tasks.
+
+AI-generated content must always be editable before saving.
+
+Never invent real-world businesses, events, locations, images, or API results.
+
+==================================================
+46. RECOMMENDATION LIMIT
+==================================================
+
+VERY IMPORTANT:
+
+Maximum 10 visual recommendations at one time.
+
+This applies to:
+
+- Hobbies
+- Crafts
+- Activities
+- Treats
+- Other visual discovery content
+
+Never overwhelm the user with huge grids.
+
+==================================================
+47. APP STORE READINESS
+==================================================
+
+Prepare architecture for eventual App Store submission.
+
+Include:
+
+- App icon
+- Launch screen
+- Settings
+- Privacy information
+- Terms
+- Permission descriptions
+- Subscription handling
+- Restore purchases
+- Accessibility
+- Secure API architecture
+- Loading states
+- Error states
+- Empty states
+
+Never claim an iOS capability that does not actually exist.
+
+==================================================
+48. DEVELOPMENT PRIORITY
+==================================================
+
+Build in this order:
+
+PHASE 1:
+1. Navigation
+2. Home
+3. Persistent storage
+4. Day planner
+5. Week planner
+6. Month planner
+7. Task CRUD
+8. Projects
+
+PHASE 2:
+9. AI architecture
+10. AI day planner
+11. AI project organizer
+12. Hobby quiz
+13. Hobby recommendations
+
+PHASE 3:
+14. Discover
+15. Real image sourcing
+16. Treats
+17. Seasonal system
+18. Local discovery where technically possible
+
+PHASE 4:
+19. Crazy Day
+20. Party Mode
+21. Bucket List
+22. Morning Mode
+23. Peaceful Alarm
+24. Morning Focus
+
+PHASE 5:
+25. Journal
+26. Outfit planner
+27. AI Wellbeing Companion
+
+PHASE 6:
+28. Themes
+29. Icons
+30. Pro entitlements
+31. Subscription architecture
+32. Paywall
+33. Restore Purchases
+
+PHASE 7:
+34. Notifications
+35. Accessibility
+36. Offline behavior
+37. Error handling
+38. Performance
+39. App Store preparation
+
+==================================================
+49. FINAL VISUAL REQUIREMENT
+==================================================
+
+The final app must NOT look like a generic productivity app.
+
+Think:
+
+PINTEREST
++
+VINTAGE LIFESTYLE MAGAZINE
++
+ILLUSTRATED PLANNER
++
+MODERN AI ASSISTANT
+
+Use:
+
+- Editorial serif typography
+- Clean sans-serif body text
+- Cream backgrounds
+- Soft theme colors
+- Hand-drawn illustrations
+- Real photography
+- Circular visual collections
+- Large featured images
+- Beautiful whitespace
+- Small visual details
+- Minimal but distinctive layouts
+
+The Hobby Finder and Discover pages should be especially visual.
+
+Large image first.
+Typography second.
+Description underneath.
+Useful information.
+Then clear actions.
+
+Do not make everything a tiny card.
+
+==================================================
+50. FINAL QUALITY CHECK
+==================================================
+
+Before considering Dilly Do complete, test:
+
+- Can users create tasks?
+- Edit tasks?
+- Delete tasks?
+- Complete tasks?
+- Tasks persist after restart?
+- Tasks appear in Day/Week/Month?
+- Can AI generate schedules?
+- Can AI output be edited?
+- Does Hobby Finder work?
+- Maximum 10 recommendations?
+- Do images match activities?
+- Are real/licensed images used where possible?
+- Does Crazy Day work?
+- Does Party Mode work?
+- Does Journal save?
+- Do photos work with permission?
+- Does Bucket List save?
+- Does Outfit Planner work?
+- Does Morning Mode work?
+- Does Peaceful Morning work?
+- Does the notification/reminder architecture work?
+- Does Morning Focus work?
+- Does it avoid falsely claiming app blocking?
+- Do themes persist?
+- Do Pro entitlements work?
+- Does Restore Purchases work when configured?
+- Are loading states present?
+- Are errors handled?
+- Are empty states present?
+- Are permissions requested appropriately?
+- Is user data private?
+- Is the interface accessible?
+- Is there no emoji usage anywhere?
+
+MOST IMPORTANT:
+
+DO NOT BUILD A STATIC DEMO.
+
+BUILD THE REAL FUNCTIONAL PRODUCT ARCHITECTURE.
+
+Prioritize functionality first, then visual polish.
+
+Make every possible feature genuinely work without requiring an OpenAI API key during development by using local/rule-based logic where appropriate.
+
+Where true AI, live location, licensed image APIs, notifications, or Apple subscriptions require external configuration, build the correct architecture and isolate the configuration clearly so it can be connected later.
+
+Do not fake functionality.
+
+Do not invent capabilities.
+
+Do not use misleading AI-generated craft photos.
+
+Do not overwhelm users with huge recommendation grids.
+
+Do not use emojis.
+
+Keep the interface minimal.
+
+Make the visual identity distinctive.
+
+Make Dilly Do feel like a real product that could eventually become a polished App Store application.
+
+THE FINAL GOAL:
+
+Dilly Do should make users think:
+
+“I don't know what to do.”
+
+Then immediately help them get to:
+
+“Okay, I have a plan.”

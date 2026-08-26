@@ -1,10 +1,32 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 
-export type Task = { id: string; title: string; date: string; time?: string; category: string; priority: 'low' | 'medium' | 'high'; completed: boolean; notes?: string };
-export type Project = { id: string; title: string; description: string; deadline?: string; subtasks: { id: string; title: string; completed: boolean }[] };
-export type JournalEntry = { id: string; title: string; body: string; mood: string; date: string };
-export type BucketItem = { id: string; title: string; category: string; completed: boolean };
+export type Task = {
+  id: string;
+  title: string;
+  date: string;
+  time?: string;
+  endTime?: string;
+  category: string;
+  priority: 'low' | 'medium' | 'high';
+  completed: boolean;
+  notes?: string;
+  repeat?: 'none' | 'daily' | 'weekly';
+  reminder?: boolean;
+  createdAt?: string;
+};
+export type ProjectSubtask = { id: string; title: string; completed: boolean };
+export type Project = {
+  id: string;
+  title: string;
+  description: string;
+  deadline?: string;
+  priority?: 'low' | 'medium' | 'high';
+  subtasks: ProjectSubtask[];
+  createdAt?: string;
+};
+export type JournalEntry = { id: string; title: string; body: string; mood: string; date: string; tags?: string[] };
+export type BucketItem = { id: string; title: string; category: string; completed: boolean; deadline?: string; notes?: string };
 export type Hobby = { id: string; name: string; reason: string; difficulty: string; time: string; cost: string; icon: string; tags: string[]; indoor: boolean; group: boolean };
 export type Activity = { id: string; name: string; description: string; category: string; time: string; cost: string; indoor: boolean; group: boolean; icon: string };
 type State = { tasks: Task[]; projects: Project[]; journal: JournalEntry[]; bucket: BucketItem[]; savedHobbies: string[]; displayName: string; theme: string; isPro: boolean };
@@ -51,7 +73,30 @@ const activities: Activity[] = [
   { id: 'a9', name: 'Stretch and reset', description: 'A gentle ten-minute movement break with slow breathing.', category: 'Movement', time: '10 min', cost: 'Free', indoor: true, group: false, icon: 'body-outline' },
 ];
 
-type ContextValue = State & { loading: boolean; today: string; hobbies: Hobby[]; activities: Activity[]; addTask: (task: Omit<Task, 'id'>) => void; toggleTask: (id: string) => void; deleteTask: (id: string) => void; addProject: (title: string, description: string, subtasks?: string[]) => void; toggleSubtask: (projectId: string, subtaskId: string) => void; addJournal: (entry: Omit<JournalEntry, 'id'>) => void; toggleBucket: (id: string) => void; addBucket: (title: string) => void; saveHobby: (id: string) => void; setDisplayName: (name: string) => void; setTheme: (theme: string) => void; generateCrazyDay: () => void; };
+type ContextValue = State & {
+  loading: boolean;
+  today: string;
+  hobbies: Hobby[];
+  activities: Activity[];
+  addTask: (task: Omit<Task, 'id'>) => void;
+  updateTask: (id: string, task: Partial<Omit<Task, 'id'>>) => void;
+  toggleTask: (id: string) => void;
+  deleteTask: (id: string) => void;
+  duplicateTask: (id: string) => void;
+  addProject: (title: string, description: string, subtasks?: string[]) => void;
+  updateProject: (id: string, project: Partial<Omit<Project, 'id'>>) => void;
+  deleteProject: (id: string) => void;
+  addSubtask: (projectId: string, title: string) => void;
+  toggleSubtask: (projectId: string, subtaskId: string) => void;
+  addJournal: (entry: Omit<JournalEntry, 'id'>) => void;
+  deleteJournal: (id: string) => void;
+  toggleBucket: (id: string) => void;
+  addBucket: (title: string) => void;
+  saveHobby: (id: string) => void;
+  setDisplayName: (name: string) => void;
+  setTheme: (theme: string) => void;
+  generateCrazyDay: () => void;
+};
 const Ctx = createContext<ContextValue | null>(null);
 const id = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -63,12 +108,21 @@ export function DillyDoProvider({ children }: { children: ReactNode }) {
   const update = (fn: (s: State) => State) => setState(s => fn(s));
   const value = useMemo<ContextValue>(() => ({
     ...state, loading, today, hobbies, activities,
-    addTask: task => update(s => ({ ...s, tasks: [...s.tasks, { ...task, id: id() }] })),
+    addTask: task => update(s => ({ ...s, tasks: [...s.tasks, { ...task, id: id(), createdAt: task.createdAt ?? new Date().toISOString() }] })),
+    updateTask: (taskId, task) => update(s => ({ ...s, tasks: s.tasks.map(t => t.id === taskId ? { ...t, ...task } : t) })),
     toggleTask: taskId => update(s => ({ ...s, tasks: s.tasks.map(t => t.id === taskId ? { ...t, completed: !t.completed } : t) })),
     deleteTask: taskId => update(s => ({ ...s, tasks: s.tasks.filter(t => t.id !== taskId) })),
-    addProject: (title, description, subtasks = []) => update(s => ({ ...s, projects: [...s.projects, { id: id(), title, description, subtasks: subtasks.map(title => ({ id: id(), title, completed: false })) }] })),
+    duplicateTask: taskId => update(s => {
+      const original = s.tasks.find(task => task.id === taskId);
+      return original ? { ...s, tasks: [...s.tasks, { ...original, id: id(), title: `${original.title} (copy)`, completed: false, createdAt: new Date().toISOString() }] } : s;
+    }),
+    addProject: (title, description, subtasks = []) => update(s => ({ ...s, projects: [...s.projects, { id: id(), title, description, subtasks: subtasks.map(title => ({ id: id(), title, completed: false })), createdAt: new Date().toISOString() }] })),
+    updateProject: (projectId, project) => update(s => ({ ...s, projects: s.projects.map(p => p.id === projectId ? { ...p, ...project } : p) })),
+    deleteProject: projectId => update(s => ({ ...s, projects: s.projects.filter(p => p.id !== projectId) })),
+    addSubtask: (projectId, title) => update(s => ({ ...s, projects: s.projects.map(p => p.id === projectId ? { ...p, subtasks: [...p.subtasks, { id: id(), title, completed: false }] } : p) })),
     toggleSubtask: (projectId, subtaskId) => update(s => ({ ...s, projects: s.projects.map(p => p.id === projectId ? { ...p, subtasks: p.subtasks.map(st => st.id === subtaskId ? { ...st, completed: !st.completed } : st) } : p) })),
     addJournal: entry => update(s => ({ ...s, journal: [{ ...entry, id: id() }, ...s.journal] })),
+    deleteJournal: entryId => update(s => ({ ...s, journal: s.journal.filter(entry => entry.id !== entryId) })),
     toggleBucket: bucketId => update(s => ({ ...s, bucket: s.bucket.map(b => b.id === bucketId ? { ...b, completed: !b.completed } : b) })),
     addBucket: title => update(s => ({ ...s, bucket: [...s.bucket, { id: id(), title, category: 'Experiences', completed: false }] })),
     saveHobby: hobbyId => update(s => ({ ...s, savedHobbies: s.savedHobbies.includes(hobbyId) ? s.savedHobbies.filter(h => h !== hobbyId) : [...s.savedHobbies, hobbyId] })),
