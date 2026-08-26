@@ -91,9 +91,52 @@ function matchesFilters(item: Hobby | Activity, filters: Filters) {
     && (filters.mood === 'Any' || tags.includes(mood) || searchableText(item).includes(mood));
 }
 
+type RecommendationProfile = {
+  selectedReferences: Set<string>;
+  categories: Set<string>;
+  tags: Set<string>;
+};
+
+function buildRecommendationProfile(chosenActivityIds: string[], hobbies: Hobby[], activities: Activity[]): RecommendationProfile {
+  const selectedItems = chosenActivityIds.reduce<Array<Hobby | Activity>>((items, reference) => {
+    const [type, id] = reference.split(':');
+    if (type === 'hobby') {
+      const hobby = hobbies.find(item => item.id === id);
+      if (hobby) items.push(hobby);
+    }
+    if (type === 'activity') {
+      const activity = activities.find(item => item.id === id);
+      if (activity) items.push(activity);
+    }
+    return items;
+  }, []);
+
+  return {
+    selectedReferences: new Set(chosenActivityIds),
+    categories: new Set(selectedItems.map(categoryFor)),
+    tags: new Set(selectedItems.flatMap(item => item.tags ?? [])),
+  };
+}
+
+function recommendationScore(item: Hobby | Activity, mode: Mode, profile: RecommendationProfile) {
+  const reference = `${mode === 'hobbies' ? 'hobby' : 'activity'}:${item.id}`;
+  const sharedTags = (item.tags ?? []).filter(tag => profile.tags.has(tag)).length;
+  return (profile.selectedReferences.has(reference) ? 1000 : 0)
+    + (profile.categories.has(categoryFor(item)) ? 100 : 0)
+    + sharedTags * 10;
+}
+
+function prioritizeRecommendations<T extends Hobby | Activity>(items: T[], mode: Mode, profile: RecommendationProfile) {
+  if (!profile.selectedReferences.size) return items;
+  return items
+    .map((item, index) => ({ item, index, score: recommendationScore(item, mode, profile) }))
+    .sort((a, b) => b.score - a.score || a.index - b.index)
+    .map(({ item }) => item);
+}
+
 export default function Discover() {
   const colors = useColors();
-  const { hobbies, activities, savedHobbies, saveHobby, addTask, today } = useDillyDo();
+  const { hobbies, activities, chosenActivityIds, savedHobbies, saveHobby, addTask, today } = useDillyDo();
   const [query, setQuery] = useState('');
   const [mode, setMode] = useState<Mode>('hobbies');
   const [selectedHobby, setSelectedHobby] = useState<string | null>(null);
@@ -105,9 +148,17 @@ export default function Discover() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [showAll, setShowAll] = useState(false);
 
+  const recommendationProfile = useMemo(() => buildRecommendationProfile(chosenActivityIds, hobbies, activities), [chosenActivityIds, hobbies, activities]);
   const searchHobbies = useMemo(() => hobbies.filter(hobby => searchableText(hobby).includes(query.toLowerCase()) && matchesFilters(hobby, filters)), [hobbies, query, filters]);
   const searchActivities = useMemo(() => activities.filter(activity => searchableText(activity).includes(query.toLowerCase()) && matchesFilters(activity, filters)), [activities, query, filters]);
-  const recommended = finderResults ? hobbies.filter(hobby => finderResults.includes(hobby.id)).slice(0, 10) : searchHobbies;
+  const prioritizedHobbies = useMemo(() => prioritizeRecommendations(searchHobbies, 'hobbies', recommendationProfile), [searchHobbies, recommendationProfile]);
+  const prioritizedActivities = useMemo(() => prioritizeRecommendations(searchActivities, 'activities', recommendationProfile), [searchActivities, recommendationProfile]);
+  const finderMatches = useMemo(() => finderResults
+    ? finderResults.map(id => searchHobbies.find(hobby => hobby.id === id)).filter((hobby): hobby is Hobby => Boolean(hobby))
+    : [], [finderResults, searchHobbies]);
+  const recommended = finderResults ? finderMatches : prioritizedHobbies;
+  const hasActiveFilters = Object.values(filters).some(value => !['All', 'Any', 'Either'].includes(value));
+  const showingPersonalizedRecommendations = chosenActivityIds.length > 0 && !finderResults && !query.trim() && !hasActiveFilters;
   const chosen = hobbies.find(hobby => hobby.id === selectedHobby);
   const question = finderQuestions[finderStep];
 
@@ -158,13 +209,15 @@ export default function Discover() {
            {finderResults && <BubbleButton onPress={() => setFinderResults(null)} style={{ marginTop: 12 }}><Text style={{ color: colors.accentForeground, fontWeight: '700' }}>Clear quiz results</Text></BubbleButton>}
         </Card>
         {chosen && <HobbyDetail hobby={chosen} colors={colors} saved={savedHobbies.includes(chosen.id)} onClose={() => setSelectedHobby(null)} onSave={() => saveHobby(chosen.id)} onAdd={() => addHobbyToPlan(chosen)} />}
-         <Text style={[local.heading, { color: colors.foreground }]}>{finderResults ? 'Your matches' : 'Hobbies'} · {recommended.length}</Text>
+         <Text style={[local.heading, { color: colors.foreground }]}>{finderResults ? 'Your matches' : showingPersonalizedRecommendations ? 'Picked for you' : 'Hobbies'} · {recommended.length}</Text>
+         {showingPersonalizedRecommendations && <Text style={{ color: colors.mutedForeground, marginTop: -5, marginBottom: 12 }}>Based on your activity choices. Search or filter to explore beyond them.</Text>}
          {recommended.length === 0 ? <Card><Text style={{ color: colors.mutedForeground }}>No matches yet. Try a broader search, clear a filter, or take the Hobby Finder quiz.</Text></Card> : recommended.slice(0, showAll ? recommended.length : 24).map(hobby => <HobbyCard key={hobby.id} hobby={hobby} colors={colors} saved={savedHobbies.includes(hobby.id)} onSave={() => saveHobby(hobby.id)} onOpen={() => setSelectedHobby(hobby.id)} />)}
          {!finderResults && recommended.length > 24 && !showAll ? <BubbleButton onPress={() => setShowAll(true)} style={[local.showAll, { borderColor: colors.primary }]}><Text style={{ color: colors.primary, fontWeight: '900' }}>Show all {recommended.length} hobbies</Text></BubbleButton> : null}
       </> : <>
-         <Text style={[local.heading, { color: colors.foreground }]}>Activities · {searchActivities.length}</Text>
-          {searchActivities.length === 0 ? <Card><Text style={{ color: colors.mutedForeground }}>Nothing matched that search. Try “creative”, “outside”, or “friends”.</Text></Card> : searchActivities.slice(0, showAll ? searchActivities.length : 24).map(activity => <ActivityCard key={activity.id} activity={activity} colors={colors} onStart={() => addTask({ title: activity.name, date: today, time: 'Anytime', category: activity.category, priority: 'low', completed: false, notes: activity.description, doodle: activity.doodle })} />)}
-         {searchActivities.length > 24 && !showAll ? <BubbleButton onPress={() => setShowAll(true)} style={[local.showAll, { borderColor: colors.primary }]}><Text style={{ color: colors.primary, fontWeight: '900' }}>Show all {searchActivities.length} activities</Text></BubbleButton> : null}
+         <Text style={[local.heading, { color: colors.foreground }]}>{showingPersonalizedRecommendations ? 'Activities picked for you' : 'Activities'} · {prioritizedActivities.length}</Text>
+         {showingPersonalizedRecommendations && <Text style={{ color: colors.mutedForeground, marginTop: -5, marginBottom: 12 }}>Related to your activity choices. Search or filter to change the mix.</Text>}
+          {prioritizedActivities.length === 0 ? <Card><Text style={{ color: colors.mutedForeground }}>Nothing matched that search. Try “creative”, “outside”, or “friends”.</Text></Card> : prioritizedActivities.slice(0, showAll ? prioritizedActivities.length : 24).map(activity => <ActivityCard key={activity.id} activity={activity} colors={colors} onStart={() => addTask({ title: activity.name, date: today, time: 'Anytime', category: activity.category, priority: 'low', completed: false, notes: activity.description, doodle: activity.doodle })} />)}
+         {prioritizedActivities.length > 24 && !showAll ? <BubbleButton onPress={() => setShowAll(true)} style={[local.showAll, { borderColor: colors.primary }]}><Text style={{ color: colors.primary, fontWeight: '900' }}>Show all {prioritizedActivities.length} activities</Text></BubbleButton> : null}
       </>}
 
       {finderOpen && <View style={[local.finderPanel, { backgroundColor: colors.card, borderColor: colors.border }]}><View style={styles.row}><View style={{ flex: 1 }}><Text style={[local.finderEyebrow, { color: colors.primary }]}>QUESTION {finderStep + 1} OF {finderQuestions.length}</Text><Text style={[local.finderTitle, { color: colors.foreground }]}>{question.title}</Text></View><IconButton name="close" onPress={() => setFinderOpen(false)} /></View><Text style={{ color: colors.mutedForeground, marginTop: 7, lineHeight: 20 }}>{question.detail}</Text><View style={local.finderProgress}><View style={[local.finderProgressFill, { backgroundColor: colors.primary, width: `${((finderStep + 1) / finderQuestions.length) * 100}%` }]} /></View>{question.options.map(option => <BubbleButton key={option.value} onPress={() => chooseFinderOption(option)} style={[local.finderOption, { backgroundColor: colors.secondary }]}><Text style={{ color: colors.foreground, fontSize: 16, fontWeight: '800' }}>{option.label}</Text><Ionicons name="arrow-forward" size={18} color={colors.primary} /></BubbleButton>)}{finderStep > 0 && <BubbleButton onPress={() => setFinderStep(step => step - 1)} style={{ alignSelf: 'center', marginTop: 9 }}><Text style={{ color: colors.mutedForeground, fontWeight: '700' }}>Back</Text></BubbleButton>}</View>}
