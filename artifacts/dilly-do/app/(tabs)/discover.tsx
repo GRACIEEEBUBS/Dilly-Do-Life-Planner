@@ -300,7 +300,7 @@ const local = StyleSheet.create({
   daySectionIcon: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   daySectionTitle: { fontSize: 18, fontWeight: '900' },
   hobbyGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  visualCard: { padding: 12, width: '48.5%', marginBottom: 0 },
+  visualCard: { padding: 12, width: '100%', marginBottom: 0 },
   activityCard: { padding: 12, width: '100%' },
   heroImage: { width: '100%', height: 168, borderRadius: 17 },
   detailImage: { width: '100%', height: 190, borderRadius: 17 },

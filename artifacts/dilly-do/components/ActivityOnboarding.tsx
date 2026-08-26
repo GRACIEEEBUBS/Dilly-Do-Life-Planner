@@ -73,7 +73,7 @@ const local = StyleSheet.create({
   copy: { fontSize: 15, lineHeight: 21, marginTop: 9, marginBottom: 16 },
   selectionRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 9, paddingBottom: 16 },
-  choice: { width: '48.5%', minHeight: 158, borderWidth: 1.5, borderRadius: 17, padding: 9, position: 'relative' },
+  choice: { width: '100%', minHeight: 158, borderWidth: 1.5, borderRadius: 17, padding: 9, position: 'relative' },
   thumb: { width: '100%', height: 76, borderRadius: 12 },
   choiceCheck: { position: 'absolute', top: 10, right: 10, borderRadius: 14 },
   continueButton: { minHeight: 54, borderRadius: 17, alignItems: 'center', justifyContent: 'center', marginTop: 9 },
