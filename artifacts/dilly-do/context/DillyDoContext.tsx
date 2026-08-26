@@ -7,6 +7,8 @@ import { DoodleScene, getDoodleScene } from '../components/DoodleIllustration';
 import { catalogImageFor } from '../data/catalogImages';
 import { daySectionFor, DaySection } from '../data/daySections';
 import { localDateKey } from '../data/dateKeys';
+import { SeasonalAvailability, springAvailability, easterAvailability, isIdeaAvailable } from '../data/seasonalAvailability';
+import { useCurrentLocalDate } from '../hooks/useCurrentLocalDate';
 
 export type Task = {
   id: string;
@@ -52,11 +54,11 @@ export type JournalEntry = { id: string; title: string; body: string; mood: stri
 export type BucketItem = { id: string; title: string; category: string; completed: boolean; deadline?: string; notes?: string };
 export type Hobby = {
   id: string; name: string; reason: string; difficulty: string; time: string; cost: string; icon: string; tags: string[]; indoor: boolean; group: boolean; category?: string;
-  image?: ImageSourcePropType; doodle?: DoodleScene; materials?: string[]; instructions?: string[]; details?: string; beginnerFriendly?: boolean; relatedIds?: string[]; seasons?: SeasonalTag[];
+  image?: ImageSourcePropType; doodle?: DoodleScene; materials?: string[]; instructions?: string[]; details?: string; beginnerFriendly?: boolean; relatedIds?: string[]; seasons?: SeasonalTag[]; availability?: SeasonalAvailability;
 };
 export type Activity = {
   id: string; name: string; description: string; category: string; time: string; cost: string; indoor: boolean; group: boolean; icon: string;
-  image?: ImageSourcePropType; doodle?: DoodleScene; materials?: string[]; instructions?: string[]; details?: string; difficulty?: string; beginnerFriendly?: boolean; tags?: string[]; relatedIds?: string[]; seasons?: SeasonalTag[];
+  image?: ImageSourcePropType; doodle?: DoodleScene; materials?: string[]; instructions?: string[]; details?: string; difficulty?: string; beginnerFriendly?: boolean; tags?: string[]; relatedIds?: string[]; seasons?: SeasonalTag[]; availability?: SeasonalAvailability;
 };
 export type RoutineStep = { id: string; title: string; minutes: number; completed: boolean; time?: string };
 export type Routine = { id: string; name: string; wakeTime: string; reminder: boolean; notificationId?: string; stepNotificationIds?: string[]; steps: RoutineStep[] };
@@ -78,7 +80,6 @@ const ThemeContext = createContext<{ theme: string; customPalette?: CustomPalett
 
 const key = 'dilly-do-state-v2';
 const legacyKey = 'dilly-do-state-v1';
-const today = localDateKey();
 export function getCategoryDoodle(category: string): DoodleScene {
   return getDoodleScene('', category);
 }
@@ -110,6 +111,13 @@ const starter: State = {
 
 const materialsFor = (name: string): string[] => {
   const value = name.toLowerCase();
+  if (value.includes('flower crown')) return ['Fresh flowers or sturdy greenery', 'Plain headband or floral wire', 'Floral tape', 'Scissors', 'Small water spray (optional)'];
+  if (value.includes('felt crown')) return ['Felt sheets', 'Paper for a crown template', 'Fabric scissors', 'Fabric glue or needle and thread', 'Ribbon or elastic'];
+  if (value.includes('flower pot')) return ['Terracotta flower pot', 'Acrylic paint', 'Small brushes', 'Water cup', 'Paper towel', 'Outdoor sealant (optional)'];
+  if (value.includes('flower press')) return ['Fresh, dry flowers', 'Plain paper', 'Heavy books or a flower press', 'Tweezers (optional)', 'A dry storage envelope'];
+  if (value.includes('easter egg')) return ['Reusable eggs or clean empty shells', 'Small basket or bag', 'Small treats or notes', 'Clue cards (optional)', 'A safe place to hide them'];
+  if (value.includes('shell') && value.includes('cross')) return ['Clean, dry shells or pressed flowers', 'Cardboard or a wooden cross shape', 'Craft glue', 'Tweezers', 'Paper or tray to catch small pieces'];
+  if (value.includes('nature walk')) return ['Comfortable shoes', 'Water', 'Sun or rain protection', 'Notebook or phone for notes', 'Small rubbish bag (optional)'];
   if (value.includes('time capsule')) return ['Sturdy box or container', 'Paper and pens', 'A few meaningful keepsakes', 'Labels or date card', 'Tape or ribbon'];
   if (value.includes('crossword')) return ['Crossword book or printable', 'Pencil or erasable pen', 'Quiet place', 'Dictionary (optional)'];
   if (value.includes('rock paint') || value.includes('paint a rock')) return ['Clean, dry smooth rocks', 'Acrylic paint', 'Small brushes', 'Water cup', 'Paper towel', 'Outdoor sealant (optional)'];
@@ -177,6 +185,34 @@ const materialsFor = (name: string): string[] => {
 type Tutorial = { details: string; instructions: string[] };
 const tutorialFor = (name: string): Tutorial => {
   const value = name.toLowerCase();
+  if (value.includes('flower crown')) return {
+    details: 'Use sturdy stems and work over a clear surface. Floral wire and scissors can be sharp, so take your time and ask for help if needed.',
+    instructions: ['Choose flowers or greenery that are safe to handle and not protected or privately owned.', 'Measure a headband or make a loose wire circle that sits comfortably without pinching.', 'Trim stems to a few centimetres and group small flowers before attaching them.', 'Wrap each group to the base with floral tape, overlapping the next group to hide the stems.', 'Check the crown as you go so the weight stays balanced and nothing points toward the face.', 'Tuck away every sharp wire end and mist the flowers lightly if they need moisture.', 'Wear it for a short celebration and store it cool if you want to keep it fresh.'],
+  };
+  if (value.includes('felt crown')) return {
+    details: 'A felt crown is easiest when the paper template fits before you cut fabric. Keep small pieces, glue, and needles away from young children and pets.',
+    instructions: ['Measure around the head and sketch a simple crown template with a small overlap.', 'Trace the template onto felt and cut it with fabric scissors.', 'Arrange shapes or letters on the crown before attaching anything.', 'Glue decorations or stitch them with small supervised stitches.', 'Join the ends with glue, thread, ribbon, or elastic so the crown sits comfortably.', 'Let glue cure fully on a flat surface and trim any scratchy edges.', 'Try it on gently and adjust the fit rather than pulling the felt.'],
+  };
+  if (value.includes('flower pot')) return {
+    details: 'Paint the outside of a clean pot and keep drainage holes clear. Use a suitable sealant only as directed and let every layer dry before adding a plant.',
+    instructions: ['Cover the work area and wipe the pot clean and dry.', 'Sketch a simple pattern or choose two or three colors on scrap paper.', 'Paint a thin base coat around the outside, leaving the drainage hole open.', 'Let the first coat dry, then add flowers, dots, stripes, or another small pattern.', 'Clean the rim and base before the paint hardens.', 'Let the pot cure fully; add an outdoor sealant only if its label is suitable for the surface.', 'Add a plant after the finish is dry and keep water from pooling in the saucer.'],
+  };
+  if (value.includes('flower press')) return {
+    details: 'Press flowers when they are dry, not wet from rain or dew. Handle fragile petals gently and never pick protected plants or flowers from someone else’s garden.',
+    instructions: ['Choose fresh flowers you are allowed to collect and let surface moisture dry first.', 'Trim thick stems and place each flower face-down between two clean sheets of paper.', 'Put the paper inside a heavy book or flower press with even pressure.', 'Add more weight without crushing the book or making the petals shift.', 'Leave the flowers for one to three weeks, checking only when you need to.', 'Move fully dry flowers with tweezers or clean dry fingers.', 'Store them flat in a dry envelope or use them in a card or collage.'],
+  };
+  if (value.includes('easter egg')) return {
+    details: 'Make the hunt welcoming and safe: use reusable eggs or clean containers, count everything before and after, and avoid hiding small items where young children or pets could reach them.',
+    instructions: ['Choose a safe indoor or outdoor area and decide how many eggs each person can find.', 'Fill reusable eggs with treats, notes, or clues while checking allergies and dietary needs.', 'Hide eggs in visible, reachable places away from roads, water, heat, and fragile items.', 'Give a simple boundary and a start signal so the hunt feels fair.', 'Keep a written count of every hiding place before the hunt begins.', 'Collect all eggs and wrappers afterward, including any that were not found right away.', 'Share the treats mindfully and reuse or clean the eggs for another day.'],
+  };
+  if (value.includes('shell') && value.includes('cross')) return {
+    details: 'Small shells can have sharp edges and flowers can be fragile. Work on a tray, use craft glue, and choose a backing that will not bend under the decorations.',
+    instructions: ['Cover a clear surface and sort clean, dry shells or pressed flowers by size and color.', 'Choose a cardboard or wooden cross shape and sketch a simple layout first.', 'Place the largest pieces as anchors, leaving a little space between decorations.', 'Attach pieces with small dots of craft glue, using tweezers for tiny shells.', 'Let the cross dry flat and do not lift it by a loose decoration.', 'Check every edge for sharp points and add a small amount of glue only where needed.', 'Display it somewhere dry and out of reach of anyone who might put small pieces in their mouth.'],
+  };
+  if (value.includes('nature walk')) return {
+    details: 'A spring nature walk can be as short as one block. Stay on permitted paths, leave plants and wildlife where they are, and check weather and daylight first.',
+    instructions: ['Choose a safe route and tell someone where you are going if you will be alone.', 'Check the weather, wear comfortable shoes, and bring water and suitable protection.', 'Start slowly and notice three signs of spring, such as new leaves, birds, or changing light.', 'Pause in one place to listen and record one sound, color, or texture.', 'Keep a respectful distance from wildlife, nests, and private or protected plants.', 'Take only photographs or notes and carry out any rubbish you bring in.', 'Return before conditions or daylight change and write down your favorite discovery.'],
+  };
   if (value.includes('pizza')) return {
     details: 'Makes one 10–12 inch pizza. For a crisp base, place a tray, pizza stone, or steel in the oven while it heats. Use oven mitts and keep an eye on the cheese near the end.',
     instructions: ['Place an oven rack in the upper-middle position and put your tray or stone inside.', 'Preheat to 475°F (245°C) for at least 30 minutes; a cold tray can make the base soft.', 'Stretch the dough on a lightly floured surface, leaving a slightly thicker rim.', 'Spread a thin layer of sauce, then add cheese and toppings without piling them too high.', 'Slide the pizza onto the hot tray or stone and bake for 10–15 minutes, until the crust is golden and the cheese is bubbling.', 'Rest for 3–5 minutes before slicing so the cheese sets and the steam can escape.', 'Let the oven and hot tray cool completely before cleaning.'],
@@ -427,6 +463,14 @@ const curatedHobbies: Hobby[] = [
    makeHobby({ id: 'crosswords', name: 'Crosswords', reason: 'Settle into a word puzzle and let one clue at a time become a satisfying little challenge.', difficulty: 'Medium', time: '20–60 min', cost: 'Under $10', icon: 'newspaper-outline', tags: ['learning', 'indoor', 'calm'], indoor: true, group: false }),
    makeHobby({ id: 'rock-painting', name: 'Rock painting', reason: 'Turn a smooth stone into a tiny painted character, pattern, or kind message.', difficulty: 'Easy', time: '30–60 min', cost: 'Under $10', icon: 'color-palette-outline', tags: ['creative', 'indoor', 'making'], indoor: true, group: false }),
    makeHobby({ id: 'tie-dye', name: 'Tie-dye', reason: 'Give a cotton item a bright, one-of-a-kind pattern with folds, bands, and color.', difficulty: 'Medium', time: '60–90 min', cost: 'Under $20', icon: 'shirt-outline', tags: ['creative', 'indoor', 'making'], indoor: true, group: false }),
+   makeHobby({ id: 'spring-flower-crowns', name: 'Flower crowns', reason: 'Make a soft spring crown from flowers or greenery and wear it for a little celebration.', difficulty: 'Medium', time: '45–90 min', cost: 'Under $20', icon: 'flower-outline', tags: ['creative', 'outdoor', 'making', 'spring'], indoor: false, group: true, seasons: ['spring'], availability: springAvailability }),
+   makeHobby({ id: 'spring-felt-crowns', name: 'Felt crowns', reason: 'Cut and decorate a colorful felt crown that feels playful and completely yours.', difficulty: 'Easy', time: '30–60 min', cost: 'Under $10', icon: 'ribbon-outline', tags: ['creative', 'indoor', 'making', 'spring'], indoor: true, group: false, seasons: ['spring'], availability: springAvailability }),
+   makeHobby({ id: 'spring-paint-flower-pots', name: 'Painting flower pots', reason: 'Give a simple pot a cheerful pattern before filling it with something that can grow.', difficulty: 'Easy', time: '30–60 min', cost: 'Under $10', icon: 'color-palette-outline', tags: ['creative', 'outdoor', 'making', 'spring'], indoor: false, group: false, seasons: ['spring'], availability: springAvailability }),
+   makeHobby({ id: 'spring-flower-pressing', name: 'Flower pressing', reason: 'Save the shape and color of spring flowers for a card, page, or tiny keepsake.', difficulty: 'Easy', time: '30–45 min', cost: 'Free', icon: 'leaf-outline', tags: ['creative', 'calm', 'nature', 'spring'], indoor: true, group: false, seasons: ['spring'], availability: springAvailability }),
+   makeHobby({ id: 'spring-picnic', name: 'Spring picnic', reason: 'Pack a few favorite foods and enjoy a fresh-air meal while the days feel new again.', difficulty: 'Easy', time: '60–90 min', cost: 'Under $20', icon: 'basket-outline', tags: ['outdoor', 'social', 'food', 'spring'], indoor: false, group: true, seasons: ['spring'], availability: springAvailability }),
+   makeHobby({ id: 'easter-egg-hunt', name: 'Easter egg hunt', reason: 'Hide a few treats or notes and make a cheerful hunt for friends or family.', difficulty: 'Easy', time: '30–60 min', cost: 'Under $20', icon: 'egg-outline', tags: ['outdoor', 'social', 'spring'], indoor: false, group: true, seasons: ['spring'], availability: easterAvailability }),
+   makeHobby({ id: 'shell-flower-cross', name: 'Shell or flower cross', reason: 'Arrange shells or pressed flowers into a small cross-shaped keepsake.', difficulty: 'Medium', time: '45–90 min', cost: 'Under $20', icon: 'add-outline', tags: ['creative', 'calm', 'making', 'spring'], indoor: true, group: false, seasons: ['spring'], availability: springAvailability }),
+   makeHobby({ id: 'spring-nature-walk', name: 'Spring nature walk', reason: 'Take a gentle walk and notice the small signs that the season is changing.', difficulty: 'Easy', time: '30–60 min', cost: 'Free', icon: 'walk-outline', tags: ['nature', 'outdoor', 'calm', 'spring'], indoor: false, group: false, seasons: ['spring'], availability: springAvailability }),
 ];
 
 const curatedActivities: Activity[] = [
@@ -491,6 +535,14 @@ const curatedActivities: Activity[] = [
    makeActivity({ id: 'do-a-crossword', name: 'Do a crossword', description: 'Settle into a word puzzle and let one clue at a time become a satisfying little challenge.', category: 'Learning', time: '20–60 min', cost: 'Under $10', indoor: true, group: false, icon: 'newspaper-outline' }),
    makeActivity({ id: 'paint-a-rock', name: 'Paint a rock', description: 'Turn a smooth stone into a tiny painted character, pattern, or kind message.', category: 'Creative', time: '30–60 min', cost: 'Under $10', indoor: true, group: false, icon: 'color-palette-outline' }),
    makeActivity({ id: 'tie-dye-an-item', name: 'Tie-dye an item', description: 'Give a cotton item a bright, one-of-a-kind pattern with folds, bands, and color.', category: 'Creative', time: '60–90 min', cost: 'Under $20', indoor: true, group: false, icon: 'shirt-outline' }),
+   makeActivity({ id: 'make-flower-crowns', name: 'Flower crowns', description: 'Build a wearable spring crown from flowers or greenery.', category: 'Creative', time: '45–90 min', cost: 'Under $20', indoor: false, group: true, icon: 'flower-outline', seasons: ['spring'], availability: springAvailability }),
+   makeActivity({ id: 'make-felt-crowns', name: 'Felt crowns', description: 'Cut, decorate, and join a colorful felt crown.', category: 'Creative', time: '30–60 min', cost: 'Under $10', indoor: true, group: false, icon: 'ribbon-outline', seasons: ['spring'], availability: springAvailability }),
+   makeActivity({ id: 'paint-flower-pots', name: 'Painting flower pots', description: 'Paint a cheerful pattern on a pot and leave the drainage hole clear.', category: 'Creative', time: '30–60 min', cost: 'Under $10', indoor: false, group: false, icon: 'color-palette-outline', seasons: ['spring'], availability: springAvailability }),
+   makeActivity({ id: 'press-flowers', name: 'Flower pressing', description: 'Press fresh flowers flat so you can keep their colors and shapes.', category: 'Nature', time: '30–45 min', cost: 'Free', indoor: true, group: false, icon: 'leaf-outline', seasons: ['spring'], availability: springAvailability }),
+   makeActivity({ id: 'have-a-spring-picnic', name: 'Spring picnic', description: 'Pack a few favorite foods and enjoy an easy meal outside.', category: 'Outdoors', time: '60–90 min', cost: 'Under $20', indoor: false, group: true, icon: 'basket-outline', seasons: ['spring'], availability: springAvailability }),
+   makeActivity({ id: 'plan-an-easter-egg-hunt', name: 'Easter egg hunt', description: 'Hide treats, notes, or clues for a cheerful spring hunt.', category: 'Social', time: '30–60 min', cost: 'Under $20', indoor: false, group: true, icon: 'egg-outline', seasons: ['spring'], availability: easterAvailability }),
+   makeActivity({ id: 'make-a-shell-flower-cross', name: 'Shell or flower cross', description: 'Arrange shells or pressed flowers into a small cross-shaped keepsake.', category: 'Creative', time: '45–90 min', cost: 'Under $20', indoor: true, group: false, icon: 'add-outline', seasons: ['spring'], availability: springAvailability }),
+   makeActivity({ id: 'take-a-spring-nature-walk', name: 'Spring nature walk', description: 'Walk gently and notice the small signs that spring is arriving.', category: 'Outdoors', time: '30–60 min', cost: 'Free', indoor: false, group: false, icon: 'walk-outline', seasons: ['spring'], availability: springAvailability }),
 ];
 
 type ContextValue = State & {
@@ -520,6 +572,8 @@ function notificationTrigger(date: string, time: string | undefined, repeat: Tas
 }
 
 export function DillyDoProvider({ children }: { children: ReactNode }) {
+  const currentLocalDate = useCurrentLocalDate();
+  const today = localDateKey(currentLocalDate);
   const [state, setState] = useState<State>(starter);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
@@ -653,14 +707,15 @@ export function DillyDoProvider({ children }: { children: ReactNode }) {
     setFocusSettings: settings => update(s => ({ ...s, focusSettings: { ...s.focusSettings, ...settings } })),
     requestNotificationPermission, scheduleTaskReminder, cancelTaskReminder, scheduleRoutineReminder, cancelRoutineReminder,
      generateCrazyDay: date => {
+       const availabilityDate = new Date(`${date}T12:00:00`);
       const chosen = state.chosenActivityIds.flatMap(reference => {
         if (reference.startsWith('activity:')) {
           const activity = [...state.generatedActivities, ...curatedActivities].find(item => item.id === reference.slice(9));
-          return activity ? [activity] : [];
+           return activity && isIdeaAvailable(activity, availabilityDate) ? [activity] : [];
         }
         if (reference.startsWith('hobby:')) {
           const hobby = [...state.generatedHobbies, ...curatedHobbies].find(item => item.id === reference.slice(6));
-          return hobby ? [{
+           return hobby && isIdeaAvailable(hobby, availabilityDate) ? [{
             id: reference,
             name: `Try ${hobby.name}`,
             description: hobby.reason,
@@ -677,11 +732,12 @@ export function DillyDoProvider({ children }: { children: ReactNode }) {
              details: hobby.details,
             difficulty: hobby.difficulty,
             tags: hobby.tags,
+             availability: hobby.availability,
           } satisfies Activity] : [];
         }
         return [];
       });
-       const allIdeas = [...state.generatedActivities, ...curatedActivities];
+       const allIdeas = [...state.generatedActivities, ...curatedActivities].filter(item => isIdeaAvailable(item, availabilityDate));
        const preferredIds = new Set(chosen.map(item => item.id));
        const candidates = [...chosen, ...allIdeas.filter(item => !preferredIds.has(item.id))];
        const score = (item: Activity) => {
@@ -709,7 +765,7 @@ export function DillyDoProvider({ children }: { children: ReactNode }) {
        }
        return scheduled;
     },
-  }), [state, loading]);
+  }), [state, loading, today]);
   return <ThemeContext.Provider value={{ theme: state.theme, customPalette: state.customPalette }}><Ctx.Provider value={value}>{children}</Ctx.Provider></ThemeContext.Provider>;
 }
 export const useDillyDo = () => { const value = useContext(Ctx); if (!value) throw new Error('useDillyDo must be used inside DillyDoProvider'); return value; };

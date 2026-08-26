@@ -61,6 +61,14 @@ const images = {
   crosswords: require('../assets/images/catalog/user/IMG_1490_1787749581455.jpeg'),
   rockPainting: require('../assets/images/catalog/user/IMG_1489_1787749581455.jpeg'),
   tieDye: require('../assets/images/catalog/user/IMG_1488_1787749581455.jpeg'),
+  flowerCrowns: require('../assets/images/catalog/user/IMG_1492_1787751664360.jpeg'),
+  feltCrowns: require('../assets/images/catalog/user/IMG_1493_1787751664360.jpeg'),
+  flowerPots: require('../assets/images/catalog/user/IMG_1494_1787751664360.jpeg'),
+  flowerPressing: require('../assets/images/catalog/user/IMG_1495_1787751664361.jpeg'),
+  springPicnic: require('../assets/images/catalog/user/IMG_1496_1787751664361.jpeg'),
+  easterEggHunt: require('../assets/images/catalog/user/IMG_1497_1787751664361.jpeg'),
+  shellFlowerCross: require('../assets/images/catalog/user/IMG_1498_1787751664361.jpeg'),
+  springNatureWalk: require('../assets/images/catalog/user/IMG_1499_1787751664361.jpeg'),
 } as const;
 
 export function catalogImageFor(name: string, _category = ''): ImageSourcePropType | undefined {
@@ -69,6 +77,14 @@ export function catalogImageFor(name: string, _category = ''): ImageSourcePropTy
   if (value.includes('crossword')) return images.crosswords;
   if (value.includes('rock paint') || value.includes('paint a rock')) return images.rockPainting;
   if (value.includes('tie dye') || value.includes('tie-dye')) return images.tieDye;
+  if (value.includes('flower crown')) return images.flowerCrowns;
+  if (value.includes('felt crown')) return images.feltCrowns;
+  if (value.includes('flower pot')) return images.flowerPots;
+  if (value.includes('flower press')) return images.flowerPressing;
+  if (value.includes('spring picnic')) return images.springPicnic;
+  if (value.includes('easter egg')) return images.easterEggHunt;
+  if (value.includes('shell') && value.includes('cross')) return images.shellFlowerCross;
+  if (value.includes('spring nature walk')) return images.springNatureWalk;
   if (value.includes('berry')) return images.berries;
   if (value.includes('rock climb') || value.includes('climbing')) return images.rockClimbing;
   if (value.includes('design clothing') || value.includes('clothing design')) return images.clothingDesign;

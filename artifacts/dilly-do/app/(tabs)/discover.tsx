@@ -2,10 +2,11 @@ import { Ionicons } from '@expo/vector-icons';
 import React, { useMemo, useState } from 'react';
 import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useColors } from '@/hooks/useColors';
-import { getAutoSeason, seasonLabels } from '@/constants/colors';
 import { Activity, Hobby, useDillyDo } from '@/context/DillyDoContext';
 import { SeasonalTag } from '@/data/activityCatalog';
 import { daySections, DaySection, groupByDaySection } from '@/data/daySections';
+import { getSeasonalContext, isIdeaAvailable } from '@/data/seasonalAvailability';
+import { useCurrentLocalDate } from '@/hooks/useCurrentLocalDate';
 import { BubbleButton, Card, Field, Header, IconButton, Pill, Screen, styles, VisualImage } from '@/components/ui';
 
 type Mode = 'hobbies' | 'activities';
@@ -141,8 +142,10 @@ function prioritizeRecommendations<T extends Hobby | Activity>(items: T[], mode:
 
 export default function Discover() {
   const colors = useColors();
-  const currentSeason = getAutoSeason();
-  const currentSeasonLabel = currentSeason === 'christmas' ? 'Winter & Christmas' : seasonLabels[currentSeason];
+  const currentDate = useCurrentLocalDate();
+  const seasonalContext = getSeasonalContext(currentDate);
+  const currentSeason: SeasonalTag = seasonalContext.season === 'autumn' ? 'fall' : seasonalContext.season === 'winter' ? 'christmas' : seasonalContext.season;
+  const currentSeasonLabel = seasonalContext.label;
   const { hobbies, activities, chosenActivityIds, recommendationAnswers, updateRecommendationAnswers, addGeneratedIdeas, savedHobbies, saveHobby, addTask, today } = useDillyDo();
   const [query, setQuery] = useState('');
   const [mode, setMode] = useState<Mode>('hobbies');
@@ -156,9 +159,11 @@ export default function Discover() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [showAll, setShowAll] = useState(false);
 
-  const recommendationProfile = useMemo(() => buildRecommendationProfile(chosenActivityIds, hobbies, activities, recommendationAnswers), [chosenActivityIds, hobbies, activities, recommendationAnswers]);
-  const searchHobbies = useMemo(() => hobbies.filter(hobby => searchableText(hobby).includes(query.toLowerCase()) && matchesFilters(hobby, filters)), [hobbies, query, filters]);
-  const searchActivities = useMemo(() => activities.filter(activity => searchableText(activity).includes(query.toLowerCase()) && matchesFilters(activity, filters)), [activities, query, filters]);
+  const availableHobbies = useMemo(() => hobbies.filter(hobby => isIdeaAvailable(hobby, currentDate)), [hobbies, currentDate]);
+  const availableActivities = useMemo(() => activities.filter(activity => isIdeaAvailable(activity, currentDate)), [activities, currentDate]);
+  const recommendationProfile = useMemo(() => buildRecommendationProfile(chosenActivityIds, availableHobbies, availableActivities, recommendationAnswers), [chosenActivityIds, availableHobbies, availableActivities, recommendationAnswers]);
+  const searchHobbies = useMemo(() => availableHobbies.filter(hobby => searchableText(hobby).includes(query.toLowerCase()) && matchesFilters(hobby, filters)), [availableHobbies, query, filters]);
+  const searchActivities = useMemo(() => availableActivities.filter(activity => searchableText(activity).includes(query.toLowerCase()) && matchesFilters(activity, filters)), [availableActivities, query, filters]);
   const prioritizedHobbies = useMemo(() => prioritizeRecommendations(searchHobbies, 'hobbies', recommendationProfile, currentSeason), [searchHobbies, recommendationProfile, currentSeason]);
   const prioritizedActivities = useMemo(() => prioritizeRecommendations(searchActivities, 'activities', recommendationProfile, currentSeason), [searchActivities, recommendationProfile, currentSeason]);
   const finderMatches = useMemo(() => finderResults
@@ -171,6 +176,9 @@ export default function Discover() {
   const groupedActivities = useMemo(() => groupByDaySection(visibleActivities), [visibleActivities]);
   const hasActiveFilters = Object.values(filters).some(value => !['All', 'Any', 'Either'].includes(value));
   const showingPersonalizedRecommendations = chosenActivityIds.length > 0 && !finderResults && !query.trim() && !hasActiveFilters;
+  const seasonalHobbies = availableHobbies.filter(hobby => hobby.availability && hobby.availability.kind !== 'year-round');
+  const seasonalActivities = availableActivities.filter(activity => activity.availability && activity.availability.kind !== 'year-round');
+  const unavailableSavedHobbies = hobbies.filter(hobby => savedHobbies.includes(hobby.id) && !isIdeaAvailable(hobby, currentDate));
   const chosen = hobbies.find(hobby => hobby.id === selectedHobby);
   const chosenActivity = activities.find(activity => activity.id === selectedActivity);
   const question = finderQuestions[finderStep];
@@ -217,6 +225,16 @@ export default function Discover() {
          <BubbleButton onPress={() => { setFilters(emptyFilters); setShowAll(false); }} style={local.clearFilters}><Text style={{ color: colors.primary, fontWeight: '800' }}>Clear filters</Text></BubbleButton>
        </View>}
 
+       {!query.trim() && !hasActiveFilters ? <View style={local.seasonalArea}>
+         <Card style={{ backgroundColor: colors.secondary, borderColor: colors.secondary }}>
+           <Text style={[local.seasonalEyebrow, { color: colors.primary }]}>WHAT’S IN SEASON</Text>
+           <Text style={[local.seasonalTitle, { color: colors.foreground }]}>{currentSeasonLabel}</Text>
+           <Text style={{ color: colors.mutedForeground, marginTop: 5, lineHeight: 20 }}>{seasonalContext.atmosphere} {(mode === 'hobbies' ? seasonalHobbies.length : seasonalActivities.length) ? 'A few timely ideas are ready below.' : 'Seasonal ideas will appear here when their time arrives.'}</Text>
+         </Card>
+         {mode === 'hobbies' && seasonalHobbies[0] ? <HobbyCard hobby={seasonalHobbies[0]} colors={colors} saved={savedHobbies.includes(seasonalHobbies[0].id)} onSave={() => saveHobby(seasonalHobbies[0].id)} onOpen={() => setSelectedHobby(seasonalHobbies[0].id)} /> : null}
+         {mode === 'activities' && seasonalActivities[0] ? <ActivityCard activity={seasonalActivities[0]} colors={colors} onOpen={() => setSelectedActivity(seasonalActivities[0].id)} onStart={() => addTask({ title: seasonalActivities[0].name, date: today, time: 'Anytime', category: seasonalActivities[0].category, priority: 'low', completed: false, notes: seasonalActivities[0].description, image: seasonalActivities[0].image })} /> : null}
+       </View> : null}
+
       {mode === 'hobbies' ? <>
         <Card style={{ backgroundColor: colors.accent, borderColor: colors.accent }}>
           <View style={styles.row}><Ionicons name="sparkles" size={25} color={colors.primary} /><View style={{ marginLeft: 12, flex: 1 }}><Text style={{ color: colors.foreground, fontSize: 17, fontWeight: '900' }}>Hobby Finder</Text><Text style={{ color: colors.mutedForeground, marginTop: 4 }}>Twelve tiny questions, then a short list matched to your energy, time, space, and interests.</Text></View></View>
@@ -224,17 +242,23 @@ export default function Discover() {
            {finderResults && <BubbleButton onPress={() => setFinderResults(null)} style={{ marginTop: 12 }}><Text style={{ color: colors.accentForeground, fontWeight: '700' }}>Clear quiz results</Text></BubbleButton>}
         </Card>
           <Text style={[local.heading, { color: colors.foreground }]}>{finderResults ? 'Your matches' : showingPersonalizedRecommendations ? 'Picked for you' : 'Hobbies'} · {recommended.length}</Text>
-          {!finderResults && <Text style={{ color: colors.mutedForeground, marginTop: -5, marginBottom: 12 }}>{currentSeasonLabel} ideas are gently shown first. Search anytime to explore everything.</Text>}
+           {!finderResults && <Text style={{ color: colors.mutedForeground, marginTop: -5, marginBottom: 12 }}>{currentSeasonLabel} ideas are gently shown first. Search and filters stay within what is available now.</Text>}
          {showingPersonalizedRecommendations && <Text style={{ color: colors.mutedForeground, marginTop: -5, marginBottom: 12 }}>Based on your activity choices. Search or filter to explore beyond them.</Text>}
            {recommended.length === 0 ? <Card><Text style={{ color: colors.mutedForeground }}>No matches yet. Try a broader search, clear a filter, or take the Hobby Finder quiz.</Text></Card> : daySections.map(section => groupedHobbies[section.key].length ? <View key={section.key} style={local.daySection}><View style={local.daySectionHeading}><View style={[local.daySectionIcon, { backgroundColor: colors.secondary }]}><Ionicons name={sectionIcons[section.key]} size={20} color={colors.primary} /></View><View style={{ flex: 1 }}><Text style={[local.daySectionTitle, { color: colors.foreground }]}>{section.title} · {groupedHobbies[section.key].length}</Text><Text style={{ color: colors.mutedForeground, fontSize: 12, lineHeight: 17, marginTop: 2 }}>{section.subtitle}</Text></View></View><View style={local.hobbyGrid}>{groupedHobbies[section.key].map(hobby => <HobbyCard key={hobby.id} hobby={hobby} colors={colors} saved={savedHobbies.includes(hobby.id)} onSave={() => saveHobby(hobby.id)} onOpen={() => setSelectedHobby(hobby.id)} />)}</View></View> : null)}
          {!finderResults && recommended.length > 24 && !showAll ? <BubbleButton onPress={() => setShowAll(true)} style={[local.showAll, { borderColor: colors.primary }]}><Text style={{ color: colors.primary, fontWeight: '900' }}>Show all {recommended.length} hobbies</Text></BubbleButton> : null}
       </> : <>
           <Text style={[local.heading, { color: colors.foreground }]}>{showingPersonalizedRecommendations ? 'Activities picked for you' : 'Activities'} · {prioritizedActivities.length}</Text>
-          <Text style={{ color: colors.mutedForeground, marginTop: -5, marginBottom: 12 }}>{currentSeasonLabel} ideas are gently shown first. Search anytime to explore everything.</Text>
+           <Text style={{ color: colors.mutedForeground, marginTop: -5, marginBottom: 12 }}>{currentSeasonLabel} ideas are gently shown first. Search and filters stay within what is available now.</Text>
          {showingPersonalizedRecommendations && <Text style={{ color: colors.mutedForeground, marginTop: -5, marginBottom: 12 }}>Related to your activity choices. Search or filter to change the mix.</Text>}
           {prioritizedActivities.length === 0 ? <Card><Text style={{ color: colors.mutedForeground }}>Nothing matched that search. Try “creative”, “outside”, or “friends”.</Text></Card> : daySections.map(section => groupedActivities[section.key].length ? <View key={section.key} style={local.daySection}><View style={local.daySectionHeading}><View style={[local.daySectionIcon, { backgroundColor: colors.secondary }]}><Ionicons name={sectionIcons[section.key]} size={20} color={colors.primary} /></View><View style={{ flex: 1 }}><Text style={[local.daySectionTitle, { color: colors.foreground }]}>{section.title} · {groupedActivities[section.key].length}</Text><Text style={{ color: colors.mutedForeground, fontSize: 12, lineHeight: 17, marginTop: 2 }}>{section.subtitle}</Text></View></View>{groupedActivities[section.key].map(activity => <ActivityCard key={activity.id} activity={activity} colors={colors} onOpen={() => setSelectedActivity(activity.id)} onStart={() => addTask({ title: activity.name, date: today, time: 'Anytime', category: activity.category, priority: 'low', completed: false, notes: activity.description, image: activity.image })} />)}</View> : null)}
          {prioritizedActivities.length > 24 && !showAll ? <BubbleButton onPress={() => setShowAll(true)} style={[local.showAll, { borderColor: colors.primary }]}><Text style={{ color: colors.primary, fontWeight: '900' }}>Show all {prioritizedActivities.length} activities</Text></BubbleButton> : null}
-       </>}
+        </>}
+
+       {mode === 'hobbies' && unavailableSavedHobbies.length ? <View style={local.savedSeasonalArea}>
+         <Text style={[local.heading, { color: colors.foreground }]}>Saved Activities · {unavailableSavedHobbies.length}</Text>
+         <Text style={{ color: colors.mutedForeground, marginTop: -5, marginBottom: 12 }}>These ideas are out of season, but they stay saved for later.</Text>
+         <View style={local.hobbyGrid}>{unavailableSavedHobbies.map(hobby => <HobbyCard key={hobby.id} hobby={hobby} colors={colors} saved onSave={() => saveHobby(hobby.id)} onOpen={() => setSelectedHobby(hobby.id)} />)}</View>
+       </View> : null}
 
       {finderOpen && <View style={[local.finderPanel, { backgroundColor: colors.card, borderColor: colors.border }]}><View style={styles.row}><View style={{ flex: 1 }}><Text style={[local.finderEyebrow, { color: colors.primary }]}>QUESTION {finderStep + 1} OF {finderQuestions.length}</Text><Text style={[local.finderTitle, { color: colors.foreground }]}>{question.title}</Text></View><IconButton name="close" onPress={() => setFinderOpen(false)} /></View><Text style={{ color: colors.mutedForeground, marginTop: 7, lineHeight: 20 }}>{question.detail}</Text><View style={local.finderProgress}><View style={[local.finderProgressFill, { backgroundColor: colors.primary, width: `${((finderStep + 1) / finderQuestions.length) * 100}%` }]} /></View>{question.options.map(option => <BubbleButton key={option.value} onPress={() => chooseFinderOption(option)} style={[local.finderOption, { backgroundColor: colors.secondary }]}><Text style={{ color: colors.foreground, fontSize: 16, fontWeight: '800' }}>{option.label}</Text><Ionicons name="arrow-forward" size={18} color={colors.primary} /></BubbleButton>)}{finderStep > 0 && <BubbleButton onPress={() => setFinderStep(step => step - 1)} style={{ alignSelf: 'center', marginTop: 9 }}><Text style={{ color: colors.mutedForeground, fontWeight: '700' }}>Back</Text></BubbleButton>}</View>}
     </Screen>
@@ -293,6 +317,10 @@ const local = StyleSheet.create({
   filterOption: { paddingHorizontal: 10, paddingVertical: 8, borderRadius: 12 },
   clearFilters: { alignSelf: 'flex-start', paddingVertical: 5 },
   showAll: { borderWidth: 1.5, borderRadius: 15, padding: 14, alignItems: 'center', marginBottom: 12 },
+  seasonalArea: { gap: 10, marginBottom: 12 },
+  seasonalEyebrow: { fontSize: 11, fontWeight: '900', letterSpacing: 1.1 },
+  seasonalTitle: { fontFamily: 'PlayfairDisplay_700Bold', fontSize: 21, fontWeight: '800', marginTop: 4 },
+  savedSeasonalArea: { marginTop: 4 },
   cta: { marginTop: 17, borderRadius: 14, padding: 13, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   heading: { fontFamily: 'PlayfairDisplay_700Bold', fontSize: 21, fontWeight: '800', marginTop: 11, marginBottom: 12 },
   daySection: { marginBottom: 18 },
