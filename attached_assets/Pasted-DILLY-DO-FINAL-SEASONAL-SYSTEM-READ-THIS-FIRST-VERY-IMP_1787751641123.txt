@@ -1,0 +1,583 @@
+DILLY DO — FINAL SEASONAL SYSTEM
+
+🚨 READ THIS FIRST — VERY IMPORTANT
+
+DO NOT REDESIGN OR CHANGE THE EXISTING DILLY DO APP.
+
+The current Dilly Do design is staying exactly as it is.
+
+Do NOT change:
+
+* Homepage layout
+* Navigation
+* Typography
+* Colours
+* Existing activity cards
+* Activity page layout
+* Existing images
+* Buttons
+* Animations
+* Categories
+* Search
+* Favourites
+* Progress
+* Existing features
+* Existing spacing
+* Existing overall aesthetic
+
+This is an addition to the existing app, NOT a redesign.
+
+I will provide the seasonal activities, descriptions, and pictures separately.
+
+Do not invent or replace the content I provide.
+
+The job is to build the seasonal framework and monthly atmosphere system around the content I give you.
+
+⸻
+
+1. 🌷 THE MAIN CONCEPT
+
+Dilly Do should feel like it changes throughout the year.
+
+Not through a complete redesign, but through:
+
+* Seasonal activities
+* Seasonal featured sections
+* Monthly wording
+* Small decorative details
+* Seasonal prompts
+* Special holiday activities
+
+The user should feel like Dilly Do is alive and changing with them throughout the year.
+
+The app should still be recognisably the exact same Dilly Do app.
+
+⸻
+
+2. 📅 SEASONAL ACTIVITY SYSTEM
+
+Every activity should have an availability setting.
+
+There are three main types:
+
+YEAR-ROUND
+
+Available January–December.
+
+Example:
+
+Drawing
+
+SEASONAL
+
+Available during specific months.
+
+Example:
+
+Spring activity → March, April, May
+
+SPECIAL EVENT
+
+Available during a shorter period.
+
+Examples:
+
+Halloween → October
+Christmas → December
+Valentine’s → February
+Easter → around March/April
+
+I will provide the actual activities and pictures.
+
+You only need to assign and manage their availability.
+
+⸻
+
+3. 🌸 SEASONS
+
+Use this basic seasonal structure:
+
+Spring
+
+* March
+* April
+* May
+
+Summer
+
+* June
+* July
+* August
+
+Autumn
+
+* September
+* October
+* November
+
+Winter
+
+* December
+* January
+* February
+
+The system should automatically determine the current month.
+
+⸻
+
+4. 🔄 AUTOMATIC MONTHLY CHANGE
+
+The app should automatically update when the month changes.
+
+For example:
+
+August → September
+
+Summer seasonal activities stop appearing in the normal seasonal discovery area.
+
+Autumn activities become available.
+
+September → October
+
+October-specific Halloween activities become available.
+
+November → December
+
+Winter and Christmas activities become available.
+
+No manual updates should be required.
+
+The system must work every year automatically.
+
+⸻
+
+5. ✨ MONTHLY ATMOSPHERE
+
+This is an important part of the feature.
+
+Every month should make a SMALL change to the feeling of the app.
+
+Do not create 12 completely different designs.
+
+Instead, keep approximately 90–95% of the interface exactly the same and let around 5–10% subtly change.
+
+Things that can change:
+
+* A headline
+* A greeting
+* A small prompt
+* Featured activity wording
+* A tiny decorative element
+* Seasonal illustrations
+* Small seasonal animations
+* Seasonal featured section
+
+⸻
+
+6. 💬 MONTHLY HEADLINES
+
+Create a system where the main prompts/greetings can automatically change based on the month.
+
+Examples:
+
+January
+
+Ready for a fresh start?
+
+February
+
+Ready to make February a little more fun?
+
+March
+
+Ready for a little spring inspiration?
+
+April
+
+Ready to make the most of spring?
+
+May
+
+Ready to get outside and try something new?
+
+June
+
+Ready for a summer full of things to try?
+
+July
+
+Ready for your next summer adventure?
+
+August
+
+One more summer adventure?
+
+September
+
+Ready for a fresh season of things to try?
+
+October
+
+Ready to plan a cozy fall day?
+
+November
+
+Ready for a cozy November?
+
+December
+
+Ready for a little winter magic?
+
+These are examples of the tone and concept.
+
+Make the system easy to edit later.
+
+⸻
+
+7. 🎨 SMALL MONTHLY VISUAL DETAILS
+
+Add very subtle monthly details.
+
+Examples:
+
+March / Spring
+
+Tiny flowers or soft spring details.
+
+April
+
+Small floral/Easter-inspired details.
+
+May
+
+Nature/outdoor details.
+
+June
+
+Summer/sun details.
+
+July
+
+Small summer/adventure details.
+
+August
+
+Late-summer details.
+
+September
+
+Early autumn details.
+
+October
+
+Leaves, pumpkins, or subtle Halloween details.
+
+November
+
+Cozy autumn details.
+
+December
+
+Snow/winter/Christmas details.
+
+January
+
+Cozy winter/new-year details.
+
+February
+
+Small Valentine’s/winter details.
+
+IMPORTANT:
+
+These must be subtle.
+
+Do NOT cover the interface with decorations.
+
+Do NOT make the app childish.
+
+Do NOT completely change the colour palette.
+
+Do NOT redesign the app every month.
+
+⸻
+
+8. 🌟 “WHAT’S IN SEASON”
+
+Add a small section within the existing activity discovery experience called something like:
+
+What’s in Season
+
+This should automatically update depending on the month.
+
+For example:
+
+October
+
+🍂 What’s in Season
+
+Autumn activities
+Halloween activities
+
+December
+
+❄️ What’s in Season
+
+Winter activities
+Christmas activities
+
+July
+
+☀️ What’s in Season
+
+Summer activities
+
+The section should use the existing Dilly Do activity cards and visual style.
+
+Do NOT create an entirely different card design.
+
+⸻
+
+9. 🖼️ SEASONAL ACTIVITIES + PICTURES
+
+I WILL PROVIDE THE ACTUAL ACTIVITIES AND THEIR PICTURES.
+
+Do NOT generate replacement activities.
+
+Do NOT use random images.
+
+Do NOT substitute images.
+
+Do NOT redesign the images.
+
+The system should simply display the content I provide during its assigned availability period.
+
+Each activity should be able to contain:
+
+* Name
+* Description
+* Image
+* Category
+* Season
+* Available months
+* Event/holiday if applicable
+* Free/Premium status if applicable
+
+⸻
+
+10. 🎲 RANDOM ACTIVITY GENERATOR
+
+Connect seasonal availability to the existing random activity generator.
+
+When the user asks for a random activity, it can choose from:
+
+* Year-round activities
+* Current seasonal activities
+* Current special-event activities
+
+It must NOT recommend activities that are currently unavailable.
+
+⸻
+
+11. 🔎 SEARCH
+
+The existing search system should understand seasonal availability.
+
+Out-of-season activities should not appear as normal recommendations.
+
+However, they should never be deleted.
+
+They simply become unavailable until their assigned season returns.
+
+⸻
+
+12. ❤️ SAVED ACTIVITIES
+
+Never delete saved activities because their season ends.
+
+Example:
+
+A user saves a Christmas activity.
+
+January arrives.
+
+The activity is no longer shown in seasonal discovery.
+
+But it remains inside:
+
+Saved Activities
+
+When December returns, it becomes seasonally available again.
+
+⸻
+
+13. ✅ COMPLETED ACTIVITIES
+
+Completed activities must remain permanently in the user’s history.
+
+Season changes must NEVER reset:
+
+* Completed activities
+* Progress
+* Achievements
+* Statistics
+* Activity history
+
+If a user completed a Christmas activity in December, it stays completed forever.
+
+⸻
+
+14. 🎄 SPECIAL HOLIDAY EVENTS
+
+The system must support special events that sit alongside the normal seasons.
+
+Examples:
+
+🎃 Halloween
+
+October
+
+🎄 Christmas
+
+December
+
+💕 Valentine’s
+
+February
+
+🐣 Easter
+
+March–April, based on the actual Easter date
+
+These should automatically appear when relevant.
+
+They should disappear when the event period ends, but the user’s saved/completed data must remain.
+
+⸻
+
+15. 🧩 EASY TO EXPAND
+
+Build this as a reusable system.
+
+I should be able to add a new activity later and simply assign:
+
+Availability:
+
+* Year-round
+* Spring
+* Summer
+* Autumn
+* Winter
+* Specific month
+* Special event
+
+The system should automatically handle when it appears.
+
+I should NOT need to manually change the app’s code every month.
+
+Also make it easy to add future events and seasonal collections.
+
+⸻
+
+16. 🌎 LOCAL DATE
+
+Use the user’s current local date/month to determine what should be displayed.
+
+Do not hard-code a single year.
+
+The system needs to work automatically every year:
+
+2026 → 2027 → 2028 → 2029 → etc.
+
+⸻
+
+17. 📱 KEEP IT RESPONSIVE
+
+The seasonal additions must work properly on:
+
+* Mobile
+* Tablet
+* Desktop
+
+Do not allow seasonal banners, text, decorations, or activity cards to overlap or break the existing layout.
+
+⸻
+
+18. 🚨 DO NOT OVERDO IT
+
+This is the biggest design rule.
+
+The seasonal system should feel like:
+
+“Dilly Do has changed a little for the season!”
+
+NOT:
+
+“The entire app has been redesigned for October.”
+
+Keep the existing Dilly Do aesthetic.
+
+Small changes are better than huge ones.
+
+⸻
+
+19. 🧠 FINAL USER EXPERIENCE
+
+Someone opens Dilly Do in different months and gets a slightly different experience.
+
+January
+
+Ready for a fresh start?
+
+Winter activities are featured.
+
+April
+
+Ready to make the most of spring?
+
+Spring activities are featured.
+
+July
+
+Ready for your next summer adventure?
+
+Summer activities are featured.
+
+October
+
+Ready to plan a cozy fall day?
+
+Autumn + Halloween activities are featured.
+
+December
+
+Ready for a little winter magic?
+
+Winter + Christmas activities are featured.
+
+But throughout all of this:
+
+The core Dilly Do app remains exactly the same.
+
+⸻
+
+🚨 FINAL NON-NEGOTIABLE INSTRUCTIONS
+
+KEEP THE EXISTING APP EXACTLY AS IT IS.
+
+Do not use this feature as an opportunity to redesign anything.
+
+I will provide:
+
+* Seasonal activity names
+* Activity descriptions
+* Activity pictures
+* Any specific seasonal content
+
+You build:
+
+The system that controls when they appear + the subtle monthly atmosphere.
+
+The final result should make Dilly Do feel:
+
+fresh → seasonal → personal → constantly changing → but still unmistakably Dilly Do.
