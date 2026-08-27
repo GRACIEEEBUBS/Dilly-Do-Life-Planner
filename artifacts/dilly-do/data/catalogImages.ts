@@ -69,10 +69,28 @@ const images = {
   easterEggHunt: require('../assets/images/catalog/user/IMG_1497_1787751664361.jpeg'),
   shellFlowerCross: require('../assets/images/catalog/user/IMG_1498_1787751664361.jpeg'),
   springNatureWalk: require('../assets/images/catalog/user/IMG_1499_1787751664361.jpeg'),
+  summerIceCream: require('../assets/images/catalog/user/IMG_1500_1787751785517.jpeg'),
+  summerSunsetPicnic: require('../assets/images/catalog/user/IMG_1501_1787751785517.jpeg'),
+  summerSnorkel: require('../assets/images/catalog/user/IMG_1502_1787751785517.jpeg'),
+  summerScrapbook: require('../assets/images/catalog/user/IMG_1503_1787751785517.jpeg'),
+  summerBeachDay: require('../assets/images/catalog/user/IMG_1504_1787751785517.jpeg'),
+  summerStringJewelry: require('../assets/images/catalog/user/IMG_1507_1787751785517.jpeg'),
+  summerShellOrganizer: require('../assets/images/catalog/user/IMG_1508_1787751785517.jpeg'),
+  summerShellAnimals: require('../assets/images/catalog/user/IMG_1509_1787751785517.jpeg'),
+  summerShellCandles: require('../assets/images/catalog/user/IMG_1510_1787751785517.jpeg'),
 } as const;
 
 export function catalogImageFor(name: string, _category = ''): ImageSourcePropType | undefined {
   const value = name.toLowerCase();
+  if (value.includes('homemade ice cream')) return images.summerIceCream;
+  if (value.includes('beach sunset picnic')) return images.summerSunsetPicnic;
+  if (value.includes('snorkel in the ocean')) return images.summerSnorkel;
+  if (value.includes('summer scrapbook')) return images.summerScrapbook;
+  if (value.includes('beach day') && value.includes('bring food')) return images.summerBeachDay;
+  if (value.includes('string anklets') && value.includes('bracelets')) return images.summerStringJewelry;
+  if (value.includes('shell') && value.includes('jewellery organizer')) return images.summerShellOrganizer;
+  if (value.includes('shell animals')) return images.summerShellAnimals;
+  if (value.includes('shell candles')) return images.summerShellCandles;
   if (value.includes('time capsule')) return images.timeCapsule;
   if (value.includes('crossword')) return images.crosswords;
   if (value.includes('rock paint') || value.includes('paint a rock')) return images.rockPainting;

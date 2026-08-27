@@ -19,6 +19,7 @@ export const seasonalAvailability = (season: SeasonalCycle): SeasonalAvailabilit
 });
 
 export const springAvailability = seasonalAvailability('spring');
+export const summerAvailability = seasonalAvailability('summer');
 export const easterAvailability: SeasonalAvailability = { kind: 'special-event', event: 'easter' };
 
 export const seasonLabels: Record<SeasonalCycle, string> = {
