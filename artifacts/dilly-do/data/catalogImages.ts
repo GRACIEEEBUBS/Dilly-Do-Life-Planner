@@ -78,10 +78,42 @@ const images = {
   summerShellOrganizer: require('../assets/images/catalog/user/IMG_1508_1787751785517.jpeg'),
   summerShellAnimals: require('../assets/images/catalog/user/IMG_1509_1787751785517.jpeg'),
   summerShellCandles: require('../assets/images/catalog/user/IMG_1510_1787751785517.jpeg'),
+  autumnCarvePumpkins: require('../assets/images/catalog/user/IMG_1511_1787788882433.jpeg'),
+  autumnFallBaking: require('../assets/images/catalog/user/IMG_1512_1787788882435.jpeg'),
+  autumnMovieNight: require('../assets/images/catalog/user/IMG_1513_1787788882435.jpeg'),
+  autumnScentedCandle: require('../assets/images/catalog/user/IMG_1514_1787788882435.jpeg'),
+  autumnClayCharms: require('../assets/images/catalog/user/IMG_1516_1787788882435.jpeg'),
+  autumnYarnPumpkin: require('../assets/images/catalog/user/IMG_1517_1787788882435.jpeg'),
+  autumnKnitSocks: require('../assets/images/catalog/user/IMG_1518_1787788882435.jpeg'),
+  autumnBucketList: require('../assets/images/catalog/user/IMG_1532_1787789091957.jpeg'),
+  autumnPickApples: require('../assets/images/catalog/user/IMG_1533_1787789091957.jpeg'),
+  autumnCaramelisedApples: require('../assets/images/catalog/user/IMG_1534_1787789091957.jpeg'),
+  autumnReadUnderTree: require('../assets/images/catalog/user/IMG_1535_1787789091957.jpeg'),
+  autumnBikePark: require('../assets/images/catalog/user/IMG_1536_1787789091957.jpeg'),
+  autumnLibrary: require('../assets/images/catalog/user/IMG_1537_1787789353131.jpeg'),
+  autumnPumpkinPatch: require('../assets/images/catalog/user/IMG_1538_1787789353130.jpeg'),
+  autumnRakeLeaves: require('../assets/images/catalog/user/IMG_1539_1787789491204.jpeg'),
+  autumnCinnamonPancakes: require('../assets/images/catalog/user/IMG_1540_1787789491181.jpeg'),
 } as const;
 
 export function catalogImageFor(name: string, _category = ''): ImageSourcePropType | undefined {
   const value = name.toLowerCase();
+  if (value.includes('carve pumpkins')) return images.autumnCarvePumpkins;
+  if (value.includes('fall baking')) return images.autumnFallBaking;
+  if (value.includes('cozy movie night')) return images.autumnMovieNight;
+  if (value.includes('fall scented candle')) return images.autumnScentedCandle;
+  if (value.includes('spratt clay fall charms')) return images.autumnClayCharms;
+  if (value.includes('crochet a pumpkin')) return images.autumnYarnPumpkin;
+  if (value.includes('pair of socks')) return images.autumnKnitSocks;
+  if (value.includes('pick apples')) return images.autumnPickApples;
+  if (value.includes('caramelised apples')) return images.autumnCaramelisedApples;
+  if (value.includes('read under a tree')) return images.autumnReadUnderTree;
+  if (value.includes('bike in the park')) return images.autumnBikePark;
+  if (value.includes('fall bucket list')) return images.autumnBucketList;
+  if (value.includes('local library')) return images.autumnLibrary;
+  if (value.includes('pumpkin patch')) return images.autumnPumpkinPatch;
+  if (value.includes('rake leaves')) return images.autumnRakeLeaves;
+  if (value.includes('cinnamon pancakes')) return images.autumnCinnamonPancakes;
   if (value.includes('homemade ice cream')) return images.summerIceCream;
   if (value.includes('beach sunset picnic')) return images.summerSunsetPicnic;
   if (value.includes('snorkel in the ocean')) return images.summerSnorkel;

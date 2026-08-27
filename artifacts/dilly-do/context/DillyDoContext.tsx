@@ -7,7 +7,7 @@ import { DoodleScene, getDoodleScene } from '../components/DoodleIllustration';
 import { catalogImageFor } from '../data/catalogImages';
 import { daySectionFor, DaySection } from '../data/daySections';
 import { localDateKey } from '../data/dateKeys';
-import { SeasonalAvailability, springAvailability, summerAvailability, easterAvailability, isIdeaAvailable } from '../data/seasonalAvailability';
+import { SeasonalAvailability, springAvailability, summerAvailability, autumnAvailability, easterAvailability, isIdeaAvailable } from '../data/seasonalAvailability';
 import { useCurrentLocalDate } from '../hooks/useCurrentLocalDate';
 
 export type Task = {
@@ -111,6 +111,22 @@ const starter: State = {
 
 const materialsFor = (name: string): string[] => {
   const value = name.toLowerCase();
+  if (value.includes('carve pumpkins')) return ['Pumpkin', 'Pumpkin carving tools', 'Large spoon', 'Washable marker', 'Battery tea light'];
+  if (value.includes('fall baking')) return ['Flour', 'Butter or baking spread', 'Brown sugar', 'Cinnamon and fall spices', 'Baking tin'];
+  if (value.includes('cozy movie night')) return ['A favorite film', 'Blankets and cushions', 'Warm drink', 'Simple snacks', 'Soft lighting'];
+  if (value.includes('fall scented candle')) return ['Candle wax', 'Heat-safe candle jar', 'Pre-tabbed wick', 'Candle-safe fall fragrance', 'Double boiler'];
+  if (value.includes('spratt clay fall charms')) return ['Spratt clay or another suitable craft clay', 'Clay tools or toothpick', 'Fall-color paint', 'Small jump rings or string', 'Craft sealant (optional)'];
+  if (value.includes('crochet a pumpkin')) return ['Orange yarn', 'Knitting needles or crochet hook', 'Stuffing', 'Yarn needle', 'Green or brown yarn for the stem'];
+  if (value.includes('pair of socks')) return ['Sock yarn', 'Knitting needles', 'Stitch markers', 'Yarn needle', 'Beginner sock pattern'];
+  if (value.includes('bike in the park')) return ['Roadworthy bicycle', 'Properly fitted helmet', 'Water', 'Visible clothing or lights', 'Small repair kit'];
+  if (value.includes('read under a tree')) return ['Book or e-reader', 'Blanket or waterproof mat', 'Water', 'Warm layer', 'Bookmark'];
+  if (value.includes('caramelised apples')) return ['Firm apples', 'Sugar', 'Butter', 'Cinnamon', 'Heavy frying pan'];
+  if (value.includes('pick apples')) return ['Basket or reusable bag', 'Comfortable shoes', 'Water', 'Weather-ready layers', 'Orchard booking details'];
+  if (value.includes('fall bucket list')) return ['Notebook or cardstock', 'Pen or markers', 'Calendar', 'Favorite fall ideas', 'Stickers (optional)'];
+  if (value.includes('pumpkin patch')) return ['Comfortable shoes', 'Weather-ready layers', 'Reusable bag or wagon', 'Water', 'Small budget'];
+  if (value.includes('local library')) return ['Library card or identification', 'Reusable book bag', 'A short reading wish list', 'Phone or notebook'];
+  if (value.includes('cinnamon pancakes')) return ['Flour', 'Milk', 'Egg', 'Cinnamon', 'Apples', 'Butter or cooking oil'];
+  if (value.includes('rake leaves')) return ['Garden rake', 'Work gloves', 'Leaf bags or compost bin', 'Closed-toe shoes', 'Water'];
   if (value.includes('homemade ice cream')) return ['Cream or coconut milk', 'Sugar', 'Vanilla or another flavoring', 'Fruit, chocolate, or other mix-ins', 'Freezer-safe container', 'Ice and salt if using a churn-free method'];
   if (value.includes('beach sunset picnic')) return ['Blanket', 'Simple food and snacks', 'Water', 'Cooler and ice pack', 'Napkins and rubbish bag', 'Sunset-friendly layers'];
   if (value.includes('snorkel in the ocean')) return ['Well-fitting mask and snorkel', 'Fins (optional)', 'Swimsuit or rash guard', 'Reef-safe sunscreen', 'Water and a buddy', 'A supervised, safe swimming area'];
@@ -194,6 +210,70 @@ const materialsFor = (name: string): string[] => {
 type Tutorial = { details: string; instructions: string[] };
 const tutorialFor = (name: string): Tutorial => {
   const value = name.toLowerCase();
+  if (value.includes('carve pumpkins')) return {
+    details: 'Choose a stable pumpkin and use purpose-made carving tools on a clear surface. Children should draw the design and scoop seeds while an adult handles cutting.',
+    instructions: ['Wash and dry the pumpkin, then set it on a stable covered surface.', 'Draw a simple design and mark a lid or opening large enough for your hand.', 'Have an adult cut the opening, angle the blade inward, and remove the lid.', 'Scoop out seeds and loose fibers with a large spoon.', 'Carve the largest shapes first with short, controlled movements away from hands.', 'Use a battery tea light rather than an open flame and keep the pumpkin on a stable surface.'],
+  };
+  if (value.includes('fall baking')) return {
+    details: 'Choose one simple seasonal bake and read the full recipe before starting. Use oven mitts and ask for help with hot trays or sharp tools.',
+    instructions: ['Choose a tested recipe and check ingredients, allergies, oven temperature, and baking time.', 'Measure ingredients before mixing and prepare the tin as directed.', 'Mix only until the batter or dough comes together.', 'Bake on the center rack and check near the earliest stated time.', 'Use oven mitts to move the hot tin to a stable cooling rack.', 'Let the bake cool before slicing, decorating, or storing.'],
+  };
+  if (value.includes('cozy movie night')) return {
+    details: 'Make a small, comfortable movie setup with safe lighting, a film everyone can enjoy, and snacks that do not need constant kitchen attention.',
+    instructions: ['Choose the film and agree on a start time.', 'Tidy one comfortable viewing area and add blankets or cushions.', 'Prepare drinks and simple snacks before the film begins.', 'Dim the room without blocking walkways or exits.', 'Put phones aside and pause halfway for water or a stretch.', 'Clear cups and food away when the film ends.'],
+  };
+  if (value.includes('fall scented candle')) return {
+    details: 'Hot wax and fragrance need careful handling. An adult should melt and pour the wax, use only candle-safe fragrance, and follow every supplier temperature and dosage instruction.',
+    instructions: ['Clean and dry a heat-safe candle jar, then secure the wick in the center.', 'Measure wax and candle-safe fragrance according to the supplier guidance.', 'Melt wax gently in a double boiler while an adult monitors the temperature.', 'Remove from heat, add fragrance at the recommended temperature, and stir slowly.', 'Pour into the jar, keep the wick centered, and let the candle cure undisturbed.', 'Trim the wick before lighting and never leave the burning candle unattended.'],
+  };
+  if (value.includes('spratt clay fall charms')) return {
+    details: 'Make tiny leaf, acorn, or pumpkin charms from the craft clay named in your materials. Follow that clay’s drying or baking directions and keep small pieces away from children and pets.',
+    instructions: ['Condition a small piece of clay according to its package directions.', 'Shape simple fall forms such as leaves, acorns, or pumpkins.', 'Make a hanging hole before the clay sets and smooth rough edges.', 'Dry or bake only as directed for the clay product.', 'Paint details after the charm is fully cool and dry.', 'Add string or a jump ring and check that every small piece is secure.'],
+  };
+  if (value.includes('crochet a pumpkin')) return {
+    details: 'Use a beginner pattern with simple increases and decreases. Keep the shape small for a first project and stuff it lightly so the stitches do not stretch.',
+    instructions: ['Choose a beginner knitted or crocheted pumpkin pattern and make a small tension swatch.', 'Work the body in orange yarn, counting stitches at the end of each row or round.', 'Leave a long yarn tail and add soft stuffing before closing.', 'Pull the yarn around the shape to form gentle pumpkin sections.', 'Make a short stem in green or brown yarn.', 'Weave in every end securely and keep pins or needles accounted for.'],
+  };
+  if (value.includes('pair of socks')) return {
+    details: 'A first pair of socks is easiest with a well-reviewed beginner pattern and yarn intended for socks. Measure carefully and try the work against the foot without pulling.',
+    instructions: ['Measure the foot and choose the matching size in a beginner sock pattern.', 'Make a tension swatch so the finished socks fit.', 'Knit the cuff and leg while checking stitch count regularly.', 'Follow the pattern carefully for the heel turn and gusset.', 'Continue the foot to the measured length, then shape the toe.', 'Weave in ends, make the second sock, and wash according to the yarn label.'],
+  };
+  if (value.includes('bike in the park')) return {
+    details: 'Use permitted park paths, wear a properly fitted helmet, and choose a route that matches your confidence. Check brakes and tires before leaving.',
+    instructions: ['Check tires, brakes, chain, helmet fit, weather, and park cycling rules.', 'Choose a familiar loop with safe crossings and tell someone your route.', 'Start slowly and keep both hands ready for braking.', 'Yield to walkers, signal turns, and slow down around children, pets, and blind corners.', 'Take a water break before you feel tired.', 'Finish before dark unless you have required lights and reflective gear.'],
+  };
+  if (value.includes('read under a tree')) return {
+    details: 'Choose a permitted, dry spot away from falling branches, traffic, and insect nests. Bring a warm layer and leave the ground as you found it.',
+    instructions: ['Check the weather and choose a safe tree in a park, garden, or yard you may use.', 'Look overhead for damaged branches and check the ground for insects or dampness.', 'Spread a blanket without covering delicate plants.', 'Read for a chapter or a short timer and take a screen-free pause.', 'Pack every item and piece of rubbish when you leave.'],
+  };
+  if (value.includes('caramelised apples')) return {
+    details: 'Cook apple slices slowly until tender and glossy. Hot sugar can burn, so use a long-handled spoon and keep children away from the pan.',
+    instructions: ['Core the apples and cut them into even slices.', 'Melt butter in a heavy pan over medium-low heat.', 'Add apples, sugar, and cinnamon, then stir carefully to coat.', 'Cook slowly until the apples soften and the juices turn glossy.', 'Remove from heat before the sugar becomes too dark.', 'Let the apples cool slightly and serve warm.'],
+  };
+  if (value.includes('pick apples')) return {
+    details: 'Visit a permitted orchard, follow its picking rules, and take only ripe fruit from marked areas. Avoid climbing trees or eating unwashed fruit.',
+    instructions: ['Check opening times, booking rules, weather, and what varieties are ready.', 'Wear sturdy shoes and bring a basket or bag that will not crush fruit.', 'Ask staff how to identify ripe apples and which rows are open.', 'Lift and twist each apple gently rather than pulling branches.', 'Keep feet on the ground and ask staff for help with higher fruit.', 'Pay as directed, wash apples before eating, and store bruised fruit separately.'],
+  };
+  if (value.includes('fall bucket list')) return {
+    details: 'Keep the list small enough to enjoy. Mix free ideas, home activities, outdoor plans, and one cozy tradition rather than turning the season into a deadline.',
+    instructions: ['Write down every fall idea that sounds genuinely enjoyable.', 'Circle a balanced mix of quick, free, indoor, and outdoor options.', 'Choose five to ten favorites and remove anything that feels like pressure.', 'Add likely dates for plans that need bookings or good weather.', 'Decorate the list and leave room for one spontaneous idea.', 'Review it gently at the end of the season without treating unfinished items as failures.'],
+  };
+  if (value.includes('pumpkin patch')) return {
+    details: 'Choose a permitted farm or pumpkin patch, check accessibility and weather, and follow staff guidance around fields, animals, tools, and wagons.',
+    instructions: ['Check opening hours, tickets, weather, footwear advice, and patch rules.', 'Bring water, layers, and a reusable bag or wagon if permitted.', 'Walk only in marked areas and supervise children near farm equipment.', 'Choose a pumpkin you can lift safely and check it for soft spots.', 'Use staff-provided cutters only as directed; do not pull or twist thick vines.', 'Pay for the pumpkin, brush off loose soil, and wash hands after the visit.'],
+  };
+  if (value.includes('local library')) return {
+    details: 'Make the visit purposeful but relaxed: browse one new shelf, check current borrowing rules, and keep noise and phone use respectful.',
+    instructions: ['Check opening hours, library-card requirements, and any events before leaving.', 'Bring returns and a reusable book bag.', 'Browse one favorite section and one unfamiliar shelf.', 'Choose only the books you can reasonably carry and read.', 'Check due dates and save reminders before leaving.', 'Return chairs or materials neatly and follow the library’s quiet-space rules.'],
+  };
+  if (value.includes('cinnamon pancakes')) return {
+    details: 'Make fluffy cinnamon pancakes and top them with warm roasted apples. Use oven mitts and take care around the hot pan.',
+    instructions: ['Heat the oven and roast sliced apples with a little butter, cinnamon, and sugar until tender.', 'Whisk flour, cinnamon, and a small pinch of salt in one bowl.', 'Whisk milk and egg separately, then combine with the dry ingredients without overmixing.', 'Heat a lightly greased pan over medium heat and spoon in small pancakes.', 'Flip when bubbles form and cook until both sides are golden.', 'Serve with the roasted apples and refrigerate leftovers promptly.'],
+  };
+  if (value.includes('rake leaves')) return {
+    details: 'Rake only in a safe yard area and check local compost or collection rules. Wear gloves, lift small amounts, and leave some habitat where appropriate.',
+    instructions: ['Check the yard for holes, wet patches, sharp objects, and wildlife before raking.', 'Wear gloves and closed-toe shoes, then work in a comfortable upright posture.', 'Rake leaves into several small piles instead of one heavy pile.', 'Move leaves into approved bags, a compost area, or a garden mulch pile.', 'Leave suitable leaf cover in wildlife-friendly areas if appropriate.', 'Put tools away, wash hands, and stop if your back or shoulders hurt.'],
+  };
   if (value.includes('homemade ice cream')) return {
     details: 'Make a small batch with a freezer-safe container and keep the mixture cold. If using a machine, follow its fill line and never leave a churn running unattended.',
     instructions: ['Choose a simple base such as cream and milk, or a coconut-milk alternative, and check any allergies.', 'Whisk the base with sugar and vanilla until the sugar is mostly dissolved.', 'Chill the mixture well before churning, or pour it into a shallow freezer-safe container.', 'Add fruit, chocolate, or another mix-in in a small amount so the ice cream stays easy to scoop.', 'Churn according to the machine instructions, or freeze and stir every 30–45 minutes several times to break up ice crystals.', 'Freeze until firm, then let it stand for a few minutes before scooping.', 'Keep leftovers covered and return them to the freezer promptly; do not refreeze melted ice cream.'],
@@ -525,6 +605,22 @@ const curatedHobbies: Hobby[] = [
    makeHobby({ id: 'summer-shell-jewellery-organizer', name: 'Make shell jewellery organizer', reason: 'Arrange clean shells into a pretty little place for rings, earrings, or favorite pieces.', difficulty: 'Medium', time: '60–90 min', cost: 'Under $20', icon: 'sparkles-outline', tags: ['creative', 'indoor', 'making', 'summer'], indoor: true, group: false, seasons: ['summer'], availability: summerAvailability }),
    makeHobby({ id: 'summer-shell-animals', name: 'Make shell animals', reason: 'Build tiny shell creatures with simple shapes, painted details, and a little imagination.', difficulty: 'Easy', time: '45–60 min', cost: 'Under $15', icon: 'paw-outline', tags: ['creative', 'indoor', 'making', 'summer'], indoor: true, group: false, seasons: ['summer'], availability: summerAvailability }),
    makeHobby({ id: 'summer-shell-candles', name: 'Make shell candles', reason: 'Pour soft candle wax into shells for a small glowing summer decoration.', difficulty: 'Medium', time: '60–90 min', cost: 'Under $20', icon: 'flame-outline', tags: ['creative', 'indoor', 'making', 'summer'], indoor: true, group: false, seasons: ['summer'], availability: summerAvailability }),
+    makeHobby({ id: 'autumn-carve-pumpkins', name: 'Carve pumpkins', reason: 'Turn a sturdy pumpkin into a glowing fall decoration with a simple, cheerful design.', difficulty: 'Medium', time: '45–90 min', cost: 'Under $20', icon: 'happy-outline', tags: ['creative', 'making', 'social', 'fall'], indoor: true, group: true, seasons: ['fall'], availability: autumnAvailability }),
+    makeHobby({ id: 'autumn-fall-baking', name: 'Fall baking', reason: 'Choose a warm, spiced recipe and fill the kitchen with a comforting fall scent.', difficulty: 'Easy', time: '60–90 min', cost: 'Under $15', icon: 'restaurant-outline', tags: ['food', 'baking', 'indoor', 'social', 'fall'], indoor: true, group: true, seasons: ['fall'], availability: autumnAvailability }),
+    makeHobby({ id: 'autumn-cozy-movie-night', name: 'Cozy movie night', reason: 'Settle in with a favorite film, soft blankets, and an easy snack for a restful evening.', difficulty: 'Easy', time: '2+ hours', cost: 'Free–$15', icon: 'film-outline', tags: ['relaxation', 'indoor', 'social', 'fall'], indoor: true, group: true, seasons: ['fall'], availability: autumnAvailability }),
+    makeHobby({ id: 'autumn-fall-scented-candle', name: 'Make a fall scented candle', reason: 'Pour a small candle with a candle-safe scent that makes your space feel warm and seasonal.', difficulty: 'Medium', time: '60–90 min', cost: 'Under $20', icon: 'flame-outline', tags: ['creative', 'indoor', 'making', 'fall'], indoor: true, group: false, seasons: ['fall'], availability: autumnAvailability }),
+    makeHobby({ id: 'autumn-spratt-clay-charms', name: 'Make DIY Spratt clay fall charms', reason: 'Shape tiny pumpkins, leaves, and acorns into fall charms you can hang or keep.', difficulty: 'Easy', time: '45–90 min', cost: 'Under $15', icon: 'sparkles-outline', tags: ['creative', 'indoor', 'making', 'fall'], indoor: true, group: false, seasons: ['fall'], availability: autumnAvailability }),
+    makeHobby({ id: 'autumn-knit-crochet-pumpkin', name: 'Knit or crochet a pumpkin', reason: 'Stitch a soft little pumpkin for a handmade fall decoration or gift.', difficulty: 'Medium', time: '2+ hours', cost: 'Under $15', icon: 'hand-left-outline', tags: ['creative', 'indoor', 'calm', 'making', 'fall'], indoor: true, group: false, seasons: ['fall'], availability: autumnAvailability }),
+    makeHobby({ id: 'autumn-knit-socks', name: 'Knit a pair of socks', reason: 'Work through a cozy pair of socks one careful section at a time.', difficulty: 'Advanced', time: 'Multiple sessions', cost: 'Under $20', icon: 'footsteps-outline', tags: ['creative', 'indoor', 'calm', 'making', 'fall'], indoor: true, group: false, seasons: ['fall'], availability: autumnAvailability }),
+    makeHobby({ id: 'autumn-bike-park', name: 'Ride your bike in the park', reason: 'Take an easy ride through the park and enjoy the cooler air and changing leaves.', difficulty: 'Easy', time: '30–60 min', cost: 'Free', icon: 'bicycle-outline', tags: ['movement', 'outdoor', 'nature', 'fall'], indoor: false, group: false, seasons: ['fall'], availability: autumnAvailability }),
+    makeHobby({ id: 'autumn-read-under-tree', name: 'Read under a tree', reason: 'Bring a book outside and enjoy a quiet chapter beneath the fall leaves.', difficulty: 'Easy', time: '30–60 min', cost: 'Free', icon: 'book-outline', tags: ['relaxation', 'outdoor', 'calm', 'fall'], indoor: false, group: false, seasons: ['fall'], availability: autumnAvailability }),
+    makeHobby({ id: 'autumn-caramelised-apples', name: 'Make caramelised apples', reason: 'Cook tender apple slices with butter, sugar, and cinnamon for a warm fall treat.', difficulty: 'Easy', time: '30–45 min', cost: 'Under $10', icon: 'nutrition-outline', tags: ['food', 'cooking', 'indoor', 'fall'], indoor: true, group: true, seasons: ['fall'], availability: autumnAvailability }),
+    makeHobby({ id: 'autumn-pick-apples', name: 'Pick apples', reason: 'Visit a local orchard and gather ripe apples carefully from the open rows.', difficulty: 'Easy', time: '60–120 min', cost: 'Under $20', icon: 'basket-outline', tags: ['nature', 'outdoor', 'food', 'social', 'fall'], indoor: false, group: true, seasons: ['fall'], availability: autumnAvailability }),
+    makeHobby({ id: 'autumn-bucket-list', name: 'Make a fall bucket list', reason: 'Choose a small collection of cozy, creative, and outdoor moments to enjoy this season.', difficulty: 'Easy', time: '20–45 min', cost: 'Free', icon: 'checkbox-outline', tags: ['creative', 'planning', 'indoor', 'fall'], indoor: true, group: false, seasons: ['fall'], availability: autumnAvailability }),
+    makeHobby({ id: 'autumn-pumpkin-patch', name: 'Go to a pumpkin patch', reason: 'Spend a relaxed hour choosing a pumpkin and enjoying a local fall outing.', difficulty: 'Easy', time: '60–120 min', cost: 'Under $25', icon: 'leaf-outline', tags: ['nature', 'outdoor', 'social', 'fall'], indoor: false, group: true, seasons: ['fall'], availability: autumnAvailability }),
+    makeHobby({ id: 'autumn-local-library', name: 'Visit your local library', reason: 'Browse a new shelf, choose a cozy read, and make a calm little library visit.', difficulty: 'Easy', time: '30–60 min', cost: 'Free', icon: 'library-outline', tags: ['learning', 'indoor', 'calm', 'fall'], indoor: true, group: false, seasons: ['fall'], availability: autumnAvailability }),
+    makeHobby({ id: 'autumn-cinnamon-pancakes', name: 'Make cinnamon pancakes with roasted apples', reason: 'Make fluffy cinnamon pancakes and spoon warm roasted apples over the top.', difficulty: 'Easy', time: '45–60 min', cost: 'Under $15', icon: 'restaurant-outline', tags: ['food', 'cooking', 'indoor', 'social', 'fall'], indoor: true, group: true, seasons: ['fall'], availability: autumnAvailability }),
+    makeHobby({ id: 'autumn-rake-leaves', name: 'Rake leaves in your back yard', reason: 'Tidy the yard in small, satisfying piles and compost or collect the leaves responsibly.', difficulty: 'Easy', time: '30–60 min', cost: 'Free', icon: 'leaf-outline', tags: ['movement', 'outdoor', 'productive', 'fall'], indoor: false, group: false, seasons: ['fall'], availability: autumnAvailability }),
 ];
 
 const curatedActivities: Activity[] = [
@@ -606,6 +702,22 @@ const curatedActivities: Activity[] = [
    makeActivity({ id: 'summer-make-shell-jewellery-organizer', name: 'Make shell jewellery organizer', description: 'Arrange clean shells into a pretty organizer for rings, earrings, or favorite pieces.', category: 'Making', time: '60–90 min', cost: 'Under $20', indoor: true, group: false, icon: 'sparkles-outline', seasons: ['summer'], availability: summerAvailability }),
    makeActivity({ id: 'summer-make-shell-animals', name: 'Make shell animals', description: 'Build tiny shell creatures with simple shapes and painted details.', category: 'Creative', time: '45–60 min', cost: 'Under $15', indoor: true, group: false, icon: 'paw-outline', seasons: ['summer'], availability: summerAvailability }),
    makeActivity({ id: 'summer-make-shell-candles', name: 'Make shell candles', description: 'Pour wax into heat-safe shells for a small, glowing summer decoration.', category: 'Making', time: '60–90 min', cost: 'Under $20', indoor: true, group: false, icon: 'flame-outline', seasons: ['summer'], availability: summerAvailability }),
+   makeActivity({ id: 'autumn-carve-pumpkins', name: 'Carve pumpkins', description: 'Make a simple pumpkin design with safe carving tools and a battery light.', category: 'Creative', time: '45–90 min', cost: 'Under $20', indoor: true, group: true, icon: 'happy-outline', seasons: ['fall'], availability: autumnAvailability }),
+   makeActivity({ id: 'autumn-fall-baking', name: 'Fall baking', description: 'Choose a warm, spiced recipe and bake one comforting fall treat.', category: 'Cooking', time: '60–90 min', cost: 'Under $15', indoor: true, group: true, icon: 'restaurant-outline', seasons: ['fall'], availability: autumnAvailability }),
+   makeActivity({ id: 'autumn-cozy-movie-night', name: 'Cozy movie night', description: 'Set up blankets, an easy snack, and a favorite film for a restful evening.', category: 'Relax', time: '2+ hours', cost: 'Free–$15', indoor: true, group: true, icon: 'film-outline', seasons: ['fall'], availability: autumnAvailability }),
+   makeActivity({ id: 'autumn-fall-scented-candle', name: 'Make a fall scented candle', description: 'Pour a small candle using heat-safe supplies and candle-safe fragrance.', category: 'Making', time: '60–90 min', cost: 'Under $20', indoor: true, group: false, icon: 'flame-outline', seasons: ['fall'], availability: autumnAvailability }),
+   makeActivity({ id: 'autumn-spratt-clay-charms', name: 'Make DIY Spratt clay fall charms', description: 'Shape little pumpkins, leaves, and acorns into fall charms.', category: 'Creative', time: '45–90 min', cost: 'Under $15', indoor: true, group: false, icon: 'sparkles-outline', seasons: ['fall'], availability: autumnAvailability }),
+   makeActivity({ id: 'autumn-knit-crochet-pumpkin', name: 'Knit or crochet a pumpkin', description: 'Stitch and stuff a soft little pumpkin for a handmade decoration.', category: 'Making', time: '2+ hours', cost: 'Under $15', indoor: true, group: false, icon: 'hand-left-outline', seasons: ['fall'], availability: autumnAvailability }),
+   makeActivity({ id: 'autumn-knit-socks', name: 'Knit a pair of socks', description: 'Follow a beginner-friendly pattern through a cozy pair of socks.', category: 'Making', time: 'Multiple sessions', cost: 'Under $20', indoor: true, group: false, icon: 'footsteps-outline', seasons: ['fall'], availability: autumnAvailability }),
+   makeActivity({ id: 'autumn-bike-park', name: 'Ride your bike in the park', description: 'Take a helmeted ride on permitted park paths and enjoy the changing leaves.', category: 'Movement', time: '30–60 min', cost: 'Free', indoor: false, group: false, icon: 'bicycle-outline', seasons: ['fall'], availability: autumnAvailability }),
+   makeActivity({ id: 'autumn-read-under-tree', name: 'Read under a tree', description: 'Bring a book and blanket outside for a quiet fall reading break.', category: 'Relax', time: '30–60 min', cost: 'Free', indoor: false, group: false, icon: 'book-outline', seasons: ['fall'], availability: autumnAvailability }),
+   makeActivity({ id: 'autumn-caramelised-apples', name: 'Make caramelised apples', description: 'Cook apple slices slowly with butter, sugar, and cinnamon.', category: 'Cooking', time: '30–45 min', cost: 'Under $10', indoor: true, group: true, icon: 'nutrition-outline', seasons: ['fall'], availability: autumnAvailability }),
+   makeActivity({ id: 'autumn-pick-apples', name: 'Pick apples', description: 'Visit an orchard and gather ripe apples from the permitted rows.', category: 'Outdoors', time: '60–120 min', cost: 'Under $20', indoor: false, group: true, icon: 'basket-outline', seasons: ['fall'], availability: autumnAvailability }),
+   makeActivity({ id: 'autumn-bucket-list', name: 'Make a fall bucket list', description: 'Choose a short, enjoyable mix of cozy, creative, and outdoor plans.', category: 'Productive', time: '20–45 min', cost: 'Free', indoor: true, group: false, icon: 'checkbox-outline', seasons: ['fall'], availability: autumnAvailability }),
+   makeActivity({ id: 'autumn-pumpkin-patch', name: 'Go to a pumpkin patch', description: 'Enjoy a local fall outing and choose a pumpkin you can carry safely.', category: 'Outdoors', time: '60–120 min', cost: 'Under $25', indoor: false, group: true, icon: 'leaf-outline', seasons: ['fall'], availability: autumnAvailability }),
+   makeActivity({ id: 'autumn-local-library', name: 'Visit your local library', description: 'Browse a new shelf and choose a cozy read to bring home.', category: 'Learning', time: '30–60 min', cost: 'Free', indoor: true, group: false, icon: 'library-outline', seasons: ['fall'], availability: autumnAvailability }),
+   makeActivity({ id: 'autumn-cinnamon-pancakes', name: 'Make cinnamon pancakes with roasted apples', description: 'Cook fluffy cinnamon pancakes and top them with warm roasted apples.', category: 'Cooking', time: '45–60 min', cost: 'Under $15', indoor: true, group: true, icon: 'restaurant-outline', seasons: ['fall'], availability: autumnAvailability }),
+   makeActivity({ id: 'autumn-rake-leaves', name: 'Rake leaves in your back yard', description: 'Gather leaves in manageable piles and compost or collect them responsibly.', category: 'Productive', time: '30–60 min', cost: 'Free', indoor: false, group: false, icon: 'leaf-outline', seasons: ['fall'], availability: autumnAvailability }),
 ];
 
 type ContextValue = State & {
