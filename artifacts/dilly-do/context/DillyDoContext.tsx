@@ -7,7 +7,7 @@ import { DoodleScene, getDoodleScene } from '../components/DoodleIllustration';
 import { catalogImageFor } from '../data/catalogImages';
 import { daySectionFor, DaySection } from '../data/daySections';
 import { localDateKey } from '../data/dateKeys';
-import { SeasonalAvailability, springAvailability, summerAvailability, autumnAvailability, easterAvailability, isIdeaAvailable } from '../data/seasonalAvailability';
+import { SeasonalAvailability, springAvailability, summerAvailability, autumnAvailability, winterAvailability, easterAvailability, isIdeaAvailable } from '../data/seasonalAvailability';
 import { useCurrentLocalDate } from '../hooks/useCurrentLocalDate';
 
 export type Task = {
@@ -111,6 +111,25 @@ const starter: State = {
 
 const materialsFor = (name: string): string[] => {
   const value = name.toLowerCase();
+  if (value.includes('christmas cookies')) return ['1½ cups (190 g) plain flour', '½ tsp baking soda', '¼ tsp salt', '½ cup (115 g) softened butter', '½ cup (100 g) sugar', '1 large egg', '1 tsp vanilla', '½ cup decorations or chocolate chips', 'Baking tray and parchment'];
+  if (value.includes('gingerbread houses')) return ['Gingerbread house pieces or 1 baked house kit', '2 cups (240 g) icing sugar', '1 pasteurized egg white or 3 tbsp meringue-powder icing', 'Sweets and sprinkles', 'Piping bag', 'Firm cake board'];
+  if (value.includes('xmas tree')) return ['Tree and stable stand', 'Tested indoor lights', 'Lightweight ornaments', 'Tree skirt', 'Step stool with a helper'];
+  if (value.includes('felt ornaments')) return ['Felt sheets', 'Paper templates', 'Fabric scissors', 'Embroidery thread and needle or fabric glue', 'Ribbon', 'Soft stuffing (optional)'];
+  if (value.includes('winter smelling candle')) return ['Candle wax', 'Heat-safe jar', 'Pre-tabbed wick', 'Candle-safe pine, orange, or spice fragrance', 'Double boiler', 'Thermometer'];
+  if (value.includes('sweater or scarf')) return ['Yarn suited to the pattern', 'Matching knitting needles', 'Tape measure', 'Stitch markers', 'Yarn needle', 'Beginner sweater or scarf pattern'];
+  if (value.includes('hot chocolate')) return ['2 cups (480 ml) milk', '2 tbsp unsweetened cocoa powder', '2 tbsp sugar', '¼ cup (45 g) chopped chocolate', 'Pinch of salt', '½ tsp vanilla', 'Small saucepan and whisk'];
+  if (value.includes('christmas movies')) return ['One or two favorite Christmas films', 'Blankets', 'Simple snacks', 'Warm drink', 'Soft lighting'];
+  if (value.includes('winter play list')) return ['Music app or owned music', 'Headphones or speaker', 'A 45–90 minute time limit', 'Notes for song ideas'];
+  if (value.includes('xmas starbux')) return ['Current local menu or app', 'Budget', 'Friends to share tastes with', 'Water', 'Notes for ratings'];
+  if (value.includes('advent calander')) return ['24 small envelopes or paper pockets', 'Cardstock or sturdy backing', 'Pens', 'Tape or glue', 'Small notes or treats', 'Ribbon (optional)'];
+  if (value.includes('secret santa')) return ['Participant list', 'Agreed budget', 'Private name-draw method', 'Gift ideas', 'Wrapping supplies'];
+  if (value.includes('snowman')) return ['Packable snow', 'Waterproof gloves and boots', 'Hat and scarf', 'Natural decorations', 'Warm layers'];
+  if (value.includes('sledding')) return ['Purpose-made sled', 'Helmet', 'Waterproof winter clothing', 'Gloves and boots', 'Safe designated hill', 'Adult supervision where needed'];
+  if (value.includes('xmas market')) return ['Warm layers', 'Comfortable shoes', 'Reusable bag', 'Small budget', 'Charged phone'];
+  if (value.includes('winter walk')) return ['Warm layers', 'Weatherproof shoes', 'Reflective item or light', 'Water', 'Charged phone'];
+  if (value.includes('ice skating')) return ['Properly fitted skates', 'Helmet', 'Gloves', 'Warm flexible layers', 'Admission or rink booking'];
+  if (value.includes('snow angels')) return ['Waterproof winter clothing', 'Gloves and boots', 'Safe clean snow', 'Warm dry clothes afterward'];
+  if (value.includes('overnight oats')) return ['½ cup (45 g) rolled oats', '½ cup (120 ml) milk', '¼ cup (60 g) yogurt', '1 tsp chia seeds (optional)', '1–2 tsp maple syrup or honey', '½ cup fruit or other toppings', 'Jar or covered container'];
   if (value.includes('carve pumpkins')) return ['Pumpkin', 'Pumpkin carving tools', 'Large spoon', 'Washable marker', 'Battery tea light'];
   if (value.includes('fall baking')) return ['Flour', 'Butter or baking spread', 'Brown sugar', 'Cinnamon and fall spices', 'Baking tin'];
   if (value.includes('cozy movie night')) return ['A favorite film', 'Blankets and cushions', 'Warm drink', 'Simple snacks', 'Soft lighting'];
@@ -167,7 +186,7 @@ const materialsFor = (name: string): string[] => {
   if (value.includes('sew')) return ['Fabric scraps', 'Thread', 'Needle or sewing machine', 'Fabric scissors', 'Pins or clips'];
   if (value.includes('calligraph')) return ['Smooth paper', 'Calligraphy pen or brush pen', 'Ink or cartridges', 'Pencil and ruler', 'Scrap paper for practice'];
   if (value.includes('pizza')) return ['Pizza dough or flour and yeast', 'Tomato sauce', 'Cheese', 'Favorite toppings', 'Baking tray'];
-  if (value.includes('cookie')) return ['Flour', 'Butter', 'Sugar', 'Chocolate chips', 'Baking tray'];
+  if (value.includes('cookie')) return ['1¼ cups (160 g) plain flour', '½ tsp baking soda', '¼ tsp salt', '½ cup (115 g) softened butter', '½ cup (100 g) brown sugar', '¼ cup (50 g) white sugar', '1 large egg', '1 tsp vanilla', '¾ cup (130 g) chocolate chips', 'Baking tray and parchment'];
   if (value.includes('cinnamon')) return ['Flour', 'Yeast', 'Butter', 'Cinnamon', 'Sugar'];
   if (value.includes('paint')) return ['Paper or canvas', 'Three paint colors', 'Brushes', 'Water cup', 'Paper towel'];
   if (value.includes('draw')) return ['Paper', 'Pencil', 'Eraser', 'Colored pencils or markers'];
@@ -210,6 +229,82 @@ const materialsFor = (name: string): string[] => {
 type Tutorial = { details: string; instructions: string[] };
 const tutorialFor = (name: string): Tutorial => {
   const value = name.toLowerCase();
+  if (value.includes('christmas cookies')) return {
+    details: 'Makes about 18 small cookies. This is a complete butter-cookie base with one egg; never taste raw dough because uncooked flour and egg can carry harmful bacteria.',
+    instructions: ['Heat the oven to 350°F (175°C) and line two baking trays.', 'Whisk 1½ cups flour, ½ teaspoon baking soda, and ¼ teaspoon salt.', 'Beat ½ cup softened butter with ½ cup sugar, then beat in 1 egg and 1 teaspoon vanilla.', 'Stir in the dry ingredients just until combined, then fold in decorations or chocolate chips.', 'Chill the dough for 20 minutes, scoop 1-tablespoon portions, and space them 5 cm apart.', 'Bake for 9–11 minutes until the edges are lightly golden.', 'Cool on the tray for 5 minutes, then move to a rack; store cooled cookies airtight for up to 4 days.'],
+  };
+  if (value.includes('gingerbread houses')) return {
+    details: 'Build one small house on a firm board. Royal icing sets hard enough to act as glue; use pasteurized egg white or a meringue-powder recipe if the icing will be eaten.',
+    instructions: ['Check that every gingerbread panel is flat, fully cool, and fits before mixing icing.', 'Beat 2 cups icing sugar with pasteurized egg white or prepared meringue powder until very thick.', 'Pipe icing along two wall edges and hold them together against cans or cups for support.', 'Attach the remaining walls, let them set for 20–30 minutes, then add the roof.', 'Wait until the structure is firm before decorating with sweets and extra icing.', 'Let the house dry overnight and keep it away from pets, heat, and moisture.'],
+  };
+  if (value.includes('xmas tree')) return {
+    details: 'Use a stable stand, indoor-rated lights, and a helper for anything above shoulder height. Keep real trees watered and all trees away from heat and exits.',
+    instructions: ['Place the tree in a stable stand away from heaters, candles, and walkways.', 'Check light strings for damaged wires and use only indoor-rated lights.', 'Wrap lights from bottom to top without overloading outlets.', 'Hang light ornaments first and heavier ones on strong lower branches.', 'Use a helper and proper step stool for higher decorations.', 'Switch lights off before bed or leaving home and water a real tree daily.'],
+  };
+  if (value.includes('felt ornaments')) return {
+    details: 'Make a simple two-layer felt shape. Keep needles, scissors, beads, and small pieces away from young children and pets.',
+    instructions: ['Trace a simple star, tree, or mitten template twice onto felt.', 'Cut both shapes and arrange any stitched or glued decorations.', 'Sew or glue around the edge, leaving a small opening if adding stuffing.', 'Add a little stuffing, close the opening, and secure every thread end.', 'Attach a ribbon loop firmly and let glue cure before hanging.'],
+  };
+  if (value.includes('winter smelling candle')) return {
+    details: 'An adult should melt and pour candle wax. Use only candle-safe fragrance at the supplier’s stated percentage and temperature, never essential oil amounts guessed from a craft recipe.',
+    instructions: ['Secure a wick in the center of a clean heat-safe jar.', 'Weigh the wax and candle-safe fragrance according to the supplier label.', 'Melt wax in a double boiler while monitoring the temperature.', 'Cool to the recommended fragrance-addition temperature, stir gently, and pour.', 'Center the wick and let the candle cure for the label’s full time.', 'Trim the wick and burn only on a heat-safe surface under constant supervision.'],
+  };
+  if (value.includes('sweater or scarf')) return {
+    details: 'A scarf is the simplest first project; a sweater needs a measured gauge swatch and pattern size. Follow yarn-care directions and account for every needle.',
+    instructions: ['Choose a pattern labelled for your skill level and buy the stated yarn amount.', 'Knit a gauge swatch and measure it before starting the final piece.', 'For a scarf, cast on the pattern width and repeat the stitch evenly; for a sweater, follow the sized sections in order.', 'Check measurements every few rows rather than stretching the fabric.', 'Bind off without pulling tight and weave in all ends.', 'Block or wash exactly as the yarn label recommends.'],
+  };
+  if (value.includes('hot chocolate')) return {
+    details: 'Makes 2 mugs. Real chopped chocolate gives body while cocoa adds depth; heat gently so the milk does not scorch.',
+    instructions: ['Whisk 2 cups milk, 2 tablespoons cocoa, 2 tablespoons sugar, and a pinch of salt in a small saucepan.', 'Warm over medium-low heat, whisking, until steaming but not boiling.', 'Add ¼ cup chopped chocolate and whisk until completely melted.', 'Remove from heat and stir in ½ teaspoon vanilla.', 'Taste carefully after cooling a spoonful and adjust sweetness if needed.', 'Pour into two mugs, let cool to a safe drinking temperature, and refrigerate leftovers within 2 hours.'],
+  };
+  if (value.includes('christmas movies')) return {
+    details: 'Choose a comfortable film plan that suits everyone watching and prepare food before the screen time begins.',
+    instructions: ['Choose one or two films and check their ratings and running times.', 'Set up a clear, comfortable viewing area without blocking walkways.', 'Prepare drinks and easy snacks first.', 'Dim lights safely and put phones away.', 'Pause between films for water and movement.', 'Clear food and switch off decorations before bed.'],
+  };
+  if (value.includes('winter play list')) return {
+    details: 'Build one focused winter playlist rather than an endless queue, balancing familiar favorites with a few new discoveries.',
+    instructions: ['Choose a mood such as cozy, bright, snowy, or party.', 'Add five anchor songs you already love.', 'Add new songs in groups of three and remove anything that breaks the mood.', 'Order the opening, middle, and final songs for a gentle flow.', 'Keep the total around 45–90 minutes and save it with a clear title.'],
+  };
+  if (value.includes('xmas starbux')) return {
+    details: 'Treat this as a shared tasting, not a challenge to drink every full-size item. Check the current local menu, caffeine, allergens, cost, and nutrition information before ordering.',
+    instructions: ['Check the current local seasonal menu and note caffeine and allergen information.', 'Choose a small group and agree on a budget.', 'Order the smallest available sizes or share sample cups rather than one full drink each.', 'Include water and food, and avoid combining more caffeine than is safe for you.', 'Rate aroma, sweetness, and flavor in a few notes.', 'Stop when you feel full or overstimulated and refrigerate only drinks the store says can be safely kept.'],
+  };
+  if (value.includes('advent calander')) return {
+    details: 'Create 24 lightweight pockets with notes, activities, or wrapped treats. Check allergies and keep tiny items away from children and pets.',
+    instructions: ['Number 24 envelopes or pockets and arrange them on a sturdy backing.', 'Write a mix of kind notes, tiny activities, and simple treats.', 'Distribute larger or more exciting ideas evenly through the month.', 'Seal each pocket and attach it securely.', 'Hang the calendar away from heat and where small children cannot pull it down.', 'Open one pocket each day from December 1 through 24.'],
+  };
+  if (value.includes('secret santa')) return {
+    details: 'Agree on the budget and boundaries before drawing names. Participation should be optional, private, and welcoming.',
+    instructions: ['Confirm who wants to participate and agree on a firm spending limit.', 'Collect a few gift preferences and any allergy or accessibility notes.', 'Draw names privately so nobody receives themselves.', 'Set a clear exchange date and decide whether gifts are anonymous.', 'Choose a thoughtful gift within budget and keep receipts where useful.', 'Exchange gifts without pressuring anyone to guess or perform.'],
+  };
+  if (value.includes('snowman')) return {
+    details: 'Use clean, packable snow in a safe open area away from roads, roofs, and frozen water. Dress warmly and take breaks indoors.',
+    instructions: ['Check weather, daylight, and the area for ice or hidden hazards.', 'Roll three manageable snowballs and lift with help rather than straining.', 'Stack the largest on the bottom and stabilize each layer with packed snow.', 'Use safe natural decorations and avoid sharp sticks at face height.', 'Add a hat or scarf only if it can be retrieved later.', 'Warm up indoors and collect every non-natural decoration when the snow melts.'],
+  };
+  if (value.includes('sledding')) return {
+    details: 'Use a designated hill with a flat run-out, no traffic, trees, water, fences, or jumps. Wear a helmet and sit facing forward.',
+    instructions: ['Inspect the hill and run-out before starting and follow posted rules.', 'Wear a helmet, waterproof layers, gloves, and boots.', 'Use a purpose-made sled and ride seated, facing forward.', 'Wait until the path is completely clear before starting.', 'Walk back up at the side of the hill, never through the sledding lane.', 'Stop before dark or when conditions become icy or crowded.'],
+  };
+  if (value.includes('xmas market')) return {
+    details: 'Check hours, accessibility, transport, and weather before visiting. Keep valuables secure and agree on a meeting point in crowded areas.',
+    instructions: ['Check opening hours, tickets, weather, and transport.', 'Wear warm layers and comfortable shoes and bring a reusable bag.', 'Set a small spending and food budget before browsing.', 'Stay aware in crowds and keep children or companions close.', 'Choose one local item or treat rather than rushing every stall.', 'Use the agreed route home and carry hot drinks carefully.'],
+  };
+  if (value.includes('winter walk')) return {
+    details: 'Choose a maintained route that matches the weather and daylight. Avoid frozen water and turn back if surfaces become icy.',
+    instructions: ['Check the forecast, daylight, route conditions, and local warnings.', 'Wear warm layers and shoes with reliable grip.', 'Tell someone your route if walking alone and carry a charged phone.', 'Walk slowly on shaded or wet surfaces and keep away from frozen ponds.', 'Pause to notice winter light, trees, or sounds without leaving the path.', 'Return before dark and change out of wet clothing promptly.'],
+  };
+  if (value.includes('ice skating')) return {
+    details: 'Use a staffed rink or officially opened outdoor surface. Wear a helmet and never skate on unapproved natural ice.',
+    instructions: ['Book a suitable session and confirm the rink rules.', 'Fit skates snugly with toes able to move and wear a helmet and gloves.', 'Warm up off the ice, then enter at the rail.', 'Practise marching, gliding, and stopping in the beginner area.', 'Skate in the posted direction and keep space from faster skaters.', 'Leave the ice if tired, cold, or hurt and dry the skates afterward.'],
+  };
+  if (value.includes('snow angels')) return {
+    details: 'Choose clean, soft snow in a flat area away from roads, branches, frozen water, and hidden objects. Wear waterproof layers.',
+    instructions: ['Check the snow area for ice, debris, and hidden obstacles.', 'Zip up waterproof clothing and put on gloves and boots.', 'Sit down carefully, roll onto your back, and keep your face clear of snow.', 'Sweep arms and legs slowly to form the angel.', 'Stand by rolling to the side or accepting a hand so the shape stays intact.', 'Go indoors to warm up and change any wet layers.'],
+  };
+  if (value.includes('overnight oats')) return {
+    details: 'Makes 1 breakfast serving. Rolled oats soften overnight in milk and yogurt; keep the jar refrigerated and eat within 2 days.',
+    instructions: ['Add ½ cup rolled oats, ½ cup milk, ¼ cup yogurt, and 1 teaspoon chia seeds to a clean jar.', 'Stir in 1–2 teaspoons maple syrup or honey and a pinch of salt.', 'Cover and refrigerate for at least 6 hours or overnight; do not leave dairy at room temperature.', 'Stir in the morning and add a splash of milk if the oats are thicker than you like.', 'Top with up to ½ cup washed fruit, nuts, seeds, or cinnamon, checking allergies.', 'Eat cold or warm in a microwave-safe bowl until steaming, stirring halfway; refrigerate leftovers promptly and discard after 2 days.'],
+  };
   if (value.includes('carve pumpkins')) return {
     details: 'Choose a stable pumpkin and use purpose-made carving tools on a clear surface. Children should draw the design and scoop seeds while an adult handles cutting.',
     instructions: ['Wash and dry the pumpkin, then set it on a stable covered surface.', 'Draw a simple design and mark a lid or opening large enough for your hand.', 'Have an adult cut the opening, angle the blade inward, and remove the lid.', 'Scoop out seeds and loose fibers with a large spoon.', 'Carve the largest shapes first with short, controlled movements away from hands.', 'Use a battery tea light rather than an open flame and keep the pumpkin on a stable surface.'],
@@ -343,8 +438,8 @@ const tutorialFor = (name: string): Tutorial => {
     instructions: ['Place an oven rack in the upper-middle position and put your tray or stone inside.', 'Preheat to 475°F (245°C) for at least 30 minutes; a cold tray can make the base soft.', 'Stretch the dough on a lightly floured surface, leaving a slightly thicker rim.', 'Spread a thin layer of sauce, then add cheese and toppings without piling them too high.', 'Slide the pizza onto the hot tray or stone and bake for 10–15 minutes, until the crust is golden and the cheese is bubbling.', 'Rest for 3–5 minutes before slicing so the cheese sets and the steam can escape.', 'Let the oven and hot tray cool completely before cleaning.'],
   };
   if (value.includes('cookie')) return {
-    details: 'A reliable small-batch cookie method: room-temperature butter mixes more evenly, and a short chill helps cookies hold their shape.',
-    instructions: ['Heat the oven to 350°F (175°C) and line a baking tray with parchment.', 'Cream softened butter and sugar until lighter and fluffy, then mix in the egg and vanilla if using.', 'Whisk flour, baking soda, and a pinch of salt separately before adding them to the wet mixture.', 'Fold in chocolate chips just until no dry flour remains; do not overmix.', 'Scoop evenly spaced portions onto the tray and chill for 15–20 minutes if the dough feels very soft.', 'Bake for 9–12 minutes, until the edges are set and the centers still look slightly soft.', 'Cool on the tray for 5 minutes, then move to a rack and let the tray cool before the next batch.'],
+    details: 'Makes about 16 cookies. This complete batter uses one egg; never taste raw dough because uncooked egg and flour can carry harmful bacteria.',
+    instructions: ['Heat the oven to 350°F (175°C) and line two baking trays.', 'Whisk 1¼ cups flour, ½ teaspoon baking soda, and ¼ teaspoon salt.', 'Beat ½ cup softened butter, ½ cup brown sugar, and ¼ cup white sugar until creamy.', 'Beat in 1 large egg and 1 teaspoon vanilla until smooth.', 'Stir in the dry ingredients just until combined, then fold in ¾ cup chocolate chips.', 'Scoop 1-tablespoon portions 5 cm apart and bake for 9–12 minutes until the edges are set.', 'Cool on the tray for 5 minutes, then move to a rack; store cooled cookies airtight for up to 4 days.'],
   };
   if (value.includes('cinnamon')) return {
     details: 'Soft cinnamon rolls need time for the dough to rise. The dough should feel soft and slightly tacky, not wet or stiff.',
@@ -621,6 +716,24 @@ const curatedHobbies: Hobby[] = [
     makeHobby({ id: 'autumn-local-library', name: 'Visit your local library', reason: 'Browse a new shelf, choose a cozy read, and make a calm little library visit.', difficulty: 'Easy', time: '30–60 min', cost: 'Free', icon: 'library-outline', tags: ['learning', 'indoor', 'calm', 'fall'], indoor: true, group: false, seasons: ['fall'], availability: autumnAvailability }),
     makeHobby({ id: 'autumn-cinnamon-pancakes', name: 'Make cinnamon pancakes with roasted apples', reason: 'Make fluffy cinnamon pancakes and spoon warm roasted apples over the top.', difficulty: 'Easy', time: '45–60 min', cost: 'Under $15', icon: 'restaurant-outline', tags: ['food', 'cooking', 'indoor', 'social', 'fall'], indoor: true, group: true, seasons: ['fall'], availability: autumnAvailability }),
     makeHobby({ id: 'autumn-rake-leaves', name: 'Rake leaves in your back yard', reason: 'Tidy the yard in small, satisfying piles and compost or collect the leaves responsibly.', difficulty: 'Easy', time: '30–60 min', cost: 'Free', icon: 'leaf-outline', tags: ['movement', 'outdoor', 'productive', 'fall'], indoor: false, group: false, seasons: ['fall'], availability: autumnAvailability }),
+    makeHobby({ id: 'winter-christmas-cookies', name: 'Bake Christmas cookies', reason: 'Bake a tray of buttery Christmas cookies and add a few cheerful decorations.', difficulty: 'Easy', time: '45–60 min', cost: 'Under $15', icon: 'restaurant-outline', tags: ['food', 'baking', 'indoor', 'social', 'christmas'], indoor: true, group: true, seasons: ['christmas'], availability: winterAvailability }),
+    makeHobby({ id: 'winter-gingerbread-houses', name: 'Make gingerbread houses', reason: 'Build and decorate a little gingerbread house with sturdy icing and colorful details.', difficulty: 'Medium', time: '2+ hours', cost: 'Under $25', icon: 'home-outline', tags: ['food', 'creative', 'indoor', 'social', 'christmas'], indoor: true, group: true, seasons: ['christmas'], availability: winterAvailability }),
+    makeHobby({ id: 'winter-xmas-tree', name: 'Decorate your Xmas tree', reason: 'Add lights and favorite ornaments to make the tree feel warm and personal.', difficulty: 'Easy', time: '60–90 min', cost: 'Free–$30', icon: 'star-outline', tags: ['creative', 'indoor', 'social', 'christmas'], indoor: true, group: true, seasons: ['christmas'], availability: winterAvailability }),
+    makeHobby({ id: 'winter-felt-ornaments', name: 'Make DIY felt ornaments', reason: 'Cut and stitch soft little ornaments to hang on the tree or give as gifts.', difficulty: 'Easy', time: '45–90 min', cost: 'Under $15', icon: 'cut-outline', tags: ['creative', 'indoor', 'making', 'christmas'], indoor: true, group: false, seasons: ['christmas'], availability: winterAvailability }),
+    makeHobby({ id: 'winter-scented-candle', name: 'Make a winter smelling candle', reason: 'Pour a candle with a candle-safe pine, orange, or spice fragrance.', difficulty: 'Medium', time: '60–90 min', cost: 'Under $20', icon: 'flame-outline', tags: ['creative', 'indoor', 'making', 'christmas'], indoor: true, group: false, seasons: ['christmas'], availability: winterAvailability }),
+    makeHobby({ id: 'winter-knit-sweater-scarf', name: 'Knit a sweater or scarf', reason: 'Choose a cozy pattern and build it one calm row at a time.', difficulty: 'Medium', time: 'Multiple sessions', cost: 'Under $30', icon: 'shirt-outline', tags: ['creative', 'indoor', 'calm', 'making', 'christmas'], indoor: true, group: false, seasons: ['christmas'], availability: winterAvailability }),
+    makeHobby({ id: 'winter-hot-chocolate', name: 'Drink hot chocolate', reason: 'Whisk real cocoa and chocolate into two warm, creamy mugs.', difficulty: 'Easy', time: '15–20 min', cost: 'Under $10', icon: 'cafe-outline', tags: ['food', 'indoor', 'calm', 'christmas'], indoor: true, group: true, seasons: ['christmas'], availability: winterAvailability }),
+    makeHobby({ id: 'winter-christmas-movies', name: 'Watch Christmas movies', reason: 'Plan a comfortable Christmas film night with blankets and an easy snack.', difficulty: 'Easy', time: '2+ hours', cost: 'Free–$15', icon: 'film-outline', tags: ['relaxation', 'indoor', 'social', 'christmas'], indoor: true, group: true, seasons: ['christmas'], availability: winterAvailability }),
+    makeHobby({ id: 'winter-play-list', name: 'Make a winter play list', reason: 'Gather cozy, snowy, and bright songs into one focused winter soundtrack.', difficulty: 'Easy', time: '30–60 min', cost: 'Free', icon: 'musical-notes-outline', tags: ['music', 'indoor', 'creative', 'christmas'], indoor: true, group: false, seasons: ['christmas'], availability: winterAvailability }),
+    makeHobby({ id: 'winter-starbux-menu', name: 'Try the whole Xmas Starbux menu', reason: 'Share a careful tasting of small seasonal drinks while watching caffeine, allergies, and budget.', difficulty: 'Easy', time: '60–90 min', cost: 'Varies', icon: 'cafe-outline', tags: ['food', 'social', 'indoor', 'christmas'], indoor: true, group: true, seasons: ['christmas'], availability: winterAvailability }),
+    makeHobby({ id: 'winter-advent-calander', name: 'Make an advent calander', reason: 'Create 24 small pockets filled with kind notes, tiny activities, or treats.', difficulty: 'Easy', time: '60–120 min', cost: 'Under $20', icon: 'calendar-outline', tags: ['creative', 'indoor', 'making', 'christmas'], indoor: true, group: false, seasons: ['christmas'], availability: winterAvailability }),
+    makeHobby({ id: 'winter-secret-santa', name: 'Play Secret Santa', reason: 'Plan a private, budget-friendly gift exchange that feels welcoming to everyone.', difficulty: 'Easy', time: '30–60 min', cost: 'Varies', icon: 'gift-outline', tags: ['social', 'indoor', 'christmas'], indoor: true, group: true, seasons: ['christmas'], availability: winterAvailability }),
+    makeHobby({ id: 'winter-snowman', name: 'Make a snowman', reason: 'Build a cheerful snowman in a safe open space with warm waterproof layers.', difficulty: 'Easy', time: '45–90 min', cost: 'Free', icon: 'snow-outline', tags: ['outdoor', 'movement', 'social', 'christmas'], indoor: false, group: true, seasons: ['christmas'], availability: winterAvailability }),
+    makeHobby({ id: 'winter-sledding', name: 'Go sledding', reason: 'Ride a purpose-made sled on a clear designated hill with a safe run-out.', difficulty: 'Medium', time: '60–90 min', cost: 'Free–$20', icon: 'trail-sign-outline', tags: ['outdoor', 'movement', 'social', 'christmas'], indoor: false, group: true, seasons: ['christmas'], availability: winterAvailability }),
+    makeHobby({ id: 'winter-xmas-market', name: 'Go to a Xmas market', reason: 'Browse lights, warm food, and local stalls at an easy winter pace.', difficulty: 'Easy', time: '60–120 min', cost: 'Varies', icon: 'storefront-outline', tags: ['outdoor', 'social', 'food', 'christmas'], indoor: false, group: true, seasons: ['christmas'], availability: winterAvailability }),
+    makeHobby({ id: 'winter-walk', name: 'Go on a winter walk', reason: 'Take a careful walk through the crisp air and notice the quiet winter landscape.', difficulty: 'Easy', time: '30–60 min', cost: 'Free', icon: 'walk-outline', tags: ['outdoor', 'nature', 'calm', 'christmas'], indoor: false, group: false, seasons: ['christmas'], availability: winterAvailability }),
+    makeHobby({ id: 'winter-ice-skating', name: 'Go ice skating', reason: 'Practise gentle glides and stops at a staffed rink with proper safety gear.', difficulty: 'Medium', time: '60–90 min', cost: 'Varies', icon: 'snow-outline', tags: ['movement', 'social', 'christmas'], indoor: true, group: true, seasons: ['christmas'], availability: winterAvailability }),
+    makeHobby({ id: 'winter-snow-angels', name: 'Make snow angels', reason: 'Sweep your arms and legs through clean soft snow to leave a playful winter shape.', difficulty: 'Easy', time: '15–30 min', cost: 'Free', icon: 'body-outline', tags: ['outdoor', 'movement', 'playful', 'christmas'], indoor: false, group: true, seasons: ['christmas'], availability: winterAvailability }),
 ];
 
 const curatedActivities: Activity[] = [
@@ -718,6 +831,24 @@ const curatedActivities: Activity[] = [
    makeActivity({ id: 'autumn-local-library', name: 'Visit your local library', description: 'Browse a new shelf and choose a cozy read to bring home.', category: 'Learning', time: '30–60 min', cost: 'Free', indoor: true, group: false, icon: 'library-outline', seasons: ['fall'], availability: autumnAvailability }),
    makeActivity({ id: 'autumn-cinnamon-pancakes', name: 'Make cinnamon pancakes with roasted apples', description: 'Cook fluffy cinnamon pancakes and top them with warm roasted apples.', category: 'Cooking', time: '45–60 min', cost: 'Under $15', indoor: true, group: true, icon: 'restaurant-outline', seasons: ['fall'], availability: autumnAvailability }),
    makeActivity({ id: 'autumn-rake-leaves', name: 'Rake leaves in your back yard', description: 'Gather leaves in manageable piles and compost or collect them responsibly.', category: 'Productive', time: '30–60 min', cost: 'Free', indoor: false, group: false, icon: 'leaf-outline', seasons: ['fall'], availability: autumnAvailability }),
+   makeActivity({ id: 'winter-christmas-cookies', name: 'Bake Christmas cookies', description: 'Bake a measured butter-cookie recipe with egg and festive decorations.', category: 'Cooking', time: '45–60 min', cost: 'Under $15', indoor: true, group: true, icon: 'restaurant-outline', seasons: ['christmas'], availability: winterAvailability }),
+   makeActivity({ id: 'winter-gingerbread-houses', name: 'Make gingerbread houses', description: 'Build a small gingerbread house with thick icing and colorful details.', category: 'Cooking', time: '2+ hours', cost: 'Under $25', indoor: true, group: true, icon: 'home-outline', seasons: ['christmas'], availability: winterAvailability }),
+   makeActivity({ id: 'winter-xmas-tree', name: 'Decorate your Xmas tree', description: 'Add tested lights and favorite ornaments to a stable tree.', category: 'Creative', time: '60–90 min', cost: 'Free–$30', indoor: true, group: true, icon: 'star-outline', seasons: ['christmas'], availability: winterAvailability }),
+   makeActivity({ id: 'winter-felt-ornaments', name: 'Make DIY felt ornaments', description: 'Cut and stitch soft felt shapes for the tree or gifts.', category: 'Making', time: '45–90 min', cost: 'Under $15', indoor: true, group: false, icon: 'cut-outline', seasons: ['christmas'], availability: winterAvailability }),
+   makeActivity({ id: 'winter-scented-candle', name: 'Make a winter smelling candle', description: 'Pour a carefully measured candle-safe winter fragrance.', category: 'Making', time: '60–90 min', cost: 'Under $20', indoor: true, group: false, icon: 'flame-outline', seasons: ['christmas'], availability: winterAvailability }),
+   makeActivity({ id: 'winter-knit-sweater-scarf', name: 'Knit a sweater or scarf', description: 'Follow a measured pattern through a cozy winter knit.', category: 'Making', time: 'Multiple sessions', cost: 'Under $30', indoor: true, group: false, icon: 'shirt-outline', seasons: ['christmas'], availability: winterAvailability }),
+   makeActivity({ id: 'winter-hot-chocolate', name: 'Drink hot chocolate', description: 'Whisk cocoa and real chocolate into two warm mugs.', category: 'Cooking', time: '15–20 min', cost: 'Under $10', indoor: true, group: true, icon: 'cafe-outline', seasons: ['christmas'], availability: winterAvailability }),
+   makeActivity({ id: 'winter-christmas-movies', name: 'Watch Christmas movies', description: 'Set up a comfortable Christmas film night with simple snacks.', category: 'Relax', time: '2+ hours', cost: 'Free–$15', indoor: true, group: true, icon: 'film-outline', seasons: ['christmas'], availability: winterAvailability }),
+   makeActivity({ id: 'winter-play-list', name: 'Make a winter play list', description: 'Build a focused soundtrack of cozy and bright winter songs.', category: 'Music', time: '30–60 min', cost: 'Free', indoor: true, group: false, icon: 'musical-notes-outline', seasons: ['christmas'], availability: winterAvailability }),
+   makeActivity({ id: 'winter-starbux-menu', name: 'Try the whole Xmas Starbux menu', description: 'Share small seasonal drink tastings while watching caffeine, allergens, and cost.', category: 'Social', time: '60–90 min', cost: 'Varies', indoor: true, group: true, icon: 'cafe-outline', seasons: ['christmas'], availability: winterAvailability }),
+   makeActivity({ id: 'winter-advent-calander', name: 'Make an advent calander', description: 'Fill 24 numbered pockets with notes, activities, or small treats.', category: 'Making', time: '60–120 min', cost: 'Under $20', indoor: true, group: false, icon: 'calendar-outline', seasons: ['christmas'], availability: winterAvailability }),
+   makeActivity({ id: 'winter-secret-santa', name: 'Play Secret Santa', description: 'Organize an optional private gift exchange with a clear budget.', category: 'Social', time: '30–60 min', cost: 'Varies', indoor: true, group: true, icon: 'gift-outline', seasons: ['christmas'], availability: winterAvailability }),
+   makeActivity({ id: 'winter-snowman', name: 'Make a snowman', description: 'Build a snowman in a safe open area while dressed warmly.', category: 'Outdoors', time: '45–90 min', cost: 'Free', indoor: false, group: true, icon: 'snow-outline', seasons: ['christmas'], availability: winterAvailability }),
+   makeActivity({ id: 'winter-sledding', name: 'Go sledding', description: 'Use a purpose-made sled on a designated hill with a clear run-out.', category: 'Movement', time: '60–90 min', cost: 'Free–$20', indoor: false, group: true, icon: 'trail-sign-outline', seasons: ['christmas'], availability: winterAvailability }),
+   makeActivity({ id: 'winter-xmas-market', name: 'Go to a Xmas market', description: 'Browse a local Christmas market in warm layers and at an easy pace.', category: 'Outdoors', time: '60–120 min', cost: 'Varies', indoor: false, group: true, icon: 'storefront-outline', seasons: ['christmas'], availability: winterAvailability }),
+   makeActivity({ id: 'winter-walk', name: 'Go on a winter walk', description: 'Walk a maintained route carefully and enjoy the quiet winter landscape.', category: 'Outdoors', time: '30–60 min', cost: 'Free', indoor: false, group: false, icon: 'walk-outline', seasons: ['christmas'], availability: winterAvailability }),
+   makeActivity({ id: 'winter-ice-skating', name: 'Go ice skating', description: 'Practise gentle glides and stops at a staffed rink.', category: 'Movement', time: '60–90 min', cost: 'Varies', indoor: true, group: true, icon: 'snow-outline', seasons: ['christmas'], availability: winterAvailability }),
+   makeActivity({ id: 'winter-snow-angels', name: 'Make snow angels', description: 'Make playful angel shapes in clean soft snow with waterproof layers.', category: 'Outdoors', time: '15–30 min', cost: 'Free', indoor: false, group: true, icon: 'body-outline', seasons: ['christmas'], availability: winterAvailability }),
 ];
 
 type ContextValue = State & {

@@ -94,6 +94,24 @@ const images = {
   autumnPumpkinPatch: require('../assets/images/catalog/user/IMG_1538_1787789353130.jpeg'),
   autumnRakeLeaves: require('../assets/images/catalog/user/IMG_1539_1787789491204.jpeg'),
   autumnCinnamonPancakes: require('../assets/images/catalog/user/IMG_1540_1787789491181.jpeg'),
+  winterCookies: require('../assets/images/catalog/user/IMG_1519_1787789955875.jpeg'),
+  winterGingerbreadHouse: require('../assets/images/catalog/user/IMG_1520_1787789955876.jpeg'),
+  winterTree: require('../assets/images/catalog/user/IMG_1521_1787789955876.jpeg'),
+  winterFeltOrnaments: require('../assets/images/catalog/user/IMG_1522_1787789955876.jpeg'),
+  winterCandle: require('../assets/images/catalog/user/IMG_1523_1787789955876.jpeg'),
+  winterKnitwear: require('../assets/images/catalog/user/IMG_1524_1787789955876.jpeg'),
+  winterHotChocolate: require('../assets/images/catalog/user/IMG_1525_1787789955876.jpeg'),
+  winterMovies: require('../assets/images/catalog/user/IMG_1526_1787789955876.jpeg'),
+  winterPlaylist: require('../assets/images/catalog/user/IMG_1527_1787789955876.jpeg'),
+  winterStarbucks: require('../assets/images/catalog/user/IMG_1528_1787789955876.jpeg'),
+  winterAdventCalendar: require('../assets/images/catalog/user/IMG_1529_1787789955877.jpeg'),
+  winterSecretSanta: require('../assets/images/catalog/user/IMG_1530_1787789955877.jpeg'),
+  winterSnowman: require('../assets/images/catalog/user/IMG_1542_1787790354592.jpeg'),
+  winterSledding: require('../assets/images/catalog/user/IMG_1543_1787790354592.jpeg'),
+  winterMarket: require('../assets/images/catalog/user/IMG_1544_1787790354592.jpeg'),
+  winterWalk: require('../assets/images/catalog/user/IMG_1545_1787790354592.jpeg'),
+  winterIceSkating: require('../assets/images/catalog/user/IMG_1547_1787790354592.jpeg'),
+  winterSnowAngels: require('../assets/images/catalog/user/IMG_1548_1787790354592.jpeg'),
 } as const;
 
 export function catalogImageFor(name: string, _category = ''): ImageSourcePropType | undefined {
@@ -114,6 +132,24 @@ export function catalogImageFor(name: string, _category = ''): ImageSourcePropTy
   if (value.includes('pumpkin patch')) return images.autumnPumpkinPatch;
   if (value.includes('rake leaves')) return images.autumnRakeLeaves;
   if (value.includes('cinnamon pancakes')) return images.autumnCinnamonPancakes;
+  if (value.includes('christmas cookies')) return images.winterCookies;
+  if (value.includes('gingerbread houses')) return images.winterGingerbreadHouse;
+  if (value.includes('xmas tree')) return images.winterTree;
+  if (value.includes('felt ornaments')) return images.winterFeltOrnaments;
+  if (value.includes('winter smelling candle')) return images.winterCandle;
+  if (value.includes('sweater or scarf')) return images.winterKnitwear;
+  if (value.includes('hot chocolate')) return images.winterHotChocolate;
+  if (value.includes('christmas movies')) return images.winterMovies;
+  if (value.includes('winter play list')) return images.winterPlaylist;
+  if (value.includes('xmas starbux')) return images.winterStarbucks;
+  if (value.includes('advent calander')) return images.winterAdventCalendar;
+  if (value.includes('secret santa')) return images.winterSecretSanta;
+  if (value.includes('snowman')) return images.winterSnowman;
+  if (value.includes('sledding')) return images.winterSledding;
+  if (value.includes('xmas market')) return images.winterMarket;
+  if (value.includes('winter walk')) return images.winterWalk;
+  if (value.includes('ice skating')) return images.winterIceSkating;
+  if (value.includes('snow angels')) return images.winterSnowAngels;
   if (value.includes('homemade ice cream')) return images.summerIceCream;
   if (value.includes('beach sunset picnic')) return images.summerSunsetPicnic;
   if (value.includes('snorkel in the ocean')) return images.summerSnorkel;
