@@ -1,5 +1,5 @@
 import { useColorScheme } from 'react-native';
-import colors, { getAutoSeason, maturePalettes, seasonalPalettes, ThemeName } from '@/constants/colors';
+import colors, { getAutoSeason, maturePalettes, proPalettes, seasonalPalettes } from '@/constants/colors';
 import { useDillyDoTheme } from '@/context/DillyDoContext';
 
 /**
@@ -25,6 +25,8 @@ export function useColors() {
       ? ({ ...seasonalPalettes[season as keyof typeof seasonalPalettes], tint: seasonalPalettes[season as keyof typeof seasonalPalettes].primary, text: seasonalPalettes[season as keyof typeof seasonalPalettes].foreground } as Palette)
       : season in maturePalettes
       ? ({ ...maturePalettes[season as keyof typeof maturePalettes], tint: maturePalettes[season as keyof typeof maturePalettes].primary, text: maturePalettes[season as keyof typeof maturePalettes].foreground } as Palette)
+      : season in proPalettes
+      ? ({ ...proPalettes[season as keyof typeof proPalettes], tint: proPalettes[season as keyof typeof proPalettes].primary, text: proPalettes[season as keyof typeof proPalettes].foreground } as Palette)
       :
     scheme === 'dark' && 'dark' in colors
       ? (colors.dark as Palette)

@@ -25,7 +25,7 @@ function NativeTabLayout() {
       <NativeTabs.Trigger name="discover"><Icon sf={{ default: 'sparkles', selected: 'sparkles' }} /><Label>Discover</Label></NativeTabs.Trigger>
       <NativeTabs.Trigger name="create"><Icon sf={{ default: 'plus.circle', selected: 'plus.circle.fill' }} /><Label>Create</Label></NativeTabs.Trigger>
       <NativeTabs.Trigger name="journal"><Icon sf={{ default: 'book', selected: 'book.fill' }} /><Label>Journal</Label></NativeTabs.Trigger>
-      <NativeTabs.Trigger name="profile"><Icon sf={{ default: 'person', selected: 'person.fill' }} /><Label>Profile</Label></NativeTabs.Trigger>
+      <NativeTabs.Trigger name="profile"><Icon sf={{ default: 'ellipsis.circle', selected: 'ellipsis.circle.fill' }} /><Label>More</Label></NativeTabs.Trigger>
     </NativeTabs>
   );
 }
@@ -99,7 +99,7 @@ function ClassicTabLayout() {
       <Tabs.Screen name="discover" options={{ title: 'Discover', tabBarIcon: ({ color }) => <Feather name="compass" size={22} color={color} /> }} />
       <Tabs.Screen name="create" options={{ title: 'Create', tabBarIcon: ({ color }) => <Feather name="plus-circle" size={22} color={color} /> }} />
       <Tabs.Screen name="journal" options={{ title: 'Journal', tabBarIcon: ({ color }) => <Feather name="book-open" size={22} color={color} /> }} />
-      <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: ({ color }) => <Feather name="user" size={22} color={color} /> }} />
+      <Tabs.Screen name="profile" options={{ title: 'More', tabBarIcon: ({ color }) => <Feather name="more-horizontal" size={22} color={color} /> }} />
     </Tabs>
   );
 }

@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
 import { useColors } from '@/hooks/useColors';
 import { useDillyDo } from '@/context/DillyDoContext';
 import { customThemeSwatches, getAutoSeason, matureLabels, maturePalettes, readableForeground, seasonalPalettes, seasonLabels, ThemeName } from '@/constants/colors';
@@ -11,12 +12,12 @@ const themeOptions: ThemeName[] = ['auto', 'spring', 'summer', 'fall', 'winter',
 
 export default function Profile() {
   const colors = useColors();
-  const { displayName, setDisplayName, theme, setTheme, customPalette, setCustomPalette, projects, importantProjects, bucket, savedHobbies, tasks, chosenActivityIds, updateActivityChoices } = useDillyDo();
+  const { displayName, setDisplayName, theme, setTheme, customPalette, setCustomPalette, projects, importantProjects, longTermProjects, bucket, savedHobbies, tasks, chosenActivityIds, updateActivityChoices } = useDillyDo();
   const [activityChooserOpen, setActivityChooserOpen] = useState(false);
   const [customBackground, setCustomBackground] = useState(customPalette?.background ?? customThemeSwatches.backgrounds[0]);
   const [customPrimary, setCustomPrimary] = useState(customPalette?.primary ?? customThemeSwatches.primaries[0]);
   const [customAccent, setCustomAccent] = useState(customPalette?.accent ?? customThemeSwatches.accents[0]);
-  const selectedTheme = themeOptions.includes(theme as ThemeName) ? theme as ThemeName : 'classic';
+  const selectedTheme: ThemeName | null = themeOptions.includes(theme as ThemeName) ? theme as ThemeName : null;
   useEffect(() => {
     if (!customPalette) return;
     setCustomBackground(customPalette.background);
@@ -26,7 +27,15 @@ export default function Profile() {
   const customPreview = { ...seasonalPalettes.spring, background: customBackground, card: customBackground, primary: customPrimary, primaryForeground: readableForeground(customPrimary), secondary: customAccent, accent: customAccent, border: customAccent, input: customAccent };
   return <>
     <Screen>
-      <Header eyebrow="YOUR SPACE" title="Make Dilly Do yours." />
+      <Header eyebrow="SETTINGS & MORE" title="Your space." />
+      <Text style={[local.heading, { color: colors.foreground, marginTop: 0 }]}>Keep the useful things close</Text>
+      <Text style={{ color: colors.mutedForeground, lineHeight: 20, marginBottom: 12 }}>Your daily planner stays simple. These spaces are here when you want to go a little deeper.</Text>
+      <MenuCard icon="briefcase-outline" title="Long-term Projects" detail={`${longTermProjects.filter(project => !project.archived).length} active · keep a bigger project moving`} onPress={() => router.push('/long-term-projects' as never)} />
+      <MenuCard icon="color-palette-outline" title="Themes" detail="Browse every seasonal, everyday, and Pro look in one place" onPress={() => router.push('/themes' as never)} />
+      <MenuCard icon="sparkles-outline" title="Dilly Do Pro" detail="A one-time pack for more themes and deeper planning" onPress={() => router.push('/pro-pack' as never)} accent />
+      <MenuCard icon="star-outline" title="Important Projects" detail={`${importantProjects.length} saved priorities`} onPress={() => router.push('/important-projects' as never)} />
+      <MenuCard icon="sunny-outline" title="Morning & Focus" detail="Routines, reminders, and a quiet timer" onPress={() => router.push('/focus' as never)} />
+      <Text style={[local.heading, { color: colors.foreground }]}>Your profile</Text>
       <Card style={{ backgroundColor: colors.accent, borderColor: colors.accent }}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={[local.avatar, { backgroundColor: colors.card }]}><Text style={{ color: colors.primary, fontSize: 22, fontWeight: '800' }}>{displayName[0]?.toUpperCase()}</Text></View><View style={{ marginLeft: 13 }}><Text style={{ color: colors.foreground, fontSize: 19, fontWeight: '700' }}>Hi, {displayName}</Text><Text style={{ color: colors.mutedForeground, marginTop: 3 }}>Your planner, your pace.</Text></View></View>
         <Field value={displayName} onChangeText={setDisplayName} placeholder="Your name" />
@@ -70,6 +79,20 @@ export default function Profile() {
       }}
     />
   </>;
+}
+
+function MenuCard({ icon, title, detail, onPress, accent = false }: { icon: keyof typeof Ionicons.glyphMap; title: string; detail: string; onPress: () => void; accent?: boolean }) {
+  const colors = useColors();
+  return <Card onPress={onPress} style={accent ? { backgroundColor: colors.secondary, borderColor: colors.primary } : undefined}>
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <View style={[local.choiceIcon, { backgroundColor: accent ? colors.accent : colors.secondary }]}><Ionicons name={icon} size={23} color={colors.primary} /></View>
+      <View style={{ marginLeft: 12, flex: 1 }}>
+        <Text style={{ color: colors.foreground, fontWeight: '800', fontSize: 16 }}>{title}</Text>
+        <Text style={{ color: colors.mutedForeground, marginTop: 4, lineHeight: 18 }}>{detail}</Text>
+      </View>
+      <Ionicons name="chevron-forward" size={19} color={colors.mutedForeground} />
+    </View>
+  </Card>;
 }
 
 function Stat({ icon, label, value }: { icon: keyof typeof Ionicons.glyphMap; label: string; value: string }) {

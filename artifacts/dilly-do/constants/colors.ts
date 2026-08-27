@@ -69,7 +69,8 @@ export default colors;
 export type SeasonName = 'classic' | 'spring' | 'summer' | 'fall' | 'winter' | 'christmas' | 'easter' | 'auto';
 export type SeasonalName = 'spring' | 'summer' | 'fall' | 'christmas';
 export type MatureThemeName = 'ink' | 'olive' | 'terracotta' | 'coastal' | 'plum';
-export type ThemeName = SeasonName | MatureThemeName | 'custom';
+export type ProThemeName = 'pro-cottage' | 'pro-bookstore' | 'pro-cafe' | 'pro-rainy' | 'pro-weekend';
+export type ThemeName = SeasonName | MatureThemeName | ProThemeName | 'custom';
 export const seasonalPalettes = {
   spring: { background: '#fcfaf3', foreground: '#302b31', card: '#fffefa', cardForeground: '#302b31', primary: '#d98297', primaryForeground: '#ffffff', secondary: '#e8f1e3', secondaryForeground: '#52604c', muted: '#f3ece7', mutedForeground: '#8e7e7c', accent: '#f4d9e0', accentForeground: '#8f4b54', destructive: '#c6545f', destructiveForeground: '#ffffff', border: '#eaded8', input: '#eaded8' },
   summer: { background: '#f7fcfb', foreground: '#203334', card: '#ffffff', cardForeground: '#203334', primary: '#47aeb2', primaryForeground: '#ffffff', secondary: '#e3f3f1', secondaryForeground: '#376665', muted: '#eaf3f2', mutedForeground: '#728887', accent: '#f8dfad', accentForeground: '#795b2b', destructive: '#c6545f', destructiveForeground: '#ffffff', border: '#d8e9e6', input: '#d8e9e6' },
@@ -85,6 +86,14 @@ export const maturePalettes = {
   terracotta: { background: '#FBF6F0', foreground: '#392E29', card: '#FFFCF7', cardForeground: '#392E29', primary: '#B86F5A', primaryForeground: '#FFFFFF', secondary: '#F0E5D8', secondaryForeground: '#735A4B', muted: '#F4ECE4', mutedForeground: '#947E70', accent: '#EAD2C0', accentForeground: '#7C4E3C', destructive: '#B94E50', destructiveForeground: '#FFFFFF', border: '#E9D9CC', input: '#E9D9CC' },
   coastal: { background: '#F2F8F8', foreground: '#263B3D', card: '#FCFFFF', cardForeground: '#263B3D', primary: '#4E8587', primaryForeground: '#FFFFFF', secondary: '#DFEFED', secondaryForeground: '#416968', muted: '#E9F1F0', mutedForeground: '#718A89', accent: '#D9E5E8', accentForeground: '#42616A', destructive: '#B7555A', destructiveForeground: '#FFFFFF', border: '#D2E4E1', input: '#D2E4E1' },
   plum: { background: '#F8F5F8', foreground: '#382F3A', card: '#FFFCFF', cardForeground: '#382F3A', primary: '#80627E', primaryForeground: '#FFFFFF', secondary: '#EEE5EE', secondaryForeground: '#665368', muted: '#F1EBF1', mutedForeground: '#897C8A', accent: '#E7D9E1', accentForeground: '#704C61', destructive: '#B95362', destructiveForeground: '#FFFFFF', border: '#E3D8E4', input: '#E3D8E4' },
+} as const;
+
+export const proPalettes = {
+  'pro-cottage': { background: '#FAF6EE', foreground: '#392F29', card: '#FFFDF8', cardForeground: '#392F29', primary: '#9A765E', primaryForeground: '#FFFFFF', secondary: '#E9E4D5', secondaryForeground: '#625647', muted: '#F1ECE3', mutedForeground: '#88796F', accent: '#EED9C7', accentForeground: '#77513F', destructive: '#B95358', destructiveForeground: '#FFFFFF', border: '#E7DDD0', input: '#E7DDD0' },
+  'pro-bookstore': { background: '#F6F1E9', foreground: '#332B27', card: '#FFFCF7', cardForeground: '#332B27', primary: '#725A4A', primaryForeground: '#FFFFFF', secondary: '#E7DED1', secondaryForeground: '#59483D', muted: '#EEE7DE', mutedForeground: '#80746C', accent: '#DCCABB', accentForeground: '#654535', destructive: '#B95358', destructiveForeground: '#FFFFFF', border: '#DFD4C7', input: '#DFD4C7' },
+  'pro-cafe': { background: '#FBF4ED', foreground: '#392D28', card: '#FFFDF9', cardForeground: '#392D28', primary: '#A66B51', primaryForeground: '#FFFFFF', secondary: '#F0DFD1', secondaryForeground: '#6D4F40', muted: '#F4E8DE', mutedForeground: '#8A766B', accent: '#E9C9B4', accentForeground: '#754632', destructive: '#B95358', destructiveForeground: '#FFFFFF', border: '#E8D8CC', input: '#E8D8CC' },
+  'pro-rainy': { background: '#EFF4F6', foreground: '#26363D', card: '#FBFDFE', cardForeground: '#26363D', primary: '#657D89', primaryForeground: '#FFFFFF', secondary: '#DDE8EC', secondaryForeground: '#495E67', muted: '#E6EEF1', mutedForeground: '#74868E', accent: '#CDDDE3', accentForeground: '#405B66', destructive: '#B95358', destructiveForeground: '#FFFFFF', border: '#D4E1E6', input: '#D4E1E6' },
+  'pro-weekend': { background: '#F8F6EF', foreground: '#342F28', card: '#FFFDF8', cardForeground: '#342F28', primary: '#8A7860', primaryForeground: '#FFFFFF', secondary: '#E8E2D5', secondaryForeground: '#5F5546', muted: '#EFEBE2', mutedForeground: '#827A6D', accent: '#DED4C0', accentForeground: '#69563D', destructive: '#B95358', destructiveForeground: '#FFFFFF', border: '#E1DBCF', input: '#E1DBCF' },
 } as const;
 
 export const seasonLabels: Record<SeasonName, string> = {

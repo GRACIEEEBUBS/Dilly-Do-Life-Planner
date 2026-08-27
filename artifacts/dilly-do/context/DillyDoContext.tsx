@@ -67,6 +67,21 @@ export type Activity = {
 };
 export type RoutineStep = { id: string; title: string; minutes: number; completed: boolean; time?: string };
 export type Routine = { id: string; name: string; wakeTime: string; reminder: boolean; notificationId?: string; stepNotificationIds?: string[]; steps: RoutineStep[] };
+export type LongTermProjectMilestone = { id: string; title: string; completed: boolean };
+export type LongTermProjectEntry = { id: string; note: string; date: string };
+export type LongTermProject = {
+  id: string;
+  title: string;
+  description: string;
+  targetDate?: string;
+  progress: number;
+  completed: boolean;
+  archived: boolean;
+  milestones: LongTermProjectMilestone[];
+  entries: LongTermProjectEntry[];
+  createdAt: string;
+  updatedAt: string;
+};
 export type RecommendationAnswers = Record<string, string[]>;
 export type FocusSettings = { enabled: boolean; minutes: number; message: string };
 export type CustomPalette = {
@@ -75,9 +90,10 @@ export type CustomPalette = {
   destructive: string; destructiveForeground: string; border: string; input: string;
 };
 type State = {
-  tasks: Task[]; projects: Project[]; importantProjects: ImportantProject[]; journal: JournalEntry[]; bucket: BucketItem[]; savedHobbies: string[];
+  tasks: Task[]; projects: Project[]; importantProjects: ImportantProject[]; longTermProjects: LongTermProject[]; journal: JournalEntry[]; bucket: BucketItem[]; savedHobbies: string[];
   displayName: string; theme: string; routines: Routine[]; focusSettings: FocusSettings;
   customPalette?: CustomPalette;
+  proUnlocked: boolean;
   onboardingComplete: boolean; chosenActivityIds: string[];
   recommendationAnswers: RecommendationAnswers; generatedHobbies: Hobby[]; generatedActivities: Activity[];
 };
@@ -101,12 +117,14 @@ const starter: State = {
   tasks: [],
   projects: [],
   importantProjects: [],
+  longTermProjects: [],
   journal: [],
   bucket: [],
   savedHobbies: [],
   routines: [],
   focusSettings: { enabled: false, minutes: 25, message: 'A little quiet space for what matters.' },
   customPalette: undefined,
+  proUnlocked: false,
   onboardingComplete: false,
   chosenActivityIds: [],
   recommendationAnswers: {},
@@ -861,7 +879,14 @@ type ContextValue = State & {
   addTask: (task: Omit<Task, 'id'>) => string; updateTask: (id: string, task: Partial<Omit<Task, 'id'>>) => void; toggleTask: (id: string) => void; deleteTask: (id: string) => void; duplicateTask: (id: string) => void;
   addProject: (title: string, description: string, subtasks?: string[], icon?: string) => void; updateProject: (id: string, project: Partial<Omit<Project, 'id'>>) => void; deleteProject: (id: string) => void; addSubtask: (projectId: string, title: string) => void; toggleSubtask: (projectId: string, subtaskId: string) => void;
   addImportantProject: (project: Omit<ImportantProject, 'id' | 'order' | 'createdAt'>) => string; updateImportantProject: (id: string, project: Partial<Omit<ImportantProject, 'id'>>) => void; toggleImportantProject: (id: string) => void; deleteImportantProject: (id: string) => void; moveImportantProject: (id: string, direction: 'up' | 'down') => void;
+  addLongTermProject: (project: Pick<LongTermProject, 'title' | 'description' | 'targetDate'>, milestones?: string[]) => string;
+  updateLongTermProject: (id: string, project: Partial<Pick<LongTermProject, 'title' | 'description' | 'targetDate' | 'progress' | 'completed' | 'archived'>>) => void;
+  deleteLongTermProject: (id: string) => void;
+  addLongTermEntry: (projectId: string, note: string, date?: string) => void;
+  addLongTermMilestone: (projectId: string, title: string) => void;
+  toggleLongTermMilestone: (projectId: string, milestoneId: string) => void;
   addJournal: (entry: Omit<JournalEntry, 'id'>) => void; deleteJournal: (id: string) => void; toggleBucket: (id: string) => void; addBucket: (title: string) => void; deleteBucket: (id: string) => void; saveHobby: (id: string) => void; setDisplayName: (name: string) => void; setTheme: (theme: string) => void; setCustomPalette: (palette: CustomPalette) => void;
+  setProUnlocked: (unlocked: boolean) => void;
   addRoutine: (name: string, wakeTime: string) => string; updateRoutine: (id: string, routine: Partial<Omit<Routine, 'id'>>) => void; deleteRoutine: (id: string) => void; addRoutineStep: (routineId: string, title: string, minutes: number, time?: string) => void; toggleRoutineStep: (routineId: string, stepId: string) => void; setFocusSettings: (settings: Partial<FocusSettings>) => void;
   requestNotificationPermission: () => Promise<boolean>; scheduleTaskReminder: (task: Task) => Promise<boolean>; cancelTaskReminder: (task: Task) => Promise<void>; scheduleRoutineReminder: (routine: Routine) => Promise<boolean>; cancelRoutineReminder: (routine: Routine) => Promise<void>;
   completeOnboarding: (ids: string[]) => void; updateActivityChoices: (ids: string[]) => void; updateRecommendationAnswers: (answers: RecommendationAnswers) => void; addGeneratedIdeas: (hobbies: Hobby[], activities: Activity[]) => void;
@@ -906,7 +931,17 @@ export function DillyDoProvider({ children }: { children: ReactNode }) {
             const image = isCustomCleaning ? undefined : task.image ?? restoredCatalogImage;
             return { ...task, image, icon: isCustomCleaning ? 'checkmark-circle-outline' : task.icon, doodle: image || task.icon ? undefined : task.doodle };
           });
-          setState({ ...starter, ...saved, tasks: restoredTasks, projects: Array.isArray(saved.projects) ? saved.projects : [], importantProjects: (Array.isArray(saved.importantProjects) ? saved.importantProjects : []).map((project, index) => ({ ...project, order: project.order ?? index })), journal: Array.isArray(saved.journal) ? saved.journal : [], bucket: Array.isArray(saved.bucket) ? saved.bucket : [], savedHobbies: Array.isArray(saved.savedHobbies) ? saved.savedHobbies : [], routines: Array.isArray(saved.routines) ? saved.routines : [], focusSettings: saved.focusSettings ?? starter.focusSettings, onboardingComplete: saved.onboardingComplete ?? false, chosenActivityIds: Array.isArray(saved.chosenActivityIds) ? saved.chosenActivityIds : [], recommendationAnswers: saved.recommendationAnswers ?? {}, generatedHobbies: Array.isArray(saved.generatedHobbies) ? saved.generatedHobbies : [], generatedActivities: Array.isArray(saved.generatedActivities) ? saved.generatedActivities : [] });
+          const restoredLongTermProjects = (Array.isArray(saved.longTermProjects) ? saved.longTermProjects : []).map(project => ({
+            ...project,
+            progress: Math.max(0, Math.min(100, Number(project.progress) || 0)),
+            completed: Boolean(project.completed),
+            archived: Boolean(project.archived),
+            milestones: Array.isArray(project.milestones) ? project.milestones : [],
+            entries: Array.isArray(project.entries) ? project.entries : [],
+            createdAt: project.createdAt ?? new Date().toISOString(),
+            updatedAt: project.updatedAt ?? project.createdAt ?? new Date().toISOString(),
+          }));
+          setState({ ...starter, ...saved, tasks: restoredTasks, projects: Array.isArray(saved.projects) ? saved.projects : [], importantProjects: (Array.isArray(saved.importantProjects) ? saved.importantProjects : []).map((project, index) => ({ ...project, order: project.order ?? index })), longTermProjects: restoredLongTermProjects, proUnlocked: Boolean(saved.proUnlocked), journal: Array.isArray(saved.journal) ? saved.journal : [], bucket: Array.isArray(saved.bucket) ? saved.bucket : [], savedHobbies: Array.isArray(saved.savedHobbies) ? saved.savedHobbies : [], routines: Array.isArray(saved.routines) ? saved.routines : [], focusSettings: saved.focusSettings ?? starter.focusSettings, onboardingComplete: saved.onboardingComplete ?? false, chosenActivityIds: Array.isArray(saved.chosenActivityIds) ? saved.chosenActivityIds : [], recommendationAnswers: saved.recommendationAnswers ?? {}, generatedHobbies: Array.isArray(saved.generatedHobbies) ? saved.generatedHobbies : [], generatedActivities: Array.isArray(saved.generatedActivities) ? saved.generatedActivities : [] });
         }
       } catch (error) {
         console.warn('Dilly Do could not restore saved data and started safely.', error);
@@ -981,6 +1016,60 @@ export function DillyDoProvider({ children }: { children: ReactNode }) {
     deleteProject: projectId => update(s => ({ ...s, projects: s.projects.filter(item => item.id !== projectId) })),
     addSubtask: (projectId, title) => update(s => ({ ...s, projects: s.projects.map(project => project.id === projectId ? { ...project, subtasks: [...project.subtasks, { id: id(), title, completed: false }] } : project) })),
     toggleSubtask: (projectId, subtaskId) => update(s => ({ ...s, projects: s.projects.map(project => project.id === projectId ? { ...project, subtasks: project.subtasks.map(step => step.id === subtaskId ? { ...step, completed: !step.completed } : step) } : project) })),
+    addLongTermProject: (project, milestones = []) => {
+      const projectId = id();
+      const now = new Date().toISOString();
+      update(s => ({
+        ...s,
+        longTermProjects: [...s.longTermProjects, {
+          ...project,
+          id: projectId,
+          progress: 0,
+          completed: false,
+          archived: false,
+          milestones: milestones.filter(Boolean).map(title => ({ id: id(), title, completed: false })),
+          entries: [],
+          createdAt: now,
+          updatedAt: now,
+        }],
+      }));
+      return projectId;
+    },
+    updateLongTermProject: (projectId, project) => update(s => ({
+      ...s,
+      longTermProjects: s.longTermProjects.map(item => item.id === projectId ? {
+        ...item,
+        ...project,
+        progress: project.progress === undefined ? item.progress : Math.max(0, Math.min(100, Math.round(project.progress))),
+        completed: project.completed ?? (project.progress !== undefined && project.progress >= 100 ? true : item.completed),
+        updatedAt: new Date().toISOString(),
+      } : item),
+    })),
+    deleteLongTermProject: projectId => update(s => ({ ...s, longTermProjects: s.longTermProjects.filter(item => item.id !== projectId) })),
+    addLongTermEntry: (projectId, note, date = today) => update(s => ({
+      ...s,
+      longTermProjects: s.longTermProjects.map(item => item.id === projectId && note.trim() ? {
+        ...item,
+        entries: [{ id: id(), note: note.trim(), date }, ...item.entries],
+        updatedAt: new Date().toISOString(),
+      } : item),
+    })),
+    addLongTermMilestone: (projectId, title) => update(s => ({
+      ...s,
+      longTermProjects: s.longTermProjects.map(item => item.id === projectId && title.trim() ? {
+        ...item,
+        milestones: [...item.milestones, { id: id(), title: title.trim(), completed: false }],
+        updatedAt: new Date().toISOString(),
+      } : item),
+    })),
+    toggleLongTermMilestone: (projectId, milestoneId) => update(s => ({
+      ...s,
+      longTermProjects: s.longTermProjects.map(item => item.id === projectId ? {
+        ...item,
+        milestones: item.milestones.map(milestone => milestone.id === milestoneId ? { ...milestone, completed: !milestone.completed } : milestone),
+        updatedAt: new Date().toISOString(),
+      } : item),
+    })),
     addImportantProject: project => {
       const projectId = id();
       update(s => ({ ...s, importantProjects: [...s.importantProjects, { ...project, id: projectId, order: s.importantProjects.length, createdAt: new Date().toISOString() }] }));
@@ -1006,6 +1095,7 @@ export function DillyDoProvider({ children }: { children: ReactNode }) {
     setDisplayName: displayName => update(s => ({ ...s, displayName })),
     setTheme: theme => update(s => ({ ...s, theme })),
     setCustomPalette: customPalette => update(s => ({ ...s, customPalette, theme: 'custom' })),
+    setProUnlocked: proUnlocked => update(s => ({ ...s, proUnlocked })),
     completeOnboarding: chosenActivityIds => update(s => ({
       ...s,
       onboardingComplete: true,
