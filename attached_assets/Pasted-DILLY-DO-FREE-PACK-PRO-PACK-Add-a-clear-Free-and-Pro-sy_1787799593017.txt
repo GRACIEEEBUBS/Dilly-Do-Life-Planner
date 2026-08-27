@@ -1,0 +1,325 @@
+DILLY DO — FREE PACK & PRO PACK
+
+Add a clear Free and Pro system to the existing Dilly Do app.
+
+Do not remove the existing free content. The Free Pack should still feel like a complete, fun app.
+
+🌸 FREE PACK
+
+The Free Pack should include lots of content and features.
+
+📅 Planning
+
+* Today’s Schedule
+* Add activities to the schedule
+* Add exact times
+* Add tasks
+* Mark things complete
+* Rearrange plans
+* Basic daily planning
+
+🎨 Themes
+
+Create a dedicated “Themes” button in the main navigation.
+
+This button should open a beautiful, organized Themes page.
+
+Organize themes into clear sections such as:
+
+* 🌸 Spring
+* 🌷 Easter
+* ☀️ Summer
+* 🍂 Autumn
+* 🎃 Halloween
+* ❄️ Winter
+* 🎄 Christmas
+* 🎆 New Year
+* 🌧️ Rainy Day
+* 🧸 Cozy
+* 🌈 Fun
+
+Some themes should be completely FREE.
+
+The Themes page should make it very obvious which themes are:
+
+* FREE
+* PRO ✨
+
+Do not scatter themes randomly throughout the app.
+
+The Themes button should be the central place where users can browse and choose themes.
+
+🌷 Activities
+
+Give free users a large collection of activities.
+
+Include categories such as:
+
+* Creative
+* Outdoors
+* Cozy
+* Learning
+* Music
+* Food
+* DIY
+* Nature
+* Reading
+* Social
+* Movement
+* Self-care
+
+🎨 Hobbies
+
+Give free users a large collection of hobbies with their own descriptions and images.
+
+🧠 What Should I Do?
+
+Free users should be able to get activity suggestions based on things like:
+
+* How much time they have
+* What type of activity they want
+* Indoor or outdoor
+* Relaxing or energetic
+
+📸 Memories
+
+Free users can save memories from activities with:
+
+* Photo
+* Short note
+* Date
+* Activity
+
+⭐ Important Projects
+
+Free users can create Important Projects with:
+
+* Project name
+* Description
+* Tasks
+* Due date
+* Completion status
+
+🏆 Goals
+
+Include basic goal creation and progress tracking.
+
+🔔 Reminders
+
+Include basic reminders for planned activities and tasks.
+
+⸻
+
+✨ DILLY DO PRO
+
+Create a Dilly Do Pro pack for users who want additional content and advanced features.
+
+IMPORTANT: Pro should be an optional one-time purchase, not a monthly subscription.
+
+🎨 MORE THEMES
+
+This should be one of the biggest benefits of Pro.
+
+Add a much larger collection of beautiful themes.
+
+Examples:
+
+🌸 Seasonal
+
+* Extra spring themes
+* Extra Easter themes
+* Extra summer themes
+* Extra autumn themes
+* Extra Halloween themes
+* Extra winter themes
+* Extra Christmas themes
+* Extra New Year themes
+
+🧸 Aesthetic
+
+* Cozy bedroom
+* Picnic
+* Garden
+* Cottage
+* Beach
+* Baking
+* Bookstore
+* Art studio
+* Sleepover
+* Café
+* Travel
+* Nature
+
+✨ Special
+
+* Birthday
+* Movie night
+* Study day
+* Creative day
+* Weekend
+* Holiday
+* Rainy day
+* Sunny day
+
+Keep all themes organized inside the dedicated Themes button.
+
+The Themes page should have categories, filters and clear labels so users can quickly find what they want.
+
+⸻
+
+📅 PRO ADVANCED PLANNER
+
+Pro users get additional planning features:
+
+* Weekly planning
+* Monthly planning
+* Recurring activities
+* Reusable schedules
+* Custom routines
+* More advanced scheduling
+* Drag-and-drop planning where appropriate
+
+The normal daily planner stays FREE.
+
+⸻
+
+🧠 PRO ACTIVITY FINDER
+
+Give Pro users more advanced activity recommendations.
+
+Allow combinations such as:
+
+Time:
+
+* 5 minutes
+* 10 minutes
+* 20 minutes
+* 30 minutes
+* 1 hour
+* 2+ hours
+
+Mood:
+
+* Calm
+* Creative
+* Energetic
+* Curious
+* Productive
+* Cozy
+* Social
+
+Location:
+
+* Indoors
+* Outdoors
+* Anywhere
+
+Then recommend activities that match the selections.
+
+The basic activity picker remains FREE.
+
+⸻
+
+📸 PRO MEMORIES
+
+Free users can still use Memories.
+
+Pro adds:
+
+* Unlimited memories
+* Memory collections
+* Favorites
+* Timeline view
+* “On This Day”
+* Extra organization options
+
+⸻
+
+⭐ PRO IMPORTANT PROJECTS
+
+Free users can still create Important Projects.
+
+Pro adds:
+
+* Unlimited projects
+* Subtasks
+* Milestones
+* Project categories
+* Detailed progress tracking
+* Project templates
+
+⸻
+
+🏆 PRO GOALS
+
+Free users get basic goals.
+
+Pro adds:
+
+* Unlimited goals
+* Milestones
+* Achievement badges
+* Detailed progress tracking
+* Weekly statistics
+* Monthly statistics
+
+⸻
+
+🗓️ PRO ROUTINES
+
+Allow Pro users to create reusable routines.
+
+Examples:
+
+Sunday Reset
+
+* Clean room
+* Plan the week
+* Organize
+* Relax
+
+Creative Afternoon
+
+* Painting
+* Drawing
+* Music
+* Reading
+
+Cozy Evening
+
+* Shower
+* Pajamas
+* Reading
+* Movie
+* Journal
+
+Users should be able to save a routine and add it to their schedule.
+
+⸻
+
+💖 PRO CONTENT COLLECTIONS
+
+Add exclusive collections that free users don’t have access to, such as:
+
+* 30-Day Creative Challenge
+* Ultimate Weekend Activities
+* Ultimate Cozy Collection
+* Seasonal Challenges
+* Creative Hobby Challenges
+* Outdoor Adventure Collection
+* Rainy Day Collection
+* Holiday Activity Collection
+
+⸻
+
+🌟 IMPORTANT DESIGN RULE
+
+The Free Pack should contain a LOT.
+
+Do not make users feel like they need Pro to use Dilly Do.
+
+The Free Pack = a complete Dilly Do experience.
+
+The Pro Pack = more themes, more content, more organization and more advanced planning.
+
+The biggest Pro attraction should be the huge extra Themes collection, which is why the dedicated Themes button should be easy to find and beautifully organized.
