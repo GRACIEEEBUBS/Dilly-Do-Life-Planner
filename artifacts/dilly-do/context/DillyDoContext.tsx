@@ -9,6 +9,7 @@ import { daySectionFor, DaySection } from '../data/daySections';
 import { localDateKey } from '../data/dateKeys';
 import { SeasonalAvailability, springAvailability, summerAvailability, autumnAvailability, winterAvailability, easterAvailability, isIdeaAvailable } from '../data/seasonalAvailability';
 import { useCurrentLocalDate } from '../hooks/useCurrentLocalDate';
+import { customItemIcon } from '../data/customIcons';
 
 export type Task = {
   id: string;
@@ -20,9 +21,10 @@ export type Task = {
   priority: 'low' | 'medium' | 'high';
   completed: boolean;
   notes?: string;
-  repeat?: 'none' | 'daily' | 'weekly';
+  repeat?: 'none' | 'daily' | 'weekly' | 'monthly';
   reminder?: boolean;
   notificationId?: string;
+  icon?: string;
   image?: ImageSourcePropType;
   doodle?: DoodleScene;
   createdAt?: string;
@@ -34,6 +36,7 @@ export type Project = {
   description: string;
   deadline?: string;
   priority?: 'low' | 'medium' | 'high';
+  icon?: string;
   subtasks: ProjectSubtask[];
   createdAt?: string;
 };
@@ -45,6 +48,7 @@ export type ImportantProject = {
   completed: boolean;
   sourceType: 'custom' | 'project' | 'hobby' | 'activity' | 'challenge';
   sourceId?: string;
+  icon?: string;
   image?: ImageSourcePropType;
   doodle?: DoodleScene;
   order: number;
@@ -854,7 +858,7 @@ const curatedActivities: Activity[] = [
 type ContextValue = State & {
   loading: boolean; today: string; hobbies: Hobby[]; activities: Activity[]; notificationSupported: boolean;
   addTask: (task: Omit<Task, 'id'>) => string; updateTask: (id: string, task: Partial<Omit<Task, 'id'>>) => void; toggleTask: (id: string) => void; deleteTask: (id: string) => void; duplicateTask: (id: string) => void;
-  addProject: (title: string, description: string, subtasks?: string[]) => void; updateProject: (id: string, project: Partial<Omit<Project, 'id'>>) => void; deleteProject: (id: string) => void; addSubtask: (projectId: string, title: string) => void; toggleSubtask: (projectId: string, subtaskId: string) => void;
+  addProject: (title: string, description: string, subtasks?: string[], icon?: string) => void; updateProject: (id: string, project: Partial<Omit<Project, 'id'>>) => void; deleteProject: (id: string) => void; addSubtask: (projectId: string, title: string) => void; toggleSubtask: (projectId: string, subtaskId: string) => void;
   addImportantProject: (project: Omit<ImportantProject, 'id' | 'order' | 'createdAt'>) => string; updateImportantProject: (id: string, project: Partial<Omit<ImportantProject, 'id'>>) => void; toggleImportantProject: (id: string) => void; deleteImportantProject: (id: string) => void; moveImportantProject: (id: string, direction: 'up' | 'down') => void;
   addJournal: (entry: Omit<JournalEntry, 'id'>) => void; deleteJournal: (id: string) => void; toggleBucket: (id: string) => void; addBucket: (title: string) => void; deleteBucket: (id: string) => void; saveHobby: (id: string) => void; setDisplayName: (name: string) => void; setTheme: (theme: string) => void; setCustomPalette: (palette: CustomPalette) => void;
   addRoutine: (name: string, wakeTime: string) => string; updateRoutine: (id: string, routine: Partial<Omit<Routine, 'id'>>) => void; deleteRoutine: (id: string) => void; addRoutineStep: (routineId: string, title: string, minutes: number, time?: string) => void; toggleRoutineStep: (routineId: string, stepId: string) => void; setFocusSettings: (settings: Partial<FocusSettings>) => void;
@@ -872,6 +876,10 @@ function notificationTrigger(date: string, time: string | undefined, repeat: Tas
   if (repeat === 'weekly') {
     const weekday = new Date(`${date}T12:00:00`).getDay() + 1;
     return { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday, hour: hours, minute: minutes };
+  }
+  if (repeat === 'monthly') {
+    const day = new Date(`${date}T12:00:00`).getDate();
+    return { type: Notifications.SchedulableTriggerInputTypes.MONTHLY, day, hour: hours, minute: minutes };
   }
   const target = new Date(`${date}T${time}:00`);
   return target.getTime() > Date.now() ? { type: Notifications.SchedulableTriggerInputTypes.DATE, date: target } : null;
@@ -953,12 +961,12 @@ export function DillyDoProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<ContextValue>(() => ({
     ...state, loading, today, hobbies: curatedHobbies, activities: curatedActivities, notificationSupported: Platform.OS !== 'web',
-    addTask: task => { const taskId = id(); update(s => ({ ...s, tasks: [...s.tasks, { ...task, id: taskId, createdAt: task.createdAt ?? new Date().toISOString() }] })); return taskId; },
+    addTask: task => { const taskId = id(); update(s => ({ ...s, tasks: [...s.tasks, { ...task, icon: task.icon ?? customItemIcon(task.title, task.category), id: taskId, createdAt: task.createdAt ?? new Date().toISOString() }] })); return taskId; },
     updateTask: (taskId, task) => update(s => ({ ...s, tasks: s.tasks.map(item => item.id === taskId ? { ...item, ...task } : item) })),
     toggleTask: taskId => update(s => ({ ...s, tasks: s.tasks.map(item => item.id === taskId ? { ...item, completed: !item.completed } : item) })),
     deleteTask: taskId => update(s => ({ ...s, tasks: s.tasks.filter(item => item.id !== taskId) })),
     duplicateTask: taskId => update(s => { const original = s.tasks.find(task => task.id === taskId); return original ? { ...s, tasks: [...s.tasks, { ...original, id: id(), title: `${original.title} (copy)`, completed: false, notificationId: undefined, createdAt: new Date().toISOString() }] } : s; }),
-    addProject: (title, description, subtasks = []) => update(s => ({ ...s, projects: [...s.projects, { id: id(), title, description, subtasks: subtasks.map(step => ({ id: id(), title: step, completed: false })), createdAt: new Date().toISOString() }] })),
+    addProject: (title, description, subtasks = [], icon = customItemIcon(title, 'Project')) => update(s => ({ ...s, projects: [...s.projects, { id: id(), title, description, icon, subtasks: subtasks.map(step => ({ id: id(), title: step, completed: false })), createdAt: new Date().toISOString() }] })),
     updateProject: (projectId, project) => update(s => ({ ...s, projects: s.projects.map(item => item.id === projectId ? { ...item, ...project } : item) })),
     deleteProject: projectId => update(s => ({ ...s, projects: s.projects.filter(item => item.id !== projectId) })),
     addSubtask: (projectId, title) => update(s => ({ ...s, projects: s.projects.map(project => project.id === projectId ? { ...project, subtasks: [...project.subtasks, { id: id(), title, completed: false }] } : project) })),

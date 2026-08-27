@@ -3,12 +3,14 @@ import { router } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useColors } from '@/hooks/useColors';
-import { Project, useDillyDo } from '@/context/DillyDoContext';
+import { Project, Task, useDillyDo } from '@/context/DillyDoContext';
 import { Card, Field, Header, IconButton, Pill, Screen, styles } from '@/components/ui';
 import { CrazyDayPicker } from '@/components/CrazyDayPicker';
 import { confirmAction } from '@/components/confirmAction';
+import { customItemIcon } from '@/data/customIcons';
 
 type ModalMode = 'project' | 'subtask' | 'editProject' | null;
+type PendingProject = { title: string; description: string; steps: string[]; clearCustomFields?: boolean };
 
 const templates = [
   { title: 'Room reset', description: 'A calmer space, one visible surface at a time.', steps: ['Collect rubbish', 'Put clothes away', 'Clear one surface', 'Vacuum'] },
@@ -18,7 +20,7 @@ const templates = [
 
 export default function Create() {
   const colors = useColors();
-  const { projects, bucket, addProject, updateProject, deleteProject, addSubtask, toggleSubtask, addBucket, toggleBucket, deleteBucket } = useDillyDo();
+  const { projects, bucket, today, addTask, addProject, updateProject, deleteProject, addSubtask, toggleSubtask, addBucket, toggleBucket, deleteBucket, scheduleTaskReminder, notificationSupported } = useDillyDo();
   const [projectTitle, setProjectTitle] = useState('');
   const [projectDescription, setProjectDescription] = useState('');
   const [bucketTitle, setBucketTitle] = useState('');
@@ -29,16 +31,66 @@ export default function Create() {
   const [editTitle, setEditTitle] = useState('');
   const [editDescription, setEditDescription] = useState('');
   const [showCrazyDay, setShowCrazyDay] = useState(false);
+  const [pendingProject, setPendingProject] = useState<PendingProject | null>(null);
+  const [scheduleDate, setScheduleDate] = useState(today);
+  const [scheduleTime, setScheduleTime] = useState('09:00');
+  const [scheduleRepeat, setScheduleRepeat] = useState<NonNullable<Task['repeat']>>('none');
+  const [scheduleReminder, setScheduleReminder] = useState(false);
   const canCreateProject = Boolean(projectTitle.trim());
   const canCreateBucket = Boolean(bucketTitle.trim());
   const canSaveSubtask = Boolean(activeProjectId && subtaskTitle.trim());
   const canSaveProjectEdit = Boolean(editingProject && editTitle.trim());
 
+  const beginProjectSchedule = (project: PendingProject) => {
+    setPendingProject(project);
+    setScheduleDate(today);
+    setScheduleTime('09:00');
+    setScheduleRepeat('none');
+    setScheduleReminder(false);
+  };
+
   const createProject = () => {
     if (!projectTitle.trim()) return;
-    addProject(projectTitle.trim(), projectDescription.trim() || 'A project made one step at a time.');
-    setProjectTitle('');
-    setProjectDescription('');
+    beginProjectSchedule({
+      title: projectTitle.trim(),
+      description: projectDescription.trim() || 'A project made one step at a time.',
+      steps: [],
+      clearCustomFields: true,
+    });
+  };
+
+  const scheduleProject = async () => {
+    if (!pendingProject || !/^\d{4}-\d{2}-\d{2}$/.test(scheduleDate)) {
+      Alert.alert('Choose a date', 'Use the date format YYYY-MM-DD.');
+      return;
+    }
+    if (scheduleReminder && !/^\d{1,2}:\d{2}$/.test(scheduleTime)) {
+      Alert.alert('Choose a reminder time', 'Use a time like 09:00 so the reminder has a real time to run.');
+      return;
+    }
+    const icon = customItemIcon(pendingProject.title, 'Project');
+    addProject(pendingProject.title, pendingProject.description, pendingProject.steps, icon);
+    const task = {
+      title: pendingProject.title,
+      date: scheduleDate,
+      time: scheduleTime.trim() || 'Anytime',
+      category: 'Project',
+      priority: 'medium' as const,
+      completed: false,
+      notes: pendingProject.description,
+      repeat: scheduleRepeat,
+      reminder: scheduleReminder,
+      icon,
+    };
+    const taskId = addTask(task);
+    if (scheduleReminder && !(await scheduleTaskReminder({ ...task, id: taskId }))) {
+      Alert.alert('Project saved, reminder not scheduled', notificationSupported ? 'Choose a future date and time and allow notifications when prompted.' : 'Reminders work in the Dilly Do app on iPhone and Android. The project is still in your schedule.');
+    }
+    if (pendingProject.clearCustomFields) {
+      setProjectTitle('');
+      setProjectDescription('');
+    }
+    setPendingProject(null);
   };
 
   const createBucket = () => {
@@ -82,7 +134,7 @@ export default function Create() {
 
       <Text style={[local.heading, { color: colors.foreground }]}>Start with a template</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={local.templateGrid}>
-        {templates.map(template => <Pressable key={template.title} onPress={() => addProject(template.title, template.description, template.steps)} style={[local.template, { backgroundColor: colors.secondary }]}>
+        {templates.map(template => <Pressable key={template.title} onPress={() => beginProjectSchedule(template)} style={[local.template, { backgroundColor: colors.secondary }]}>
           <Ionicons name="sparkles-outline" size={21} color={colors.primary} />
           <Text style={{ color: colors.foreground, fontWeight: '700', marginTop: 9 }}>{template.title}</Text>
           <Text style={{ color: colors.mutedForeground, fontSize: 12, marginTop: 4 }}>{template.steps.length} gentle steps</Text>
@@ -109,6 +161,28 @@ export default function Create() {
           {modal === 'subtask' ? <><Field value={subtaskTitle} onChangeText={setSubtaskTitle} placeholder="What is the next visible step?" /><Pressable disabled={!canSaveSubtask} onPress={saveSubtask} style={[local.button, { backgroundColor: colors.primary, opacity: canSaveSubtask ? 1 : 0.45 }]}><Text style={{ color: colors.primaryForeground, textAlign: 'center', fontWeight: '800' }}>Add subtask</Text></Pressable></> : <><Field value={editTitle} onChangeText={setEditTitle} placeholder="Project name" /><Field value={editDescription} onChangeText={setEditDescription} placeholder="Description" multiline /><Pressable disabled={!canSaveProjectEdit} onPress={saveProjectEdit} style={[local.button, { backgroundColor: colors.primary, opacity: canSaveProjectEdit ? 1 : 0.45 }]}><Text style={{ color: colors.primaryForeground, textAlign: 'center', fontWeight: '800' }}>Save changes</Text></Pressable></>}
         </View></View>
       </Modal>
+      <Modal visible={!!pendingProject} transparent animationType="slide" onRequestClose={() => setPendingProject(null)}>
+        <View style={local.backdrop}><View style={[local.scheduleModal, { backgroundColor: colors.card }]}>
+          <View style={styles.row}><Text style={[local.modalTitle, { color: colors.foreground, flex: 1 }]}>Add project to schedule</Text><IconButton name="close" accessibilityLabel="Close project scheduling" onPress={() => setPendingProject(null)} /></View>
+          <Text style={[local.scheduleProjectTitle, { color: colors.foreground }]}>{pendingProject?.title}</Text>
+          <Text style={{ color: colors.mutedForeground, lineHeight: 20, marginBottom: 15 }}>Choose when this project should appear. You can plan it once, every week, or every month.</Text>
+          <Text style={[local.scheduleLabel, { color: colors.mutedForeground }]}>HOW OFTEN?</Text>
+          <View style={local.scheduleChoices}>
+            {([
+              { value: 'none', label: 'One day' },
+              { value: 'weekly', label: 'Every week' },
+              { value: 'monthly', label: 'Every month' },
+            ] as { value: NonNullable<Task['repeat']>; label: string }[]).map(choice => <Pressable key={choice.value} onPress={() => setScheduleRepeat(choice.value)} style={[local.scheduleChoice, { backgroundColor: scheduleRepeat === choice.value ? colors.primary : colors.secondary }]}><Text style={{ color: scheduleRepeat === choice.value ? colors.primaryForeground : colors.secondaryForeground, fontWeight: '800' }}>{choice.label}</Text></Pressable>)}
+          </View>
+          <Field value={scheduleDate} onChangeText={setScheduleDate} placeholder="Start date · YYYY-MM-DD" />
+          <Field value={scheduleTime} onChangeText={setScheduleTime} placeholder="Start time · 09:00" />
+          <Pressable accessibilityRole="switch" accessibilityState={{ checked: scheduleReminder }} onPress={() => setScheduleReminder(value => !value)} style={[local.reminderChoice, { borderColor: colors.border }]}>
+            <Ionicons name={scheduleReminder ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={scheduleReminder ? colors.primary : colors.mutedForeground} />
+            <View style={{ flex: 1, marginLeft: 10 }}><Text style={{ color: colors.foreground, fontWeight: '800' }}>Remind me</Text><Text style={{ color: colors.mutedForeground, marginTop: 2, fontSize: 12 }}>Uses the chosen start date and time.</Text></View>
+          </Pressable>
+          <Pressable onPress={() => { void scheduleProject(); }} style={[local.button, { backgroundColor: colors.primary, marginTop: 14 }]}><Text style={{ color: colors.primaryForeground, textAlign: 'center', fontWeight: '900' }}>Add to schedule</Text></Pressable>
+        </View></View>
+      </Modal>
       <CrazyDayPicker visible={showCrazyDay} onClose={() => setShowCrazyDay(false)} />
     </Screen>
   );
@@ -117,7 +191,7 @@ export default function Create() {
 function ProjectCard({ project, colors, onToggle, onAddSubtask, onEdit, onDelete }: { project: Project; colors: ReturnType<typeof useColors>; onToggle: (projectId: string, subtaskId: string) => void; onAddSubtask: () => void; onEdit: () => void; onDelete: () => void }) {
   const completed = project.subtasks.filter(subtask => subtask.completed).length;
   const progress = project.subtasks.length ? Math.round(completed / project.subtasks.length * 100) : 0;
-  return <Card><View style={styles.row}><View style={[local.projectIcon, { backgroundColor: colors.secondary }]}><Ionicons name="folder-open-outline" size={22} color={colors.primary} /></View><View style={{ flex: 1, marginLeft: 11 }}><Text style={[local.projectTitle, { color: colors.foreground }]}>{project.title}</Text><Text style={{ color: colors.mutedForeground, marginTop: 3 }}>{project.description}</Text></View><View style={local.projectActions}><IconButton name="create-outline" onPress={onEdit} color={colors.primary} size={20} /><IconButton name="trash-outline" onPress={onDelete} color={colors.mutedForeground} size={20} /></View></View><View style={local.progressRow}><View style={[local.progressTrack, { backgroundColor: colors.muted }]}><View style={[local.progressFill, { width: `${progress}%`, backgroundColor: colors.primary }]} /></View><Text style={{ color: colors.mutedForeground, fontSize: 12, fontWeight: '700' }}>{progress}%</Text></View>{project.subtasks.map(subtask => <Pressable key={subtask.id} onPress={() => onToggle(project.id, subtask.id)} style={local.subtask}><Ionicons name={subtask.completed ? 'checkmark-circle' : 'ellipse-outline'} size={20} color={subtask.completed ? colors.primary : colors.mutedForeground} /><Text style={{ flex: 1, color: subtask.completed ? colors.mutedForeground : colors.foreground, marginLeft: 8, textDecorationLine: subtask.completed ? 'line-through' : 'none' }}>{subtask.title}</Text></Pressable>)}<Pressable onPress={onAddSubtask} style={local.addStep}><Ionicons name="add" size={17} color={colors.primary} /><Text style={{ color: colors.primary, fontWeight: '800', marginLeft: 5 }}>Add next step</Text></Pressable></Card>;
+  return <Card><View style={styles.row}><View style={[local.projectIcon, { backgroundColor: colors.secondary }]}><Ionicons name={(project.icon ?? customItemIcon(project.title, 'Project')) as keyof typeof Ionicons.glyphMap} size={22} color={colors.primary} /></View><View style={{ flex: 1, marginLeft: 11 }}><Text style={[local.projectTitle, { color: colors.foreground }]}>{project.title}</Text><Text style={{ color: colors.mutedForeground, marginTop: 3 }}>{project.description}</Text></View><View style={local.projectActions}><IconButton name="create-outline" onPress={onEdit} color={colors.primary} size={20} /><IconButton name="trash-outline" onPress={onDelete} color={colors.mutedForeground} size={20} /></View></View><View style={local.progressRow}><View style={[local.progressTrack, { backgroundColor: colors.muted }]}><View style={[local.progressFill, { width: `${progress}%`, backgroundColor: colors.primary }]} /></View><Text style={{ color: colors.mutedForeground, fontSize: 12, fontWeight: '700' }}>{progress}%</Text></View>{project.subtasks.map(subtask => <Pressable key={subtask.id} onPress={() => onToggle(project.id, subtask.id)} style={local.subtask}><Ionicons name={subtask.completed ? 'checkmark-circle' : 'ellipse-outline'} size={20} color={subtask.completed ? colors.primary : colors.mutedForeground} /><Text style={{ flex: 1, color: subtask.completed ? colors.mutedForeground : colors.foreground, marginLeft: 8, textDecorationLine: subtask.completed ? 'line-through' : 'none' }}>{subtask.title}</Text></Pressable>)}<Pressable onPress={onAddSubtask} style={local.addStep}><Ionicons name="add" size={17} color={colors.primary} /><Text style={{ color: colors.primary, fontWeight: '800', marginLeft: 5 }}>Add next step</Text></Pressable></Card>;
 }
 
 const local = StyleSheet.create({
@@ -139,5 +213,11 @@ const local = StyleSheet.create({
   bucketRow: { flexDirection: 'row', alignItems: 'center', marginTop: 13 },
   backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(31,22,22,.35)' },
   modal: { borderTopLeftRadius: 26, borderTopRightRadius: 26, padding: 22, paddingBottom: 38 },
+  scheduleModal: { borderTopLeftRadius: 26, borderTopRightRadius: 26, padding: 22, paddingBottom: 38 },
   modalTitle: { fontFamily: 'PlayfairDisplay_700Bold', flex: 1, fontSize: 21, fontWeight: '800', marginBottom: 17 },
+  scheduleProjectTitle: { fontFamily: 'PlayfairDisplay_700Bold', fontSize: 19, fontWeight: '900', marginBottom: 5 },
+  scheduleLabel: { fontSize: 11, fontWeight: '900', letterSpacing: 1.1, marginBottom: 8 },
+  scheduleChoices: { flexDirection: 'row', gap: 7, marginBottom: 14 },
+  scheduleChoice: { flex: 1, minHeight: 44, borderRadius: 13, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
+  reminderChoice: { borderWidth: 1, borderRadius: 15, padding: 13, flexDirection: 'row', alignItems: 'center' },
 });

@@ -47,19 +47,6 @@ export function getDoodleScene(name = '', category = ''): DoodleScene {
   return 'painting';
 }
 
-function Dog() {
-  return <G>
-    <Path d="M55 87 C37 84 23 72 19 56 C31 67 43 71 58 72" {...line} fill="#b97b56" />
-    <Path d="M53 78 C84 68 143 68 183 76 C198 79 207 92 202 108 C196 122 178 127 154 127 H72 C54 127 43 116 44 99 C44 89 47 83 53 78 Z" {...line} fill="#b97b56" />
-    <Path d="M177 78 C184 68 198 62 212 64 C225 66 233 74 236 84 L251 90 C259 93 261 98 255 102 L237 105 C233 113 225 117 215 116 C199 114 186 106 181 97 C177 91 175 84 177 78 Z" {...line} fill="#b97b56" />
-    <Path d="M194 68 C184 62 177 69 178 82 C179 94 186 101 193 98 C200 94 201 77 194 68 Z" {...line} fill="#8f5c43" />
-    <Circle cx="218" cy="81" r="3.2" fill={ink} />
-    <Path d="M253 94 C261 94 263 98 256 102" {...line} fill={ink} />
-    <Path d="M229 101 C234 104 239 104 243 101" {...line} />
-    <Path d="M73 123 V139 C73 144 79 146 88 143 L94 140 H82 V124 M112 125 V140 C112 145 119 146 128 143 L134 140 H123 V126 M163 124 V139 C163 144 170 145 179 142 L184 139 H174 V123 M192 115 V134 C192 139 199 140 207 136 L211 133 H202 V119" {...line} fill="#b97b56" />
-  </G>;
-}
-
 function Action({ scene }: { scene: DoodleScene }) {
   if (scene === 'painting') return <G transform="rotate(-18 282 128)"><Rect x="251" y="123" width="39" height="7" rx="3.5" fill="#d29a61" stroke={ink} strokeWidth="3" /><Rect x="289" y="121" width="10" height="11" rx="2" fill="#dce2e8" stroke={ink} strokeWidth="3" /><Path d="M299 120 L313 126 L299 133 Z" fill={soft} stroke={ink} strokeWidth="3" /></G>;
   if (scene === 'pottery') return <G><Path d="M111 80 H137 L133 61 H115 Z" {...line} fill={soft} /><Path d="M113 61 C118 55 131 55 135 61" {...line} /><Path d="M151 81 H177 L174 57 H154 Z" {...line} fill={sage} /><Path d="M153 57 C159 50 170 50 176 57" {...line} /><Path d="M188 83 H210 L207 66 H191 Z" {...line} fill="#fffaf2" /><Path d="M190 66 C195 61 204 61 209 66" {...line} /></G>;
@@ -86,7 +73,6 @@ export function DoodleIllustration({ scene, style }: { scene: DoodleScene | stri
     <Svg width="100%" height="100%" viewBox="0 0 320 170" preserveAspectRatio="xMidYMid meet">
       <Rect width="320" height="170" fill={paper} />
       <Action scene={(scene as DoodleScene) || 'painting'} />
-      <Dog />
     </Svg>
   </View>;
 }
