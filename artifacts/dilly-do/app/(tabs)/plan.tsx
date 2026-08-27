@@ -7,7 +7,6 @@ import { useColors } from '@/hooks/useColors';
 import { useDillyDo, Task } from '@/context/DillyDoContext';
 import { BubbleButton, Card, Field, Header, IconButton, Pill, Screen, styles, VisualImage } from '@/components/ui';
 import { customItemIcon } from '@/data/customIcons';
-import { customItemImage } from '@/data/customItemImages';
 import { confirmAction } from '@/components/confirmAction';
 
 type ViewMode = 'day' | 'week' | 'month';
@@ -107,9 +106,9 @@ export default function Plan() {
       date: draft.date.trim() || selectedDate,
       time: draft.time?.trim() || 'Anytime',
       notes: draft.notes?.trim(),
-      image: draft.image ?? (draft.sourceType === 'catalog' ? undefined : customItemImage(draft.title, draft.category)),
-      doodle: draft.image || customItemImage(draft.title, draft.category) ? undefined : draft.doodle,
-      icon: draft.icon ?? customItemIcon(draft.title, draft.category),
+      image: draft.image,
+      doodle: draft.image ? undefined : draft.doodle,
+      icon: draft.sourceType === 'catalog' ? draft.icon : customItemIcon(draft.title, draft.category),
     };
     if (editing) {
       const updated = { ...editing, ...clean };
@@ -264,7 +263,7 @@ export default function Plan() {
 
 function TaskList({ tasks, colors, onToggle, onEdit, onDelete, onDuplicate, onAdd }: { tasks: Task[]; colors: ReturnType<typeof useColors>; onToggle: (id: string) => void; onEdit: (task: Task) => void; onDelete: (task: Task) => void; onDuplicate: (id: string) => void; onAdd: () => void }) {
   if (tasks.length === 0) return <Card><Ionicons name="leaf-outline" size={24} color={colors.primary} /><Text style={[local.emptyTitle, { color: colors.foreground }]}>Your day is wide open.</Text><Text style={{ color: colors.mutedForeground, lineHeight: 20 }}>Add your first task or keep this space open for something unexpected.</Text><Pressable onPress={onAdd} style={[local.inlineButton, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, fontWeight: '800' }}>Add a task</Text></Pressable></Card>;
-  return <>{tasks.map(task => <Card key={task.id}><View style={styles.row}><IconButton name={task.completed ? 'checkmark-circle' : 'ellipse-outline'} color={task.completed ? colors.primary : colors.mutedForeground} onPress={() => onToggle(task.id)} />{task.image || task.doodle ? <VisualImage source={task.image} doodle={task.doodle} style={local.taskImage} icon="calendar-outline" /> : <View style={[local.taskIcon, { backgroundColor: colors.secondary }]}><Ionicons name={(task.icon ?? customItemIcon(task.title, task.category)) as keyof typeof Ionicons.glyphMap} size={22} color={colors.primary} /></View>}<View style={{ flex: 1, marginLeft: 13 }}><Text style={[local.task, { color: colors.foreground, textDecorationLine: task.completed ? 'line-through' : 'none' }]}>{task.title}</Text><Text style={{ color: colors.mutedForeground, marginTop: 5 }}>{task.time || 'Anytime'}{task.endTime ? `–${task.endTime}` : ''} · {task.category}{task.reminder ? ' · Reminder on' : ''}</Text>{task.notes ? <Text style={{ color: colors.mutedForeground, marginTop: 6, lineHeight: 18 }} numberOfLines={2}>{task.notes}</Text> : null}</View><Pill active={task.priority === 'high'}>{task.priority}</Pill></View><View style={local.taskActions}><IconButton name="create-outline" onPress={() => onEdit(task)} color={colors.primary} /><IconButton name="copy-outline" onPress={() => onDuplicate(task.id)} color={colors.mutedForeground} /><IconButton name="trash-outline" onPress={() => onDelete(task)} color={colors.mutedForeground} /></View></Card>)}</>;
+  return <>{tasks.map(task => <Card key={task.id}><View style={styles.row}><IconButton name={task.completed ? 'checkmark-circle' : 'ellipse-outline'} color={task.completed ? colors.primary : colors.mutedForeground} onPress={() => onToggle(task.id)} />{task.image || task.doodle ? <VisualImage source={task.image} doodle={task.doodle} style={local.taskImage} icon="calendar-outline" /> : <View style={[local.taskIcon, { backgroundColor: colors.secondary }]}><Ionicons name={(task.icon ?? customItemIcon(task.title, task.category)) as keyof typeof Ionicons.glyphMap} size={22} color={colors.primary} /></View>}<View style={{ flex: 1, marginLeft: 13 }}><Text style={[local.task, { color: colors.foreground, textDecorationLine: task.completed ? 'line-through' : 'none' }]}>{task.title}</Text><Text style={{ color: colors.mutedForeground, marginTop: 5 }}><Text style={[local.taskTime, { color: colors.foreground }]}>{task.time || 'Anytime'}{task.endTime ? `–${task.endTime}` : ''}</Text> · {task.category}{task.reminder ? ' · Reminder on' : ''}</Text>{task.notes ? <Text style={{ color: colors.mutedForeground, marginTop: 6, lineHeight: 18 }} numberOfLines={2}>{task.notes}</Text> : null}</View><Pill active={task.priority === 'high'}>{task.priority}</Pill></View><View style={local.taskActions}><IconButton name="create-outline" onPress={() => onEdit(task)} color={colors.primary} /><IconButton name="copy-outline" onPress={() => onDuplicate(task.id)} color={colors.mutedForeground} /><IconButton name="trash-outline" onPress={() => onDelete(task)} color={colors.mutedForeground} /></View></Card>)}</>;
 }
 
 function MiniTask({ task, colors, onToggle, onEdit }: { task: Task; colors: ReturnType<typeof useColors>; onToggle: () => void; onEdit: () => void }) {
@@ -283,6 +282,7 @@ const local = StyleSheet.create({
   task: { fontSize: 16, fontWeight: '700' },
   taskImage: { width: 48, height: 48, borderRadius: 12, marginLeft: 9 },
   taskIcon: { width: 48, height: 48, borderRadius: 14, marginLeft: 9, alignItems: 'center', justifyContent: 'center' },
+  taskTime: { fontWeight: '900' },
   taskActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 19, marginTop: 13, paddingTop: 10, borderTopWidth: 1, borderTopColor: '#eaded8' },
   miniTask: { flexDirection: 'row', alignItems: 'center', marginTop: 13 },
   emptyTitle: { fontFamily: 'PlayfairDisplay_700Bold', fontSize: 18, fontWeight: '800', marginTop: 11, marginBottom: 5 },

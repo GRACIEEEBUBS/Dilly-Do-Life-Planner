@@ -5,4 +5,4 @@
 - [Custom palette hydration](custom-palette-hydration.md) — async-restored palette values must hydrate editor-local swatch state after provider loading.
 - [Catalog image matching](catalog-image-matching.md) — match specific activity phrases before generic terms, and use word boundaries for short keys such as “tin.”
 - [Local planning dates](local-planning-dates.md) — use local calendar keys and fit generated schedules around existing timed tasks.
-- [User-created item visuals](user-created-item-visuals.md) — preserve Discover images; user-created items may use explicitly supplied mapped images, then semantic icons.
+- [User-created item visuals](user-created-item-visuals.md) — preserve Discover images; user-created cleaning items use checkmarks, while other custom items may use semantic icons.

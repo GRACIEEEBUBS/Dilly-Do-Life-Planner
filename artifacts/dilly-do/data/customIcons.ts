@@ -1,6 +1,5 @@
 export function customItemIcon(title = '', category = ''): string {
   const value = `${title} ${category}`.toLowerCase();
-  if (/(clean|tidy|wash|vacuum|laundry|dishes|room reset)/.test(value)) return 'water-outline';
   if (/(dog|puppy|pet|cat)/.test(value)) return 'paw-outline';
   if (/(walk|run|exercise|gym|workout)/.test(value)) return 'walk-outline';
   if (/(study|school|homework|exam|read|book)/.test(value)) return 'book-outline';
