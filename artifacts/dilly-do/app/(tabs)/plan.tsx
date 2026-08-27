@@ -7,6 +7,7 @@ import { useColors } from '@/hooks/useColors';
 import { useDillyDo, Task } from '@/context/DillyDoContext';
 import { BubbleButton, Card, Field, Header, IconButton, Pill, Screen, styles, VisualImage } from '@/components/ui';
 import { customItemIcon } from '@/data/customIcons';
+import { customItemImage } from '@/data/customItemImages';
 import { confirmAction } from '@/components/confirmAction';
 
 type ViewMode = 'day' | 'week' | 'month';
@@ -106,7 +107,8 @@ export default function Plan() {
       date: draft.date.trim() || selectedDate,
       time: draft.time?.trim() || 'Anytime',
       notes: draft.notes?.trim(),
-      doodle: draft.image ? undefined : draft.doodle,
+      image: draft.image ?? (draft.sourceType === 'catalog' ? undefined : customItemImage(draft.title, draft.category)),
+      doodle: draft.image || customItemImage(draft.title, draft.category) ? undefined : draft.doodle,
       icon: draft.icon ?? customItemIcon(draft.title, draft.category),
     };
     if (editing) {

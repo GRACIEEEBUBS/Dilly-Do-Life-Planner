@@ -10,6 +10,7 @@ import { localDateKey } from '../data/dateKeys';
 import { SeasonalAvailability, springAvailability, summerAvailability, autumnAvailability, winterAvailability, easterAvailability, isIdeaAvailable } from '../data/seasonalAvailability';
 import { useCurrentLocalDate } from '../hooks/useCurrentLocalDate';
 import { customItemIcon } from '../data/customIcons';
+import { customItemImage } from '../data/customItemImages';
 
 export type Task = {
   id: string;
@@ -28,6 +29,7 @@ export type Task = {
   image?: ImageSourcePropType;
   doodle?: DoodleScene;
   createdAt?: string;
+  sourceType?: 'custom' | 'catalog' | 'project';
 };
 export type ProjectSubtask = { id: string; title: string; completed: boolean };
 export type Project = {
@@ -897,11 +899,13 @@ export function DillyDoProvider({ children }: { children: ReactNode }) {
         const raw = current ?? legacy;
         if (raw) {
           const saved = JSON.parse(raw) as Partial<State>;
-          const restoredTasks = (Array.isArray(saved.tasks) ? saved.tasks : []).map(task => ({
-            ...task,
-            doodle: task.doodle ?? getDoodleScene(task.title, task.category),
-            image: task.doodle ? undefined : task.image,
-          }));
+          const restoredTasks = (Array.isArray(saved.tasks) ? saved.tasks : []).map(task => {
+            const restoredCatalogImage = task.sourceType === 'catalog' || task.title.startsWith('Try ')
+              ? catalogImageFor(task.title.replace(/^Try /, ''), task.category)
+              : undefined;
+            const image = task.image ?? restoredCatalogImage ?? (task.sourceType === 'catalog' ? undefined : customItemImage(task.title, task.category));
+            return { ...task, image, doodle: image || task.icon ? undefined : task.doodle };
+          });
           setState({ ...starter, ...saved, tasks: restoredTasks, projects: Array.isArray(saved.projects) ? saved.projects : [], importantProjects: (Array.isArray(saved.importantProjects) ? saved.importantProjects : []).map((project, index) => ({ ...project, order: project.order ?? index })), journal: Array.isArray(saved.journal) ? saved.journal : [], bucket: Array.isArray(saved.bucket) ? saved.bucket : [], savedHobbies: Array.isArray(saved.savedHobbies) ? saved.savedHobbies : [], routines: Array.isArray(saved.routines) ? saved.routines : [], focusSettings: saved.focusSettings ?? starter.focusSettings, onboardingComplete: saved.onboardingComplete ?? false, chosenActivityIds: Array.isArray(saved.chosenActivityIds) ? saved.chosenActivityIds : [], recommendationAnswers: saved.recommendationAnswers ?? {}, generatedHobbies: Array.isArray(saved.generatedHobbies) ? saved.generatedHobbies : [], generatedActivities: Array.isArray(saved.generatedActivities) ? saved.generatedActivities : [] });
         }
       } catch (error) {
@@ -961,7 +965,13 @@ export function DillyDoProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<ContextValue>(() => ({
     ...state, loading, today, hobbies: curatedHobbies, activities: curatedActivities, notificationSupported: Platform.OS !== 'web',
-    addTask: task => { const taskId = id(); update(s => ({ ...s, tasks: [...s.tasks, { ...task, icon: task.icon ?? customItemIcon(task.title, task.category), id: taskId, createdAt: task.createdAt ?? new Date().toISOString() }] })); return taskId; },
+    addTask: task => {
+      const taskId = id();
+      const sourceType = task.sourceType ?? 'custom';
+      const image = task.image ?? (sourceType === 'catalog' ? undefined : customItemImage(task.title, task.category));
+      update(s => ({ ...s, tasks: [...s.tasks, { ...task, sourceType, image, doodle: image ? undefined : task.doodle, icon: task.icon ?? customItemIcon(task.title, task.category), id: taskId, createdAt: task.createdAt ?? new Date().toISOString() }] }));
+      return taskId;
+    },
     updateTask: (taskId, task) => update(s => ({ ...s, tasks: s.tasks.map(item => item.id === taskId ? { ...item, ...task } : item) })),
     toggleTask: taskId => update(s => ({ ...s, tasks: s.tasks.map(item => item.id === taskId ? { ...item, completed: !item.completed } : item) })),
     deleteTask: taskId => update(s => ({ ...s, tasks: s.tasks.filter(item => item.id !== taskId) })),
