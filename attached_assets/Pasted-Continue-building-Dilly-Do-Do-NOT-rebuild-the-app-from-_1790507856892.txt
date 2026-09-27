@@ -1,0 +1,360 @@
+Continue building Dilly Do. Do NOT rebuild the app from scratch and do NOT remove, replace, or break any existing features, pages, navigation, styling, data, or functionality. Work directly with the current Dilly Do project and integrate everything below properly.
+
+IMPORTANT:
+- Everything must be functional, not just visual mockups.
+- Do not create buttons that do nothing.
+- Preserve the existing Dilly Do design system, pastel aesthetic, rounded cards, typography, spacing, animations, and overall personality.
+- Keep the app mobile-first.
+- Make the experience feel polished and like a real finished app.
+- Make sure all new features work with the existing user/account system and saved data.
+- If something already exists, improve/connect it rather than creating a duplicate.
+
+==================================================
+1. PRIVATE "I TRIED" PHOTO SCRAPBOOK
+==================================================
+
+Create a dedicated private scrapbook section for the user's "I Tried" memories.
+
+The scrapbook should feel like a real digital memory book rather than a normal database page.
+
+When the user taps the Scrapbook button:
+- Open a beautiful scrapbook-style page.
+- Show their saved hobbies/activities as individual scrapbook entries.
+- Each entry can contain:
+  - Hobby/activity name
+  - Date tried
+  - Photos
+  - Short notes
+  - Rating or personal reaction
+  - Optional location
+  - Tags
+  - "What I learned"
+  - "Would I do this again?"
+- Allow users to attach multiple photos to an entry.
+- Allow users to edit entries later.
+- Allow users to delete entries.
+- Allow users to create an entry manually.
+- Automatically create an entry when an activity is marked as "I Tried," while still allowing the user to add photos and notes afterward.
+
+SCRAPBOOK DESIGN:
+- Make it look like a physical scrapbook/journal.
+- Use cards that resemble scrapbook pages.
+- Add subtle paper textures, taped-photo styling, little decorative elements, stickers, doodles, washi-tape-style accents, etc., while keeping the interface clean.
+- Photos should be displayed beautifully without making the page cluttered.
+- Add a smooth page-opening/page-switching feeling where appropriate.
+- The design should still match Dilly Do's existing pastel aesthetic.
+
+SCRAPBOOK HOME:
+Show:
+- "My Scrapbook"
+- Number of hobbies tried
+- Number of memories
+- Recently added memories
+- A grid/list of scrapbook entries
+- Search/filter by hobby
+- Filter by date
+- Filter by category
+
+Each hobby can have its own scrapbook section so the user can look back at everything they have done.
+
+DATA:
+Persist scrapbook entries so they remain after closing/reopening the app.
+
+==================================================
+2. CONNECT "TODAY", HOBBY DISCOVERY, PROJECTS & WEEKLY REVIEW
+==================================================
+
+Create a connected system between the user's daily planner, hobbies, projects, memories, and weekly reflection.
+
+TODAY:
+The Today page should become the user's main daily dashboard.
+
+Include:
+- Today's date
+- Today's schedule/tasks
+- Hobbies planned for today
+- Current projects
+- Quick actions
+- Recently tried activities
+- A small motivational/encouraging section that does NOT feel cheesy
+- Progress toward weekly goals
+
+Allow users to:
+- Mark tasks complete
+- Add a hobby to today
+- Add a project task
+- Add a memory
+- Quickly open their scrapbook
+
+When something is completed, it should update the appropriate section automatically.
+
+For example:
+If the user completes a hobby:
+Today → Hobby → "I Tried" → Scrapbook
+
+If the user completes a project:
+Today → Project → Project progress
+
+==================================================
+3. HOBBY DISCOVERY
+==================================================
+
+Create/improve the Hobby Discovery system.
+
+The user should be able to browse hobbies by categories such as:
+- Art
+- Crafts
+- Cooking & Baking
+- Music
+- Sports
+- Science
+- Nature
+- Writing
+- Photography
+- Sewing
+- DIY
+- Performing
+- Collecting
+- Outdoor activities
+- Other
+
+Each hobby/activity should have:
+- Name
+- Category
+- Short description
+- Estimated time
+- Difficulty
+- Materials needed
+- Beginner-friendly indicator
+- Optional image
+- "Try this" button
+- "Save" button
+
+Do NOT make this a generic random activity generator.
+
+The discovery system should help the user actually explore interests and remember what they tried.
+
+Allow users to:
+- Save hobbies
+- Add hobbies to Today
+- Mark hobbies as tried
+- Add them to a project
+- Add notes/photos afterward
+- View them in their scrapbook
+
+IMPORTANT:
+Do not automatically create an unlimited stream of random activities. Discovery should be intentional and useful.
+
+==================================================
+4. PROJECTS
+==================================================
+
+Create a proper Projects section connected to hobbies.
+
+Users should be able to create projects such as:
+- Learning guitar
+- Making a scrapbook
+- Starting a craft collection
+- Baking project
+- Science project
+- Sewing project
+- Personal creative project
+
+Each project should have:
+- Project name
+- Description
+- Category
+- Start date
+- Optional target date
+- Progress percentage
+- Tasks/checklist
+- Notes
+- Photos
+- Related hobbies
+- Completed/active status
+
+Allow users to:
+- Add tasks
+- Complete tasks
+- Reorder tasks
+- Edit projects
+- Archive projects
+- Add photos
+- Add notes
+- Connect hobbies to projects
+
+Project progress should update automatically based on completed tasks.
+
+==================================================
+5. WEEKLY REVIEW
+==================================================
+
+Create a Weekly Review page that automatically summarizes the user's week.
+
+Show things such as:
+- Hobbies tried
+- Projects worked on
+- Tasks completed
+- Memories created
+- Favorite activity of the week
+- New interests discovered
+- Progress on ongoing projects
+
+Then allow the user to write their own reflection:
+
+"What did I enjoy this week?"
+"What did I learn?"
+"What do I want to try next?"
+"Which hobby do I want to continue?"
+
+Keep these optional and personal.
+
+The weekly review should save previous weeks so the user can look back at them later.
+
+Create a timeline/history of previous weekly reviews.
+
+==================================================
+6. CONNECT EVERYTHING TOGETHER
+==================================================
+
+The biggest goal is that Dilly Do feels like ONE connected system instead of separate pages.
+
+The flow should work like this:
+
+DISCOVER HOBBY
+↓
+SAVE HOBBY
+↓
+ADD TO TODAY
+↓
+TRY HOBBY
+↓
+MARK "I TRIED"
+↓
+CREATE/UPDATE MEMORY
+↓
+ADD PHOTOS + NOTES
+↓
+MEMORY APPEARS IN SCRAPBOOK
+↓
+OPTIONALLY TURN IT INTO A PROJECT
+↓
+PROJECT PROGRESS UPDATES
+↓
+WEEKLY REVIEW SUMMARIZES IT
+
+Do not make the user manually enter the same information multiple times.
+
+==================================================
+7. DILLY DO PRO
+==================================================
+
+Implement the Pro subscription system properly.
+
+The existing Pro features should be connected to a real subscription architecture rather than simply showing a fake "Pro" button.
+
+Prepare the app for RevenueCat integration and App Store/Google Play subscriptions.
+
+IMPORTANT:
+- Do not fake successful purchases.
+- Do not pretend a subscription was purchased when it wasn't.
+- Do not hardcode Pro as permanently unlocked.
+- The app should correctly check the user's entitlement.
+- Free users should see appropriate Pro upgrade prompts.
+- Pro users should have their Pro features unlocked.
+- Subscription state should persist correctly.
+
+Create a polished Pro page with:
+- Dilly Do Pro branding
+- Clear explanation of what Pro includes
+- Monthly subscription option
+- Yearly subscription option if configured
+- Restore Purchases
+- Terms/Privacy links
+- Manage subscription option where supported
+
+Structure the subscription code so RevenueCat can be connected cleanly.
+
+Use an entitlement such as:
+"dilly_do_pro"
+
+Create a central subscription state so other parts of the app can check:
+
+isPro
+
+rather than having each page implement its own subscription logic.
+
+==================================================
+8. PRO FEATURES
+==================================================
+
+Make Pro feel useful without making the free version unusable.
+
+Possible Pro features:
+- More scrapbook customization
+- Unlimited scrapbook memories
+- Extra scrapbook layouts
+- More project organization options
+- Advanced weekly insights
+- More customization options
+- Additional themes
+- More detailed progress tracking
+- Extra planner customization
+- Cloud backup/sync if supported
+- Advanced hobby organization
+
+Clearly label Pro-only features with a subtle Pro badge.
+
+Do not lock basic functionality behind Pro.
+
+==================================================
+9. APP STORE / TESTING PREPARATION
+==================================================
+
+Prepare the project for real mobile testing and eventual App Store/Google Play release.
+
+Make sure:
+- The app works correctly on iOS-sized screens.
+- The app works correctly on Android-sized screens.
+- Navigation works with touch.
+- Keyboard/input fields work properly.
+- Images upload correctly.
+- Photos have appropriate permissions.
+- Subscription screens are ready for store testing.
+- Restore Purchases is present.
+- Loading states exist.
+- Empty states exist.
+- Error states exist.
+- Offline behavior is handled gracefully where possible.
+
+Do NOT claim that an App Store purchase has been tested unless it has actually been tested.
+
+If the current environment cannot complete App Store/Google Play configuration, implement everything that can be done in the code and clearly identify only the remaining external configuration steps.
+
+==================================================
+10. POLISH
+==================================================
+
+After implementing everything, go through the entire app and look for:
+
+- Broken navigation
+- Buttons that don't work
+- Empty screens
+- Fake placeholder content
+- Inconsistent spacing
+- Overflow on small screens
+- Missing loading states
+- Missing empty states
+- Data that doesn't persist
+- Duplicate pages
+- Features that aren't connected
+
+Fix these issues.
+
+Make sure Dilly Do feels like:
+"my personal life planner + hobby journal + creative memory book"
+
+rather than:
+"a productivity app with random features."
+
+Most importantly, preserve Dilly Do's original personality and aesthetic while making the new features feel like they were always part of the app.
