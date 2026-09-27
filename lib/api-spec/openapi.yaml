@@ -12,6 +12,8 @@ tags:
     description: Health operations
   - name: ai
     description: Optional, server-side AI assistance
+  - name: scrapbook
+    description: Private user scrapbook entries and photos
 paths:
   /healthz:
     get:
@@ -105,6 +107,199 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AiError"
+  /scrapbook:
+    get:
+      operationId: listScrapbookEntries
+      tags: [scrapbook]
+      summary: List the authenticated user's scrapbook entries
+      responses:
+        "200":
+          description: Scrapbook entries with photo metadata
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ScrapbookEntry"
+        "401":
+          description: Unauthorized
+    post:
+      operationId: createScrapbookEntry
+      tags: [scrapbook]
+      summary: Create a scrapbook entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScrapbookEntryInput"
+      responses:
+        "201":
+          description: Entry created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScrapbookEntry"
+        "400":
+          description: Invalid request
+        "401":
+          description: Unauthorized
+  /scrapbook/{id}:
+    put:
+      operationId: updateScrapbookEntry
+      tags: [scrapbook]
+      summary: Update a scrapbook entry
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, minLength: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScrapbookEntryUpdate"
+      responses:
+        "200":
+          description: Entry updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScrapbookEntry"
+        "400":
+          description: Invalid request
+        "401":
+          description: Unauthorized
+        "404":
+          description: Entry not found
+    delete:
+      operationId: deleteScrapbookEntry
+      tags: [scrapbook]
+      summary: Delete a scrapbook entry
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, minLength: 1 }
+      responses:
+        "200":
+          description: Entry deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Success"
+        "401":
+          description: Unauthorized
+        "404":
+          description: Entry not found
+  /scrapbook/{id}/photos:
+    post:
+      operationId: addScrapbookPhoto
+      tags: [scrapbook]
+      summary: Add a private photo to a scrapbook entry
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, minLength: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScrapbookPhotoInput"
+      responses:
+        "201":
+          description: Photo metadata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScrapbookPhoto"
+        "400":
+          description: Invalid request
+        "401":
+          description: Unauthorized
+        "404":
+          description: Entry not found
+  /scrapbook/{id}/photos/{photoId}:
+    get:
+      operationId: getScrapbookPhoto
+      tags: [scrapbook]
+      summary: Retrieve private photo data
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, minLength: 1 }
+        - in: path
+          name: photoId
+          required: true
+          schema: { type: string, minLength: 1 }
+      responses:
+        "200":
+          description: Photo bytes encoded as base64
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScrapbookPhotoData"
+        "401":
+          description: Unauthorized
+        "404":
+          description: Photo not found
+    delete:
+      operationId: deleteScrapbookPhoto
+      tags: [scrapbook]
+      summary: Delete a private photo
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, minLength: 1 }
+        - in: path
+          name: photoId
+          required: true
+          schema: { type: string, minLength: 1 }
+      responses:
+        "200":
+          description: Photo deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Success"
+        "401":
+          description: Unauthorized
+        "404":
+          description: Photo not found
+  /scrapbook/{id}/photos/order:
+    put:
+      operationId: reorderScrapbookPhotos
+      tags: [scrapbook]
+      summary: Set the order of all photos on an entry
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, minLength: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScrapbookPhotoOrder"
+      responses:
+        "200":
+          description: Photos reordered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Success"
+        "400":
+          description: Invalid request
+        "401":
+          description: Unauthorized
+        "404":
+          description: Entry or photo not found
 components:
   schemas:
     HealthStatus:
@@ -191,4 +386,100 @@ components:
           type: string
       required:
         - message
+    ScrapbookPhoto:
+      type: object
+      properties:
+        id: { type: string }
+        mimeType: { type: string, enum: [image/jpeg, image/png, image/webp] }
+        caption: { type: ["string", "null"] }
+        sortOrder: { type: number, multipleOf: 1 }
+        createdAt: { type: string, format: date-time }
+      required: [id, mimeType, caption, sortOrder, createdAt]
+    ScrapbookEntry:
+      type: object
+      properties:
+        id: { type: string }
+        activityId: { type: ["string", "null"] }
+        title: { type: string }
+        category: { type: string }
+        triedOn: { type: string, format: date }
+        notes: { type: string }
+        rating: { type: ["number", "null"], multipleOf: 1, minimum: 1, maximum: 5 }
+        location: { type: string }
+        tags:
+          type: array
+          items: { type: string }
+        learned: { type: string }
+        tryAgain: { type: ["boolean", "null"] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        photos:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScrapbookPhoto"
+      required: [id, activityId, title, category, triedOn, notes, rating, location, tags, learned, tryAgain, createdAt, updatedAt, photos]
+    ScrapbookEntryInput:
+      type: object
+      additionalProperties: false
+      properties:
+        activityId: { type: ["string", "null"], maxLength: 200 }
+        title: { type: string, minLength: 1, maxLength: 200 }
+        category: { type: string, minLength: 1, maxLength: 100 }
+        triedOn: { type: string, format: date }
+        notes: { type: string, maxLength: 10000 }
+        rating: { type: ["number", "null"], multipleOf: 1, minimum: 1, maximum: 5 }
+        location: { type: string, maxLength: 300 }
+        tags:
+          type: array
+          maxItems: 50
+          items: { type: string, maxLength: 100 }
+        learned: { type: string, maxLength: 10000 }
+        tryAgain: { type: ["boolean", "null"] }
+      required: [title, category, triedOn, notes, location, tags, learned]
+    ScrapbookEntryUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        activityId: { type: ["string", "null"], maxLength: 200 }
+        title: { type: string, minLength: 1, maxLength: 200 }
+        category: { type: string, minLength: 1, maxLength: 100 }
+        triedOn: { type: string, format: date }
+        notes: { type: string, maxLength: 10000 }
+        rating: { type: ["number", "null"], multipleOf: 1, minimum: 1, maximum: 5 }
+        location: { type: string, maxLength: 300 }
+        tags:
+          type: array
+          maxItems: 50
+          items: { type: string, maxLength: 100 }
+        learned: { type: string, maxLength: 10000 }
+        tryAgain: { type: ["boolean", "null"] }
+      minProperties: 1
+    ScrapbookPhotoInput:
+      type: object
+      additionalProperties: false
+      properties:
+        base64: { type: string, minLength: 1 }
+        mimeType: { type: string, enum: [image/jpeg, image/png, image/webp] }
+        caption: { type: string, maxLength: 1000 }
+      required: [base64, mimeType]
+    ScrapbookPhotoData:
+      type: object
+      properties:
+        base64: { type: string }
+        mimeType: { type: string, enum: [image/jpeg, image/png, image/webp] }
+      required: [base64, mimeType]
+    ScrapbookPhotoOrder:
+      type: object
+      additionalProperties: false
+      properties:
+        photoIds:
+          type: array
+          maxItems: 100
+          items: { type: string, minLength: 1 }
+      required: [photoIds]
+    Success:
+      type: object
+      properties:
+        success: { type: boolean, const: true }
+      required: [success]
 

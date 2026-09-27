@@ -77,6 +77,11 @@ export default function ProPack() {
     <Card>
       <View style={styles.row}><Ionicons name="wallet-outline" size={24} color={colors.primary} /><View style={{ flex: 1, marginLeft: 11 }}><Text style={{ color: colors.foreground, fontWeight: '900' }}>How you receive the money</Text><Text style={{ color: colors.mutedForeground, lineHeight: 19, marginTop: 4 }}>Apple and Google collect customer payments and send publisher proceeds to the bank account registered in App Store Connect and Google Play Console. RevenueCat verifies access and reports revenue; it does not hold or transfer the payout.</Text></View></View>
     </Card>
+    <View style={local.legalRow}>
+      <Pressable accessibilityRole="link" onPress={() => router.push('/privacy' as never)}><Text style={{ color: colors.primary, fontWeight: '800' }}>Privacy</Text></Pressable>
+      <Text style={{ color: colors.mutedForeground }}>·</Text>
+      <Pressable accessibilityRole="link" onPress={() => router.push('/terms' as never)}><Text style={{ color: colors.primary, fontWeight: '800' }}>Subscription terms</Text></Pressable>
+    </View>
     <Modal visible={confirmOpen} transparent animationType="fade" onRequestClose={() => setConfirmOpen(false)}>
       <View style={local.modalBackdrop}>
         <View style={[local.modalCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
@@ -106,6 +111,7 @@ const local = StyleSheet.create({
   featureIcon: { width: 47, height: 47, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   featureTitle: { fontFamily: 'PlayfairDisplay_700Bold', fontSize: 17, fontWeight: '900' },
   lookbook: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  legalRow: { flexDirection: 'row', justifyContent: 'center', gap: 16, marginBottom: 15 },
   themeDot: { width: 26, height: 26, borderRadius: 13, borderWidth: 3 },
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(35, 24, 22, .55)', padding: 24, justifyContent: 'center' },
   modalCard: { borderWidth: 1, borderRadius: 22, padding: 22 },

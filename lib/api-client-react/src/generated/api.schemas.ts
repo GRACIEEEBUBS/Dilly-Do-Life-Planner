@@ -75,3 +75,165 @@ export interface AiError {
   message: string;
 }
 
+export type ScrapbookPhotoMimeType = typeof ScrapbookPhotoMimeType[keyof typeof ScrapbookPhotoMimeType];
+
+
+export const ScrapbookPhotoMimeType = {
+  'image/jpeg': 'image/jpeg',
+  'image/png': 'image/png',
+  'image/webp': 'image/webp',
+} as const;
+
+export interface ScrapbookPhoto {
+  id: string;
+  mimeType: ScrapbookPhotoMimeType;
+  /** @nullable */
+  caption: string | null;
+  sortOrder: number;
+  createdAt: string;
+}
+
+export interface ScrapbookEntry {
+  id: string;
+  /** @nullable */
+  activityId: string | null;
+  title: string;
+  category: string;
+  triedOn: string;
+  notes: string;
+  /**
+     * @minimum 1
+     * @maximum 5
+     * @nullable
+     */
+  rating: number | null;
+  location: string;
+  tags: string[];
+  learned: string;
+  /** @nullable */
+  tryAgain: boolean | null;
+  createdAt: string;
+  updatedAt: string;
+  photos: ScrapbookPhoto[];
+}
+
+export interface ScrapbookEntryInput {
+  /**
+     * @maxLength 200
+     * @nullable
+     */
+  activityId?: string | null;
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  title: string;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  category: string;
+  triedOn: string;
+  /** @maxLength 10000 */
+  notes: string;
+  /**
+     * @minimum 1
+     * @maximum 5
+     * @nullable
+     */
+  rating?: number | null;
+  /** @maxLength 300 */
+  location: string;
+  /**
+     * @maxItems 50
+     * @items.maxLength 100
+     */
+  tags: string[];
+  /** @maxLength 10000 */
+  learned: string;
+  /** @nullable */
+  tryAgain?: boolean | null;
+}
+
+export interface ScrapbookEntryUpdate {
+  /**
+     * @maxLength 200
+     * @nullable
+     */
+  activityId?: string | null;
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  title?: string;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  category?: string;
+  triedOn?: string;
+  /** @maxLength 10000 */
+  notes?: string;
+  /**
+     * @minimum 1
+     * @maximum 5
+     * @nullable
+     */
+  rating?: number | null;
+  /** @maxLength 300 */
+  location?: string;
+  /**
+     * @maxItems 50
+     * @items.maxLength 100
+     */
+  tags?: string[];
+  /** @maxLength 10000 */
+  learned?: string;
+  /** @nullable */
+  tryAgain?: boolean | null;
+}
+
+export type ScrapbookPhotoInputMimeType = typeof ScrapbookPhotoInputMimeType[keyof typeof ScrapbookPhotoInputMimeType];
+
+
+export const ScrapbookPhotoInputMimeType = {
+  'image/jpeg': 'image/jpeg',
+  'image/png': 'image/png',
+  'image/webp': 'image/webp',
+} as const;
+
+export interface ScrapbookPhotoInput {
+  /** @minLength 1 */
+  base64: string;
+  mimeType: ScrapbookPhotoInputMimeType;
+  /** @maxLength 1000 */
+  caption?: string;
+}
+
+export type ScrapbookPhotoDataMimeType = typeof ScrapbookPhotoDataMimeType[keyof typeof ScrapbookPhotoDataMimeType];
+
+
+export const ScrapbookPhotoDataMimeType = {
+  'image/jpeg': 'image/jpeg',
+  'image/png': 'image/png',
+  'image/webp': 'image/webp',
+} as const;
+
+export interface ScrapbookPhotoData {
+  base64: string;
+  mimeType: ScrapbookPhotoDataMimeType;
+}
+
+export interface ScrapbookPhotoOrder {
+  /**
+     * @maxItems 100
+     * @items.minLength 1
+     */
+  photoIds: string[];
+}
+
+export const SuccessValue = {
+  success: true,
+} as const;
+export type Success = typeof SuccessValue;
+

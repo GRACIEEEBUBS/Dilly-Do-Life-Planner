@@ -1,15 +1,20 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useMemo, useState } from 'react';
-import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useAuth } from '@clerk/expo';
 import { useColors } from '@/hooks/useColors';
-import { Activity, Hobby, useDillyDo } from '@/context/DillyDoContext';
+import { Activity, Hobby, Project, useDillyDo } from '@/context/DillyDoContext';
 import { SeasonalTag } from '@/data/activityCatalog';
 import { daySections, DaySection, groupByDaySection } from '@/data/daySections';
 import { getSeasonalContext, isIdeaAvailable, SeasonalCycle, seasonLabels } from '@/data/seasonalAvailability';
 import { useCurrentLocalDate } from '@/hooks/useCurrentLocalDate';
 import { BubbleButton, Card, Field, Header, IconButton, Pill, Screen, styles, VisualImage } from '@/components/ui';
+import { createScrapbook } from '@/lib/scrapbookApi';
+import { localDateKey } from '@/data/dateKeys';
 
 type Mode = 'hobbies' | 'activities';
+type ProjectLinkTarget = { kind: 'hobby' | 'activity'; id: string; name: string };
 type FinderOption = { value: string; label: string; tags: string[] };
 type FinderQuestion = { key: string; title: string; detail: string; options: FinderOption[] };
 type Filters = { category: string; time: string; difficulty: string; place: string; mood: string };
@@ -152,12 +157,25 @@ function prioritizeRecommendations<T extends Hobby | Activity>(items: T[], mode:
 }
 
 export default function Discover() {
+  if (!process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY) {
+    return <DiscoverContent getToken={async () => null} isSignedIn={false} />;
+  }
+  return <AuthenticatedDiscover />;
+}
+
+function AuthenticatedDiscover() {
+  const { getToken, isSignedIn } = useAuth();
+  return <DiscoverContent getToken={getToken} isSignedIn={Boolean(isSignedIn)} />;
+}
+
+function DiscoverContent({ getToken, isSignedIn }: { getToken: () => Promise<string | null>; isSignedIn: boolean }) {
   const colors = useColors();
+  const router = useRouter();
   const currentDate = useCurrentLocalDate();
   const seasonalContext = getSeasonalContext(currentDate);
   const currentSeason: SeasonalTag = seasonalContext.season === 'autumn' ? 'fall' : seasonalContext.season === 'winter' ? 'christmas' : seasonalContext.season;
   const currentSeasonLabel = seasonalContext.label;
-  const { hobbies, activities, chosenActivityIds, recommendationAnswers, updateRecommendationAnswers, addGeneratedIdeas, savedHobbies, saveHobby, addTask, today } = useDillyDo();
+  const { hobbies, activities, projects, chosenActivityIds, recommendationAnswers, updateRecommendationAnswers, addGeneratedIdeas, savedHobbies, saveHobby, addTask, updateProject, today } = useDillyDo();
   const [query, setQuery] = useState('');
   const [mode, setMode] = useState<Mode>('hobbies');
   const [selectedHobby, setSelectedHobby] = useState<string | null>(null);
@@ -170,6 +188,7 @@ export default function Discover() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [seasonalOpen, setSeasonalOpen] = useState(false);
+  const [projectLinkTarget, setProjectLinkTarget] = useState<ProjectLinkTarget | null>(null);
 
   const availableHobbies = useMemo(() => hobbies.filter(hobby => isIdeaAvailable(hobby, currentDate)), [hobbies, currentDate]);
   const availableActivities = useMemo(() => activities.filter(activity => isIdeaAvailable(activity, currentDate)), [activities, currentDate]);
@@ -220,6 +239,62 @@ export default function Discover() {
   const addHobbyToPlan = (hobby: Hobby) => {
     addTask({ title: `Try ${hobby.name}`, date: today, time: 'Anytime', category: 'Hobby', priority: 'low', completed: false, notes: hobby.reason, image: hobby.image, doodle: hobby.image ? undefined : hobby.doodle, sourceType: 'catalog' });
     setSelectedHobby(null);
+  };
+
+  const openProjectPicker = (item: Hobby | Activity, kind: ProjectLinkTarget['kind']) => {
+    setProjectLinkTarget({ kind, id: item.id, name: item.name });
+  };
+
+  const linkItemToProject = (project: Project) => {
+    if (!projectLinkTarget) return;
+    if (projectLinkTarget.kind === 'hobby') {
+      if (!(project.relatedHobbyIds ?? []).includes(projectLinkTarget.id)) {
+        updateProject(project.id, { relatedHobbyIds: [...(project.relatedHobbyIds ?? []), projectLinkTarget.id] });
+      }
+    } else if (!(project.relatedActivityIds ?? []).includes(projectLinkTarget.id)) {
+      updateProject(project.id, { relatedActivityIds: [...(project.relatedActivityIds ?? []), projectLinkTarget.id] });
+    }
+    setProjectLinkTarget(null);
+    setSelectedHobby(null);
+    setSelectedActivity(null);
+    Alert.alert('Added to project', `“${projectLinkTarget.name}” is linked to ${project.title}.`);
+  };
+
+  const startProjectForIdea = () => {
+    if (!projectLinkTarget) return;
+    const target = projectLinkTarget;
+    setProjectLinkTarget(null);
+    setSelectedHobby(null);
+    setSelectedActivity(null);
+    router.push(`/create?projectGuidance=discover&ideaName=${encodeURIComponent(target.name)}&ideaId=${encodeURIComponent(target.id)}&ideaKind=${target.kind}` as never);
+  };
+
+  const tryIdea = async (item: Hobby | Activity) => {
+    if (!isSignedIn) {
+      setSelectedHobby(null);
+      setSelectedActivity(null);
+      router.push('/scrapbook' as never);
+      return;
+    }
+    try {
+      const entry = await createScrapbook(getToken, {
+        activityId: item.id,
+        title: item.name,
+        category: item.category || categoryFor(item),
+        triedOn: localDateKey(),
+        notes: '',
+        rating: null,
+        location: '',
+        tags: [],
+        learned: '',
+        tryAgain: null,
+      });
+      setSelectedHobby(null);
+      setSelectedActivity(null);
+      router.push({ pathname: '/scrapbook', params: { entryId: entry.id } } as never);
+    } catch (error) {
+      Alert.alert('Could not open your scrapbook', error instanceof Error ? error.message : 'Please try again when your account is connected.');
+    }
   };
 
   return (<>
@@ -296,9 +371,10 @@ export default function Discover() {
 
       {finderOpen && <View style={[local.finderPanel, { backgroundColor: colors.card, borderColor: colors.border }]}><View style={styles.row}><View style={{ flex: 1 }}><Text style={[local.finderEyebrow, { color: colors.primary }]}>QUESTION {finderStep + 1} OF {finderQuestions.length}</Text><Text style={[local.finderTitle, { color: colors.foreground }]}>{question.title}</Text></View><IconButton name="close" onPress={() => setFinderOpen(false)} /></View><Text style={{ color: colors.mutedForeground, marginTop: 7, lineHeight: 20 }}>{question.detail}</Text><View style={local.finderProgress}><View style={[local.finderProgressFill, { backgroundColor: colors.primary, width: `${((finderStep + 1) / finderQuestions.length) * 100}%` }]} /></View>{question.options.map(option => <BubbleButton key={option.value} onPress={() => chooseFinderOption(option)} style={[local.finderOption, { backgroundColor: colors.secondary }]}><Text style={{ color: colors.foreground, fontSize: 16, fontWeight: '800' }}>{option.label}</Text><Ionicons name="arrow-forward" size={18} color={colors.primary} /></BubbleButton>)}{finderStep > 0 && <BubbleButton onPress={() => setFinderStep(step => step - 1)} style={{ alignSelf: 'center', marginTop: 9 }}><Text style={{ color: colors.mutedForeground, fontWeight: '700' }}>Back</Text></BubbleButton>}</View>}
     </Screen>
-    <Modal visible={Boolean(chosen || chosenActivity)} transparent animationType="slide" onRequestClose={() => { setSelectedHobby(null); setSelectedActivity(null); }}><View style={local.modalBackdrop}><View style={[local.modalSheet, { backgroundColor: colors.background }]}><ScrollView showsVerticalScrollIndicator={false}>
-      {chosen ? <HobbyDetail hobby={chosen} colors={colors} saved={savedHobbies.includes(chosen.id)} onClose={() => setSelectedHobby(null)} onSave={() => saveHobby(chosen.id)} onAdd={() => addHobbyToPlan(chosen)} /> : null}
-      {chosenActivity ? <ActivityDetail activity={chosenActivity} colors={colors} onClose={() => setSelectedActivity(null)} onAdd={() => { addTask({ title: chosenActivity.name, date: today, time: 'Anytime', category: chosenActivity.category, priority: 'low', completed: false, notes: chosenActivity.description, image: chosenActivity.image, doodle: chosenActivity.image ? undefined : chosenActivity.doodle, sourceType: 'catalog' }); setSelectedActivity(null); }} /> : null}
+    <Modal visible={Boolean(chosen || chosenActivity || projectLinkTarget)} transparent animationType="slide" onRequestClose={() => { setSelectedHobby(null); setSelectedActivity(null); setProjectLinkTarget(null); }}><View style={local.modalBackdrop}><View style={[local.modalSheet, { backgroundColor: colors.background }]}><ScrollView showsVerticalScrollIndicator={false}>
+      {projectLinkTarget ? <ProjectPicker target={projectLinkTarget} projects={projects} colors={colors} onBack={() => setProjectLinkTarget(null)} onSelect={linkItemToProject} onCreate={startProjectForIdea} /> : null}
+      {!projectLinkTarget && chosen ? <HobbyDetail hobby={chosen} colors={colors} saved={savedHobbies.includes(chosen.id)} onClose={() => setSelectedHobby(null)} onSave={() => saveHobby(chosen.id)} onAdd={() => addHobbyToPlan(chosen)} onAddToProject={() => openProjectPicker(chosen, 'hobby')} onTry={() => void tryIdea(chosen)} /> : null}
+      {!projectLinkTarget && chosenActivity ? <ActivityDetail activity={chosenActivity} colors={colors} onClose={() => setSelectedActivity(null)} onAdd={() => { addTask({ title: chosenActivity.name, date: today, time: 'Anytime', category: chosenActivity.category, priority: 'low', completed: false, notes: chosenActivity.description, image: chosenActivity.image, doodle: chosenActivity.image ? undefined : chosenActivity.doodle, sourceType: 'catalog' }); setSelectedActivity(null); }} onAddToProject={() => openProjectPicker(chosenActivity, 'activity')} onTry={() => void tryIdea(chosenActivity)} /> : null}
     </ScrollView></View></View></Modal>
   </>);
 }
@@ -317,7 +393,21 @@ function HobbyCard({ hobby, colors, saved, onSave, onOpen }: { hobby: Hobby; col
   </Card>;
 }
 
-function HobbyDetail({ hobby, colors, saved, onClose, onSave, onAdd }: { hobby: Hobby; colors: ReturnType<typeof useColors>; saved: boolean; onClose: () => void; onSave: () => void; onAdd: () => void }) {
+function ProjectPicker({ target, projects, colors, onBack, onSelect, onCreate }: { target: ProjectLinkTarget; projects: Project[]; colors: ReturnType<typeof useColors>; onBack: () => void; onSelect: (project: Project) => void; onCreate: () => void }) {
+  return <Card style={{ backgroundColor: colors.secondary, borderColor: colors.secondary }}>
+    <View style={styles.row}><Text style={[local.detailTitle, { color: colors.foreground, marginLeft: 0 }]}>Add to a project</Text><IconButton name="arrow-back" accessibilityLabel="Back to idea details" onPress={onBack} color={colors.mutedForeground} /></View>
+    <Text style={{ color: colors.mutedForeground, lineHeight: 21, marginTop: 7 }}>Choose where to keep “{target.name}”.</Text>
+    {projects.length ? projects.map(project => {
+      const alreadyLinked = (target.kind === 'hobby' ? project.relatedHobbyIds : project.relatedActivityIds)?.includes(target.id) ?? false;
+      return <BubbleButton key={project.id} disabled={alreadyLinked} onPress={() => onSelect(project)} style={[local.projectChoice, { backgroundColor: alreadyLinked ? colors.accent : colors.card, opacity: alreadyLinked ? .75 : 1 }]}>
+        <View style={{ flex: 1 }}><Text style={{ color: colors.foreground, fontWeight: '800' }}>{project.title}</Text><Text style={{ color: colors.mutedForeground, fontSize: 12, marginTop: 3 }}>{project.category ?? 'Personal'} · {project.status ?? 'active'}</Text></View>
+        <Text style={{ color: alreadyLinked ? colors.mutedForeground : colors.primary, fontSize: 12, fontWeight: '800' }}>{alreadyLinked ? 'Already linked' : 'Choose'}</Text>
+      </BubbleButton>;
+    }) : <><Text style={{ color: colors.mutedForeground, lineHeight: 21, marginTop: 14 }}>You don’t have a project yet. Create one first, then come back to link this idea.</Text><BubbleButton onPress={onCreate} style={[local.startButton, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, textAlign: 'center', fontWeight: '900' }}>Create a project</Text></BubbleButton></>}
+  </Card>;
+}
+
+function HobbyDetail({ hobby, colors, saved, onClose, onSave, onAdd, onAddToProject, onTry }: { hobby: Hobby; colors: ReturnType<typeof useColors>; saved: boolean; onClose: () => void; onSave: () => void; onAdd: () => void; onAddToProject: () => void; onTry: () => void }) {
   const steps = hobby.instructions ?? ['Gather what you already have.', `Set a ${hobby.time.toLowerCase()} timer.`, 'Make the simplest version, without aiming for perfect.'];
   const isRecipe = /cook|bake|pizza|cookie|cinnamon|scrub/i.test(`${hobby.name} ${hobby.category ?? ''}`);
   return <Card style={{ backgroundColor: colors.secondary, borderColor: colors.secondary }}>
@@ -326,7 +416,7 @@ function HobbyDetail({ hobby, colors, saved, onClose, onSave, onAdd }: { hobby: 
     <Text style={{ color: colors.mutedForeground, lineHeight: 21, marginTop: 10 }}>{hobby.reason}</Text>{hobby.details ? <Text style={{ color: colors.foreground, lineHeight: 21, marginTop: 12 }}>{hobby.details}</Text> : null}<View style={local.detailPills}><Pill>{hobby.time}</Pill><Pill>{hobby.difficulty}</Pill><Pill>{hobby.cost}</Pill><Pill>{hobby.indoor ? 'Indoor' : 'Outdoor'}</Pill></View>
     {hobby.materials?.length ? <><Text style={[local.stepHeading, { color: colors.foreground }]}>Materials & estimated price</Text><Text style={{ color: colors.foreground, lineHeight: 21 }}>{hobby.materials.map(material => `• ${material}`).join('\n')}</Text><Text style={{ color: colors.mutedForeground, marginTop: 6 }}>Estimated price: {hobby.cost}</Text></> : null}
     <Text style={[local.stepHeading, { color: colors.foreground }]}>{isRecipe ? 'Recipe & tutorial' : 'Step-by-step tutorial'}</Text><Text style={{ color: colors.foreground, lineHeight: 21 }}>{steps.map((step, index) => `${index + 1}. ${step}`).join('\n')}</Text>
-    <View style={local.detailActions}><BubbleButton onPress={onAdd} style={[local.tryButton, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, textAlign: 'center', fontWeight: '900' }}>Add to my schedule</Text></BubbleButton><BubbleButton onPress={onSave} style={[local.saveButton, { borderColor: colors.primary }]}><Ionicons name={saved ? 'heart' : 'heart-outline'} size={17} color={colors.primary} /><Text style={{ color: colors.primary, fontWeight: '800', marginLeft: 6 }}>{saved ? 'Saved' : 'Save'}</Text></BubbleButton></View>
+     <BubbleButton onPress={onAddToProject} style={[local.startButton, { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border }]}><Text style={{ color: colors.foreground, textAlign: 'center', fontWeight: '900' }}>Add to project</Text></BubbleButton><View style={local.detailActions}><BubbleButton onPress={onAdd} style={[local.tryButton, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, textAlign: 'center', fontWeight: '900' }}>Add to my schedule</Text></BubbleButton><BubbleButton onPress={onSave} style={[local.saveButton, { borderColor: colors.primary }]}><Ionicons name={saved ? 'heart' : 'heart-outline'} size={17} color={colors.primary} /><Text style={{ color: colors.primary, fontWeight: '800', marginLeft: 6 }}>{saved ? 'Saved' : 'Save'}</Text></BubbleButton></View><BubbleButton onPress={onTry} style={[local.startButton, { backgroundColor: colors.accent }]}><Text style={{ color: colors.foreground, textAlign: 'center', fontWeight: '900' }}>I tried this · add to my scrapbook</Text></BubbleButton>
   </Card>;
 }
 
@@ -335,10 +425,10 @@ function ActivityCard({ activity, colors, onStart, onOpen }: { activity: Activit
   return <Card style={local.activityCard}>{hasVisual ? <VisualImage source={activity.image} doodle={activity.doodle} style={local.heroImage} icon={activity.icon as keyof typeof Ionicons.glyphMap} /> : null}<Text numberOfLines={2} style={[local.name, { color: colors.foreground, marginTop: 12 }]}>{activity.name}</Text><Text numberOfLines={2} style={{ color: colors.mutedForeground, lineHeight: 18, marginTop: 5 }}>{activity.description}</Text><View style={local.pills}><Pill>{activity.time}</Pill><Pill>{activity.cost}</Pill></View><BubbleButton onPress={onOpen} style={[local.detailLink, { borderColor: colors.border }]}><Text style={{ color: colors.primary, fontWeight: '900' }}>See the idea</Text><Ionicons name="arrow-forward" size={17} color={colors.primary} /></BubbleButton><BubbleButton onPress={onStart} style={[local.startButton, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, textAlign: 'center', fontWeight: '900' }}>Add to schedule</Text></BubbleButton></Card>;
 }
 
-function ActivityDetail({ activity, colors, onClose, onAdd }: { activity: Activity; colors: ReturnType<typeof useColors>; onClose: () => void; onAdd: () => void }) {
+function ActivityDetail({ activity, colors, onClose, onAdd, onAddToProject, onTry }: { activity: Activity; colors: ReturnType<typeof useColors>; onClose: () => void; onAdd: () => void; onAddToProject: () => void; onTry: () => void }) {
   const steps = activity.instructions ?? ['Choose the simplest version.', 'Gather what you already have.', 'Start with a short, low-pressure session.'];
   const isRecipe = /cook|bake|pizza|cookie|cinnamon|scrub/i.test(`${activity.name} ${activity.category}`);
-  return <Card><VisualImage source={activity.image} doodle={activity.doodle} style={local.detailImage} /><View style={[styles.row, { marginTop: 14 }]}><Text style={[local.detailTitle, { color: colors.foreground }]}>{activity.name}</Text><IconButton name="close-circle" onPress={onClose} /></View><Text style={{ color: colors.mutedForeground, lineHeight: 21, marginTop: 9 }}>{activity.description}</Text>{activity.details ? <Text style={{ color: colors.foreground, lineHeight: 21, marginTop: 12 }}>{activity.details}</Text> : null}<Text style={[local.stepHeading, { color: colors.foreground }]}>Materials & estimated price</Text><Text style={{ color: colors.foreground, lineHeight: 21 }}>{(activity.materials ?? []).map(material => `• ${material}`).join('\n')}</Text><Text style={{ color: colors.mutedForeground, marginTop: 6 }}>Estimated price: {activity.cost}</Text><Text style={[local.stepHeading, { color: colors.foreground }]}>{isRecipe ? 'Recipe & tutorial' : 'Step-by-step tutorial'}</Text><Text style={{ color: colors.foreground, lineHeight: 22 }}>{steps.map((step, index) => `${index + 1}. ${step}`).join('\n')}</Text><BubbleButton onPress={onAdd} style={[local.startButton, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, textAlign: 'center', fontWeight: '900' }}>Add to my schedule</Text></BubbleButton></Card>;
+  return <Card><VisualImage source={activity.image} doodle={activity.doodle} style={local.detailImage} /><View style={[styles.row, { marginTop: 14 }]}><Text style={[local.detailTitle, { color: colors.foreground }]}>{activity.name}</Text><IconButton name="close-circle" onPress={onClose} /></View><Text style={{ color: colors.mutedForeground, lineHeight: 21, marginTop: 9 }}>{activity.description}</Text>{activity.details ? <Text style={{ color: colors.foreground, lineHeight: 21, marginTop: 12 }}>{activity.details}</Text> : null}<Text style={[local.stepHeading, { color: colors.foreground }]}>Materials & estimated price</Text><Text style={{ color: colors.foreground, lineHeight: 21 }}>{(activity.materials ?? []).map(material => `• ${material}`).join('\n')}</Text><Text style={{ color: colors.mutedForeground, marginTop: 6 }}>Estimated price: {activity.cost}</Text><Text style={[local.stepHeading, { color: colors.foreground }]}>{isRecipe ? 'Recipe & tutorial' : 'Step-by-step tutorial'}</Text><Text style={{ color: colors.foreground, lineHeight: 22 }}>{steps.map((step, index) => `${index + 1}. ${step}`).join('\n')}</Text><BubbleButton onPress={onAddToProject} style={[local.startButton, { backgroundColor: colors.secondary }]}><Text style={{ color: colors.secondaryForeground, textAlign: 'center', fontWeight: '900' }}>Add to project</Text></BubbleButton><BubbleButton onPress={onAdd} style={[local.startButton, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, textAlign: 'center', fontWeight: '900' }}>Add to my schedule</Text></BubbleButton><BubbleButton onPress={onTry} style={[local.startButton, { backgroundColor: colors.accent }]}><Text style={{ color: colors.foreground, textAlign: 'center', fontWeight: '900' }}>I tried this · add to my scrapbook</Text></BubbleButton></Card>;
 }
 
 const local = StyleSheet.create({
@@ -377,6 +467,7 @@ const local = StyleSheet.create({
   detailPills: { flexDirection: 'row', gap: 6, marginTop: 13, flexWrap: 'wrap' },
   stepHeading: { fontFamily: 'PlayfairDisplay_700Bold', fontSize: 15, fontWeight: '900', marginTop: 15, marginBottom: 6 },
   detailActions: { flexDirection: 'row', gap: 9, marginTop: 16 },
+  projectChoice: { minHeight: 58, borderRadius: 14, paddingHorizontal: 13, paddingVertical: 10, marginTop: 10, flexDirection: 'row', alignItems: 'center' },
   tryButton: { flex: 1, padding: 14, borderRadius: 14 },
   saveButton: { paddingHorizontal: 14, borderWidth: 1.5, borderRadius: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   detailLink: { marginTop: 15, paddingTop: 13, borderTopWidth: 1, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },

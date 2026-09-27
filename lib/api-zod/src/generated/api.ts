@@ -68,3 +68,289 @@ export const CreateAiIdeasResponse = zod.object({
 })
 
 
+/**
+ * @summary List the authenticated user's scrapbook entries
+ */
+export const listScrapbookEntriesResponseRatingMax = 5;
+export const listScrapbookEntriesResponseRatingMultipleOf = 1;
+
+export const listScrapbookEntriesResponsePhotosItemSortOrderMultipleOf = 1;
+
+
+
+export const ListScrapbookEntriesResponseItem = zod.object({
+  "id": zod.string(),
+  "activityId": zod.string().nullable(),
+  "title": zod.string(),
+  "category": zod.string(),
+  "triedOn": zod.coerce.date(),
+  "notes": zod.string(),
+  "rating": zod.number().min(1).max(listScrapbookEntriesResponseRatingMax).multipleOf(listScrapbookEntriesResponseRatingMultipleOf).nullable(),
+  "location": zod.string(),
+  "tags": zod.array(zod.string()),
+  "learned": zod.string(),
+  "tryAgain": zod.boolean().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "photos": zod.array(zod.object({
+  "id": zod.string(),
+  "mimeType": zod.enum(['image/jpeg', 'image/png', 'image/webp']),
+  "caption": zod.string().nullable(),
+  "sortOrder": zod.number().multipleOf(listScrapbookEntriesResponsePhotosItemSortOrderMultipleOf),
+  "createdAt": zod.coerce.date()
+}))
+})
+export const ListScrapbookEntriesResponse = zod.array(ListScrapbookEntriesResponseItem)
+
+
+/**
+ * @summary Create a scrapbook entry
+ */
+export const createScrapbookEntryBodyActivityIdMax = 200;
+
+export const createScrapbookEntryBodyTitleMax = 200;
+
+export const createScrapbookEntryBodyCategoryMax = 100;
+
+export const createScrapbookEntryBodyNotesMax = 10000;
+
+export const createScrapbookEntryBodyRatingMax = 5;
+export const createScrapbookEntryBodyRatingMultipleOf = 1;
+
+export const createScrapbookEntryBodyLocationMax = 300;
+
+export const createScrapbookEntryBodyTagsItemMax = 100;
+
+export const createScrapbookEntryBodyTagsMax = 50;
+
+export const createScrapbookEntryBodyLearnedMax = 10000;
+
+
+
+export const CreateScrapbookEntryBody = zod.object({
+  "activityId": zod.string().max(createScrapbookEntryBodyActivityIdMax).nullish(),
+  "title": zod.string().min(1).max(createScrapbookEntryBodyTitleMax),
+  "category": zod.string().min(1).max(createScrapbookEntryBodyCategoryMax),
+  "triedOn": zod.coerce.date(),
+  "notes": zod.string().max(createScrapbookEntryBodyNotesMax),
+  "rating": zod.number().min(1).max(createScrapbookEntryBodyRatingMax).multipleOf(createScrapbookEntryBodyRatingMultipleOf).nullish(),
+  "location": zod.string().max(createScrapbookEntryBodyLocationMax),
+  "tags": zod.array(zod.string().max(createScrapbookEntryBodyTagsItemMax)).max(createScrapbookEntryBodyTagsMax),
+  "learned": zod.string().max(createScrapbookEntryBodyLearnedMax),
+  "tryAgain": zod.boolean().nullish()
+})
+
+export const createScrapbookEntryResponseRatingMax = 5;
+export const createScrapbookEntryResponseRatingMultipleOf = 1;
+
+export const createScrapbookEntryResponsePhotosItemSortOrderMultipleOf = 1;
+
+
+
+export const CreateScrapbookEntryResponse = zod.object({
+  "id": zod.string(),
+  "activityId": zod.string().nullable(),
+  "title": zod.string(),
+  "category": zod.string(),
+  "triedOn": zod.coerce.date(),
+  "notes": zod.string(),
+  "rating": zod.number().min(1).max(createScrapbookEntryResponseRatingMax).multipleOf(createScrapbookEntryResponseRatingMultipleOf).nullable(),
+  "location": zod.string(),
+  "tags": zod.array(zod.string()),
+  "learned": zod.string(),
+  "tryAgain": zod.boolean().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "photos": zod.array(zod.object({
+  "id": zod.string(),
+  "mimeType": zod.enum(['image/jpeg', 'image/png', 'image/webp']),
+  "caption": zod.string().nullable(),
+  "sortOrder": zod.number().multipleOf(createScrapbookEntryResponsePhotosItemSortOrderMultipleOf),
+  "createdAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * @summary Update a scrapbook entry
+ */
+
+
+
+export const UpdateScrapbookEntryParams = zod.object({
+  "id": zod.coerce.string().min(1)
+})
+
+export const updateScrapbookEntryBodyActivityIdMax = 200;
+
+export const updateScrapbookEntryBodyTitleMax = 200;
+
+export const updateScrapbookEntryBodyCategoryMax = 100;
+
+export const updateScrapbookEntryBodyNotesMax = 10000;
+
+export const updateScrapbookEntryBodyRatingMax = 5;
+export const updateScrapbookEntryBodyRatingMultipleOf = 1;
+
+export const updateScrapbookEntryBodyLocationMax = 300;
+
+export const updateScrapbookEntryBodyTagsItemMax = 100;
+
+export const updateScrapbookEntryBodyTagsMax = 50;
+
+export const updateScrapbookEntryBodyLearnedMax = 10000;
+
+
+
+export const UpdateScrapbookEntryBody = zod.object({
+  "activityId": zod.string().max(updateScrapbookEntryBodyActivityIdMax).nullish(),
+  "title": zod.string().min(1).max(updateScrapbookEntryBodyTitleMax).optional(),
+  "category": zod.string().min(1).max(updateScrapbookEntryBodyCategoryMax).optional(),
+  "triedOn": zod.coerce.date().optional(),
+  "notes": zod.string().max(updateScrapbookEntryBodyNotesMax).optional(),
+  "rating": zod.number().min(1).max(updateScrapbookEntryBodyRatingMax).multipleOf(updateScrapbookEntryBodyRatingMultipleOf).nullish(),
+  "location": zod.string().max(updateScrapbookEntryBodyLocationMax).optional(),
+  "tags": zod.array(zod.string().max(updateScrapbookEntryBodyTagsItemMax)).max(updateScrapbookEntryBodyTagsMax).optional(),
+  "learned": zod.string().max(updateScrapbookEntryBodyLearnedMax).optional(),
+  "tryAgain": zod.boolean().nullish()
+})
+
+export const updateScrapbookEntryResponseRatingMax = 5;
+export const updateScrapbookEntryResponseRatingMultipleOf = 1;
+
+export const updateScrapbookEntryResponsePhotosItemSortOrderMultipleOf = 1;
+
+
+
+export const UpdateScrapbookEntryResponse = zod.object({
+  "id": zod.string(),
+  "activityId": zod.string().nullable(),
+  "title": zod.string(),
+  "category": zod.string(),
+  "triedOn": zod.coerce.date(),
+  "notes": zod.string(),
+  "rating": zod.number().min(1).max(updateScrapbookEntryResponseRatingMax).multipleOf(updateScrapbookEntryResponseRatingMultipleOf).nullable(),
+  "location": zod.string(),
+  "tags": zod.array(zod.string()),
+  "learned": zod.string(),
+  "tryAgain": zod.boolean().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "photos": zod.array(zod.object({
+  "id": zod.string(),
+  "mimeType": zod.enum(['image/jpeg', 'image/png', 'image/webp']),
+  "caption": zod.string().nullable(),
+  "sortOrder": zod.number().multipleOf(updateScrapbookEntryResponsePhotosItemSortOrderMultipleOf),
+  "createdAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * @summary Delete a scrapbook entry
+ */
+
+
+
+export const DeleteScrapbookEntryParams = zod.object({
+  "id": zod.coerce.string().min(1)
+})
+
+export const DeleteScrapbookEntryResponse = zod.object({
+  "success": zod.literal(true)
+})
+
+
+/**
+ * @summary Add a private photo to a scrapbook entry
+ */
+
+
+
+export const AddScrapbookPhotoParams = zod.object({
+  "id": zod.coerce.string().min(1)
+})
+
+
+export const addScrapbookPhotoBodyCaptionMax = 1000;
+
+
+
+export const AddScrapbookPhotoBody = zod.object({
+  "base64": zod.string().min(1),
+  "mimeType": zod.enum(['image/jpeg', 'image/png', 'image/webp']),
+  "caption": zod.string().max(addScrapbookPhotoBodyCaptionMax).optional()
+})
+
+export const addScrapbookPhotoResponseSortOrderMultipleOf = 1;
+
+
+
+export const AddScrapbookPhotoResponse = zod.object({
+  "id": zod.string(),
+  "mimeType": zod.enum(['image/jpeg', 'image/png', 'image/webp']),
+  "caption": zod.string().nullable(),
+  "sortOrder": zod.number().multipleOf(addScrapbookPhotoResponseSortOrderMultipleOf),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Retrieve private photo data
+ */
+
+
+
+
+export const GetScrapbookPhotoParams = zod.object({
+  "id": zod.coerce.string().min(1),
+  "photoId": zod.coerce.string().min(1)
+})
+
+export const GetScrapbookPhotoResponse = zod.object({
+  "base64": zod.string(),
+  "mimeType": zod.enum(['image/jpeg', 'image/png', 'image/webp'])
+})
+
+
+/**
+ * @summary Delete a private photo
+ */
+
+
+
+
+export const DeleteScrapbookPhotoParams = zod.object({
+  "id": zod.coerce.string().min(1),
+  "photoId": zod.coerce.string().min(1)
+})
+
+export const DeleteScrapbookPhotoResponse = zod.object({
+  "success": zod.literal(true)
+})
+
+
+/**
+ * @summary Set the order of all photos on an entry
+ */
+
+
+
+export const ReorderScrapbookPhotosParams = zod.object({
+  "id": zod.coerce.string().min(1)
+})
+
+
+export const reorderScrapbookPhotosBodyPhotoIdsMax = 100;
+
+
+
+export const ReorderScrapbookPhotosBody = zod.object({
+  "photoIds": zod.array(zod.string().min(1)).max(reorderScrapbookPhotosBodyPhotoIdsMax)
+})
+
+export const ReorderScrapbookPhotosResponse = zod.object({
+  "success": zod.literal(true)
+})
+
+

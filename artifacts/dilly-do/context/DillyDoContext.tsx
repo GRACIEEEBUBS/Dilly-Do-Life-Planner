@@ -30,7 +30,8 @@ export type Task = {
   createdAt?: string;
   sourceType?: 'custom' | 'catalog' | 'project';
 };
-export type ProjectSubtask = { id: string; title: string; completed: boolean };
+export type ProjectSubtask = { id: string; title: string; completed: boolean; taskId?: string };
+export type ProjectStatus = 'active' | 'completed' | 'archived';
 export type Project = {
   id: string;
   title: string;
@@ -40,6 +41,14 @@ export type Project = {
   icon?: string;
   subtasks: ProjectSubtask[];
   createdAt?: string;
+  category?: string;
+  startDate?: string;
+  targetDate?: string;
+  notes?: string;
+  status?: ProjectStatus;
+  tags?: string[];
+  relatedHobbyIds?: string[];
+  relatedActivityIds?: string[];
 };
 export type ImportantProject = {
   id: string;
@@ -875,7 +884,7 @@ const curatedActivities: Activity[] = [
 type ContextValue = State & {
   loading: boolean; today: string; hobbies: Hobby[]; activities: Activity[]; notificationSupported: boolean;
   addTask: (task: Omit<Task, 'id'>) => string; updateTask: (id: string, task: Partial<Omit<Task, 'id'>>) => void; toggleTask: (id: string) => void; deleteTask: (id: string) => void; duplicateTask: (id: string) => void;
-  addProject: (title: string, description: string, subtasks?: string[], icon?: string) => void; updateProject: (id: string, project: Partial<Omit<Project, 'id'>>) => void; deleteProject: (id: string) => void; addSubtask: (projectId: string, title: string) => void; toggleSubtask: (projectId: string, subtaskId: string) => void;
+  addProject: (title: string, description: string, subtasks?: string[], icon?: string, details?: Partial<Omit<Project, 'id' | 'title' | 'description' | 'subtasks'>>) => void; updateProject: (id: string, project: Partial<Omit<Project, 'id'>>) => void; deleteProject: (id: string) => void; addSubtask: (projectId: string, title: string) => void; toggleSubtask: (projectId: string, subtaskId: string) => void; deleteSubtask: (projectId: string, subtaskId: string) => void; moveSubtask: (projectId: string, subtaskId: string, direction: 'up' | 'down') => void; linkProjectStepTask: (projectId: string, subtaskId: string, taskId: string) => void;
   addImportantProject: (project: Omit<ImportantProject, 'id' | 'order' | 'createdAt'>) => string; updateImportantProject: (id: string, project: Partial<Omit<ImportantProject, 'id'>>) => void; toggleImportantProject: (id: string) => void; deleteImportantProject: (id: string) => void; moveImportantProject: (id: string, direction: 'up' | 'down') => void;
   addLongTermProject: (project: Pick<LongTermProject, 'title' | 'description' | 'targetDate'>, milestones?: string[]) => string;
   updateLongTermProject: (id: string, project: Partial<Pick<LongTermProject, 'title' | 'description' | 'targetDate' | 'progress' | 'completed' | 'archived'>>) => void;
@@ -891,6 +900,14 @@ type ContextValue = State & {
 };
 const Ctx = createContext<ContextValue | null>(null);
 const id = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+const setProjectStepCompletion = (projects: Project[], taskId: string, completed: boolean): Project[] => projects.map((project): Project => {
+  const matched = project.subtasks.some(step => step.taskId === taskId);
+  if (!matched) return project;
+  const subtasks = project.subtasks.map(step => step.taskId === taskId ? { ...step, completed } : step);
+  const allDone = subtasks.length > 0 && subtasks.every(step => step.completed);
+  const status: ProjectStatus = project.status === 'archived' ? 'archived' : (allDone ? 'completed' : project.status === 'completed' && !completed ? 'active' : project.status ?? 'active');
+  return { ...project, subtasks, status };
+});
 
 function notificationTrigger(date: string, time: string | undefined, repeat: Task['repeat']): Notifications.NotificationTriggerInput | null {
   if (!time || time === 'Anytime' || !/^\d{1,2}:\d{2}$/.test(time)) return null;
@@ -939,7 +956,16 @@ export function DillyDoProvider({ children }: { children: ReactNode }) {
             createdAt: project.createdAt ?? new Date().toISOString(),
             updatedAt: project.updatedAt ?? project.createdAt ?? new Date().toISOString(),
           }));
-          setState({ ...starter, ...safeSaved, tasks: restoredTasks, projects: Array.isArray(saved.projects) ? saved.projects : [], importantProjects: (Array.isArray(saved.importantProjects) ? saved.importantProjects : []).map((project, index) => ({ ...project, order: project.order ?? index })), longTermProjects: restoredLongTermProjects, journal: Array.isArray(saved.journal) ? saved.journal : [], bucket: Array.isArray(saved.bucket) ? saved.bucket : [], savedHobbies: Array.isArray(saved.savedHobbies) ? saved.savedHobbies : [], routines: Array.isArray(saved.routines) ? saved.routines : [], focusSettings: saved.focusSettings ?? starter.focusSettings, onboardingComplete: saved.onboardingComplete ?? false, chosenActivityIds: Array.isArray(saved.chosenActivityIds) ? saved.chosenActivityIds : [], recommendationAnswers: saved.recommendationAnswers ?? {}, generatedHobbies: Array.isArray(saved.generatedHobbies) ? saved.generatedHobbies : [], generatedActivities: Array.isArray(saved.generatedActivities) ? saved.generatedActivities : [] });
+          const restoredProjects: Project[] = (Array.isArray(saved.projects) ? saved.projects : []).map(project => ({
+            ...project,
+            subtasks: Array.isArray(project.subtasks) ? project.subtasks.map(step => ({ ...step, completed: Boolean(step.completed) })) : [],
+            category: project.category ?? 'Personal',
+            status: project.status ?? 'active',
+            tags: Array.isArray(project.tags) ? project.tags : [],
+            relatedHobbyIds: Array.isArray(project.relatedHobbyIds) ? project.relatedHobbyIds : [],
+            relatedActivityIds: Array.isArray(project.relatedActivityIds) ? project.relatedActivityIds : [],
+          }));
+          setState({ ...starter, ...safeSaved, tasks: restoredTasks, projects: restoredProjects, importantProjects: (Array.isArray(saved.importantProjects) ? saved.importantProjects : []).map((project, index) => ({ ...project, order: project.order ?? index })), longTermProjects: restoredLongTermProjects, journal: Array.isArray(saved.journal) ? saved.journal : [], bucket: Array.isArray(saved.bucket) ? saved.bucket : [], savedHobbies: Array.isArray(saved.savedHobbies) ? saved.savedHobbies : [], routines: Array.isArray(saved.routines) ? saved.routines : [], focusSettings: saved.focusSettings ?? starter.focusSettings, onboardingComplete: saved.onboardingComplete ?? false, chosenActivityIds: Array.isArray(saved.chosenActivityIds) ? saved.chosenActivityIds : [], recommendationAnswers: saved.recommendationAnswers ?? {}, generatedHobbies: Array.isArray(saved.generatedHobbies) ? saved.generatedHobbies : [], generatedActivities: Array.isArray(saved.generatedActivities) ? saved.generatedActivities : [] });
         }
       } catch (error) {
         console.warn('Dilly Do could not restore saved data and started safely.', error);
@@ -1005,15 +1031,51 @@ export function DillyDoProvider({ children }: { children: ReactNode }) {
       update(s => ({ ...s, tasks: [...s.tasks, { ...task, sourceType, image, doodle: image ? undefined : task.doodle, icon: task.icon ?? customItemIcon(task.title, task.category), id: taskId, createdAt: task.createdAt ?? new Date().toISOString() }] }));
       return taskId;
     },
-    updateTask: (taskId, task) => update(s => ({ ...s, tasks: s.tasks.map(item => item.id === taskId ? { ...item, ...task } : item) })),
-    toggleTask: taskId => update(s => ({ ...s, tasks: s.tasks.map(item => item.id === taskId ? { ...item, completed: !item.completed } : item) })),
+    updateTask: (taskId, task) => update(s => {
+      const current = s.tasks.find(item => item.id === taskId);
+      const nextCompleted = task.completed ?? current?.completed;
+      return {
+        ...s,
+        tasks: s.tasks.map(item => item.id === taskId ? { ...item, ...task } : item),
+        projects: current && nextCompleted !== undefined && nextCompleted !== current.completed ? setProjectStepCompletion(s.projects, taskId, nextCompleted) : s.projects,
+      };
+    }),
+    toggleTask: taskId => update(s => {
+      const task = s.tasks.find(item => item.id === taskId);
+      if (!task) return s;
+      const completed = !task.completed;
+      return { ...s, tasks: s.tasks.map(item => item.id === taskId ? { ...item, completed } : item), projects: setProjectStepCompletion(s.projects, taskId, completed) };
+    }),
     deleteTask: taskId => update(s => ({ ...s, tasks: s.tasks.filter(item => item.id !== taskId) })),
     duplicateTask: taskId => update(s => { const original = s.tasks.find(task => task.id === taskId); return original ? { ...s, tasks: [...s.tasks, { ...original, id: id(), title: `${original.title} (copy)`, completed: false, notificationId: undefined, createdAt: new Date().toISOString() }] } : s; }),
-    addProject: (title, description, subtasks = [], icon = customItemIcon(title, 'Project')) => update(s => ({ ...s, projects: [...s.projects, { id: id(), title, description, icon, subtasks: subtasks.map(step => ({ id: id(), title: step, completed: false })), createdAt: new Date().toISOString() }] })),
+    addProject: (title, description, subtasks = [], icon = customItemIcon(title, 'Project'), details = {}) => update(s => ({ ...s, projects: [...s.projects, { id: id(), title, description, icon, subtasks: subtasks.map(step => ({ id: id(), title: step, completed: false })), category: 'Personal', status: 'active', tags: [], relatedHobbyIds: [], relatedActivityIds: [], ...details, createdAt: new Date().toISOString() }] })),
     updateProject: (projectId, project) => update(s => ({ ...s, projects: s.projects.map(item => item.id === projectId ? { ...item, ...project } : item) })),
     deleteProject: projectId => update(s => ({ ...s, projects: s.projects.filter(item => item.id !== projectId) })),
-    addSubtask: (projectId, title) => update(s => ({ ...s, projects: s.projects.map(project => project.id === projectId ? { ...project, subtasks: [...project.subtasks, { id: id(), title, completed: false }] } : project) })),
-    toggleSubtask: (projectId, subtaskId) => update(s => ({ ...s, projects: s.projects.map(project => project.id === projectId ? { ...project, subtasks: project.subtasks.map(step => step.id === subtaskId ? { ...step, completed: !step.completed } : step) } : project) })),
+    addSubtask: (projectId, title) => update(s => ({ ...s, projects: s.projects.map(project => project.id === projectId ? { ...project, subtasks: [...project.subtasks, { id: id(), title, completed: false }], status: project.status === 'completed' ? 'active' : project.status ?? 'active' } : project) })),
+    toggleSubtask: (projectId, subtaskId) => update(s => {
+      const project = s.projects.find(item => item.id === projectId);
+      const step = project?.subtasks.find(item => item.id === subtaskId);
+      if (!project || !step) return s;
+      const completed = !step.completed;
+      const subtasks = project.subtasks.map(item => item.id === subtaskId ? { ...item, completed } : item);
+      const status = project.status === 'archived' ? 'archived' : (subtasks.length > 0 && subtasks.every(item => item.completed) ? 'completed' : project.status === 'completed' ? 'active' : project.status ?? 'active');
+      return {
+        ...s,
+        projects: s.projects.map(item => item.id === projectId ? { ...item, subtasks, status } : item),
+        tasks: step.taskId ? s.tasks.map(task => task.id === step.taskId ? { ...task, completed } : task) : s.tasks,
+      };
+    }),
+    deleteSubtask: (projectId, subtaskId) => update(s => ({ ...s, projects: s.projects.map(project => project.id === projectId ? { ...project, subtasks: project.subtasks.filter(step => step.id !== subtaskId) } : project) })),
+    moveSubtask: (projectId, subtaskId, direction) => update(s => ({ ...s, projects: s.projects.map(project => {
+      if (project.id !== projectId) return project;
+      const currentIndex = project.subtasks.findIndex(step => step.id === subtaskId);
+      const targetIndex = currentIndex + (direction === 'up' ? -1 : 1);
+      if (currentIndex < 0 || targetIndex < 0 || targetIndex >= project.subtasks.length) return project;
+      const subtasks = [...project.subtasks];
+      [subtasks[currentIndex], subtasks[targetIndex]] = [subtasks[targetIndex], subtasks[currentIndex]];
+      return { ...project, subtasks };
+    }) })),
+    linkProjectStepTask: (projectId, subtaskId, taskId) => update(s => ({ ...s, projects: s.projects.map(project => project.id === projectId ? { ...project, subtasks: project.subtasks.map(step => step.id === subtaskId ? { ...step, taskId } : step) } : project) })),
     addLongTermProject: (project, milestones = []) => {
       const projectId = id();
       const now = new Date().toISOString();

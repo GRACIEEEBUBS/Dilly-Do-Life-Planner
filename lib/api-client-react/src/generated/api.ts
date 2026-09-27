@@ -25,7 +25,15 @@ import type {
   AiIdeasResponse,
   AiPlanRequest,
   AiPlanResponse,
-  HealthStatus
+  HealthStatus,
+  ScrapbookEntry,
+  ScrapbookEntryInput,
+  ScrapbookEntryUpdate,
+  ScrapbookPhoto,
+  ScrapbookPhotoData,
+  ScrapbookPhotoInput,
+  ScrapbookPhotoOrder,
+  Success
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -274,5 +282,595 @@ export const useCreateAiIdeas = <TError = ErrorType<AiError>,
         TContext
       > => {
       return useMutation(getCreateAiIdeasMutationOptions(options));
+    }
+
+export const getListScrapbookEntriesUrl = () => {
+
+
+
+
+  return `/api/scrapbook`
+}
+
+/**
+ * @summary List the authenticated user's scrapbook entries
+ */
+export const listScrapbookEntries = async ( options?: Parameters<typeof customFetch>[1]): Promise<ScrapbookEntry[]> => {
+
+  return customFetch<ScrapbookEntry[]>(getListScrapbookEntriesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListScrapbookEntriesQueryKey = () => {
+    return [
+    `/api/scrapbook`
+    ] as const;
+    }
+
+
+export const getListScrapbookEntriesQueryOptions = <TData = Awaited<ReturnType<typeof listScrapbookEntries>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listScrapbookEntries>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListScrapbookEntriesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listScrapbookEntries>>> = ({ signal }) => listScrapbookEntries({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listScrapbookEntries>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListScrapbookEntriesQueryResult = NonNullable<Awaited<ReturnType<typeof listScrapbookEntries>>>
+export type ListScrapbookEntriesQueryError = ErrorType<void>
+
+
+/**
+ * @summary List the authenticated user's scrapbook entries
+ */
+
+export function useListScrapbookEntries<TData = Awaited<ReturnType<typeof listScrapbookEntries>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listScrapbookEntries>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListScrapbookEntriesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateScrapbookEntryUrl = () => {
+
+
+
+
+  return `/api/scrapbook`
+}
+
+/**
+ * @summary Create a scrapbook entry
+ */
+export const createScrapbookEntry = async (scrapbookEntryInput: ScrapbookEntryInput, options?: Parameters<typeof customFetch>[1]): Promise<ScrapbookEntry> => {
+
+  return customFetch<ScrapbookEntry>(getCreateScrapbookEntryUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(scrapbookEntryInput)
+  }
+);}
+
+
+
+
+
+export const getCreateScrapbookEntryMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createScrapbookEntry>>, TError,{data: BodyType<ScrapbookEntryInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createScrapbookEntry>>, TError,{data: BodyType<ScrapbookEntryInput>}, TContext> => {
+
+const mutationKey = ['createScrapbookEntry'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createScrapbookEntry>>, {data: BodyType<ScrapbookEntryInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createScrapbookEntry(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateScrapbookEntryMutationResult = NonNullable<Awaited<ReturnType<typeof createScrapbookEntry>>>
+    export type CreateScrapbookEntryMutationBody = BodyType<ScrapbookEntryInput>
+    export type CreateScrapbookEntryMutationError = ErrorType<void>
+
+    /**
+ * @summary Create a scrapbook entry
+ */
+export const useCreateScrapbookEntry = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createScrapbookEntry>>, TError,{data: BodyType<ScrapbookEntryInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createScrapbookEntry>>,
+        TError,
+        {data: BodyType<ScrapbookEntryInput>},
+        TContext
+      > => {
+      return useMutation(getCreateScrapbookEntryMutationOptions(options));
+    }
+
+export const getUpdateScrapbookEntryUrl = (id: string,) => {
+
+
+
+
+  return `/api/scrapbook/${id}`
+}
+
+/**
+ * @summary Update a scrapbook entry
+ */
+export const updateScrapbookEntry = async (id: string,
+    scrapbookEntryUpdate: ScrapbookEntryUpdate, options?: Parameters<typeof customFetch>[1]): Promise<ScrapbookEntry> => {
+
+  return customFetch<ScrapbookEntry>(getUpdateScrapbookEntryUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(scrapbookEntryUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateScrapbookEntryMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateScrapbookEntry>>, TError,{id: string;data: BodyType<ScrapbookEntryUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateScrapbookEntry>>, TError,{id: string;data: BodyType<ScrapbookEntryUpdate>}, TContext> => {
+
+const mutationKey = ['updateScrapbookEntry'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateScrapbookEntry>>, {id: string;data: BodyType<ScrapbookEntryUpdate>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateScrapbookEntry(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateScrapbookEntryMutationResult = NonNullable<Awaited<ReturnType<typeof updateScrapbookEntry>>>
+    export type UpdateScrapbookEntryMutationBody = BodyType<ScrapbookEntryUpdate>
+    export type UpdateScrapbookEntryMutationError = ErrorType<void>
+
+    /**
+ * @summary Update a scrapbook entry
+ */
+export const useUpdateScrapbookEntry = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateScrapbookEntry>>, TError,{id: string;data: BodyType<ScrapbookEntryUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateScrapbookEntry>>,
+        TError,
+        {id: string;data: BodyType<ScrapbookEntryUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateScrapbookEntryMutationOptions(options));
+    }
+
+export const getDeleteScrapbookEntryUrl = (id: string,) => {
+
+
+
+
+  return `/api/scrapbook/${id}`
+}
+
+/**
+ * @summary Delete a scrapbook entry
+ */
+export const deleteScrapbookEntry = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<Success> => {
+
+  return customFetch<Success>(getDeleteScrapbookEntryUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteScrapbookEntryMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteScrapbookEntry>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteScrapbookEntry>>, TError,{id: string}, TContext> => {
+
+const mutationKey = ['deleteScrapbookEntry'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteScrapbookEntry>>, {id: string}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteScrapbookEntry(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteScrapbookEntryMutationResult = NonNullable<Awaited<ReturnType<typeof deleteScrapbookEntry>>>
+
+    export type DeleteScrapbookEntryMutationError = ErrorType<void>
+
+    /**
+ * @summary Delete a scrapbook entry
+ */
+export const useDeleteScrapbookEntry = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteScrapbookEntry>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteScrapbookEntry>>,
+        TError,
+        {id: string},
+        TContext
+      > => {
+      return useMutation(getDeleteScrapbookEntryMutationOptions(options));
+    }
+
+export const getAddScrapbookPhotoUrl = (id: string,) => {
+
+
+
+
+  return `/api/scrapbook/${id}/photos`
+}
+
+/**
+ * @summary Add a private photo to a scrapbook entry
+ */
+export const addScrapbookPhoto = async (id: string,
+    scrapbookPhotoInput: ScrapbookPhotoInput, options?: Parameters<typeof customFetch>[1]): Promise<ScrapbookPhoto> => {
+
+  return customFetch<ScrapbookPhoto>(getAddScrapbookPhotoUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(scrapbookPhotoInput)
+  }
+);}
+
+
+
+
+
+export const getAddScrapbookPhotoMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addScrapbookPhoto>>, TError,{id: string;data: BodyType<ScrapbookPhotoInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof addScrapbookPhoto>>, TError,{id: string;data: BodyType<ScrapbookPhotoInput>}, TContext> => {
+
+const mutationKey = ['addScrapbookPhoto'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof addScrapbookPhoto>>, {id: string;data: BodyType<ScrapbookPhotoInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  addScrapbookPhoto(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AddScrapbookPhotoMutationResult = NonNullable<Awaited<ReturnType<typeof addScrapbookPhoto>>>
+    export type AddScrapbookPhotoMutationBody = BodyType<ScrapbookPhotoInput>
+    export type AddScrapbookPhotoMutationError = ErrorType<void>
+
+    /**
+ * @summary Add a private photo to a scrapbook entry
+ */
+export const useAddScrapbookPhoto = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addScrapbookPhoto>>, TError,{id: string;data: BodyType<ScrapbookPhotoInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof addScrapbookPhoto>>,
+        TError,
+        {id: string;data: BodyType<ScrapbookPhotoInput>},
+        TContext
+      > => {
+      return useMutation(getAddScrapbookPhotoMutationOptions(options));
+    }
+
+export const getGetScrapbookPhotoUrl = (id: string,
+    photoId: string,) => {
+
+
+
+
+  return `/api/scrapbook/${id}/photos/${photoId}`
+}
+
+/**
+ * @summary Retrieve private photo data
+ */
+export const getScrapbookPhoto = async (id: string,
+    photoId: string, options?: Parameters<typeof customFetch>[1]): Promise<ScrapbookPhotoData> => {
+
+  return customFetch<ScrapbookPhotoData>(getGetScrapbookPhotoUrl(id,photoId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetScrapbookPhotoQueryKey = (id: string,
+    photoId: string,) => {
+    return [
+    `/api/scrapbook/${id}/photos/${photoId}`
+    ] as const;
+    }
+
+
+export const getGetScrapbookPhotoQueryOptions = <TData = Awaited<ReturnType<typeof getScrapbookPhoto>>, TError = ErrorType<void>>(id: string,
+    photoId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getScrapbookPhoto>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetScrapbookPhotoQueryKey(id,photoId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getScrapbookPhoto>>> = ({ signal }) => getScrapbookPhoto(id,photoId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined && photoId !== null && photoId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getScrapbookPhoto>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetScrapbookPhotoQueryResult = NonNullable<Awaited<ReturnType<typeof getScrapbookPhoto>>>
+export type GetScrapbookPhotoQueryError = ErrorType<void>
+
+
+/**
+ * @summary Retrieve private photo data
+ */
+
+export function useGetScrapbookPhoto<TData = Awaited<ReturnType<typeof getScrapbookPhoto>>, TError = ErrorType<void>>(
+ id: string,
+    photoId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getScrapbookPhoto>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetScrapbookPhotoQueryOptions(id,photoId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getDeleteScrapbookPhotoUrl = (id: string,
+    photoId: string,) => {
+
+
+
+
+  return `/api/scrapbook/${id}/photos/${photoId}`
+}
+
+/**
+ * @summary Delete a private photo
+ */
+export const deleteScrapbookPhoto = async (id: string,
+    photoId: string, options?: Parameters<typeof customFetch>[1]): Promise<Success> => {
+
+  return customFetch<Success>(getDeleteScrapbookPhotoUrl(id,photoId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteScrapbookPhotoMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteScrapbookPhoto>>, TError,{id: string;photoId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteScrapbookPhoto>>, TError,{id: string;photoId: string}, TContext> => {
+
+const mutationKey = ['deleteScrapbookPhoto'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteScrapbookPhoto>>, {id: string;photoId: string}> = (props) => {
+          const {id,photoId} = props ?? {};
+
+          return  deleteScrapbookPhoto(id,photoId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteScrapbookPhotoMutationResult = NonNullable<Awaited<ReturnType<typeof deleteScrapbookPhoto>>>
+
+    export type DeleteScrapbookPhotoMutationError = ErrorType<void>
+
+    /**
+ * @summary Delete a private photo
+ */
+export const useDeleteScrapbookPhoto = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteScrapbookPhoto>>, TError,{id: string;photoId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteScrapbookPhoto>>,
+        TError,
+        {id: string;photoId: string},
+        TContext
+      > => {
+      return useMutation(getDeleteScrapbookPhotoMutationOptions(options));
+    }
+
+export const getReorderScrapbookPhotosUrl = (id: string,) => {
+
+
+
+
+  return `/api/scrapbook/${id}/photos/order`
+}
+
+/**
+ * @summary Set the order of all photos on an entry
+ */
+export const reorderScrapbookPhotos = async (id: string,
+    scrapbookPhotoOrder: ScrapbookPhotoOrder, options?: Parameters<typeof customFetch>[1]): Promise<Success> => {
+
+  return customFetch<Success>(getReorderScrapbookPhotosUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(scrapbookPhotoOrder)
+  }
+);}
+
+
+
+
+
+export const getReorderScrapbookPhotosMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reorderScrapbookPhotos>>, TError,{id: string;data: BodyType<ScrapbookPhotoOrder>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reorderScrapbookPhotos>>, TError,{id: string;data: BodyType<ScrapbookPhotoOrder>}, TContext> => {
+
+const mutationKey = ['reorderScrapbookPhotos'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reorderScrapbookPhotos>>, {id: string;data: BodyType<ScrapbookPhotoOrder>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  reorderScrapbookPhotos(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReorderScrapbookPhotosMutationResult = NonNullable<Awaited<ReturnType<typeof reorderScrapbookPhotos>>>
+    export type ReorderScrapbookPhotosMutationBody = BodyType<ScrapbookPhotoOrder>
+    export type ReorderScrapbookPhotosMutationError = ErrorType<void>
+
+    /**
+ * @summary Set the order of all photos on an entry
+ */
+export const useReorderScrapbookPhotos = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reorderScrapbookPhotos>>, TError,{id: string;data: BodyType<ScrapbookPhotoOrder>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof reorderScrapbookPhotos>>,
+        TError,
+        {id: string;data: BodyType<ScrapbookPhotoOrder>},
+        TContext
+      > => {
+      return useMutation(getReorderScrapbookPhotosMutationOptions(options));
     }
 
