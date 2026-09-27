@@ -1,0 +1,695 @@
+Upgrade my existing Dilly Do app. Do not rebuild or replace the app unnecessarily. First inspect the entire existing codebase and understand how the current app works, then improve it while preserving all existing working features and user data.
+
+Dilly Do should feel like a personal planner + hobby companion + digital scrapbook. It should encourage users to organize their time, discover things they enjoy, work on projects, and keep memories of what they have done.
+
+IMPORTANT:
+
+* Do not create fake functionality.
+* Do not add buttons that do nothing.
+* Do not use placeholder data as if it were real user data.
+* Every feature must actually work.
+* Preserve existing data.
+* Do not remove existing working features unless specifically instructed below.
+* Keep the existing Dilly Do visual identity.
+* Make the interface polished, calm, creative, modern, and fun without making it childish or cluttered.
+* Optimize everything for mobile first, while keeping desktop responsive.
+* Use subtle animations and transitions where they improve the experience.
+* Do not overwhelm the user with popups or notifications.
+
+1. FIRST INSPECT THE EXISTING APP
+
+Before making changes, inspect:
+
+* Current framework
+* Current database
+* Authentication system
+* Existing planner
+* Existing projects
+* Existing “I Tried” system
+* Existing AI functionality
+* Existing themes/customization
+* Existing subscription/payment code
+* Current navigation
+* Current storage/file-upload system
+
+Then make the necessary changes without unnecessarily rewriting the whole application.
+
+If something already exists, improve or connect to it instead of creating a duplicate system.
+
+2. REVENUECAT + DILLY DO PRO
+
+Connect the app to RevenueCat for subscriptions.
+
+Use the correct current RevenueCat Web SDK/API for the project’s technology.
+
+Do not hard-code whether someone is Pro.
+
+Create a RevenueCat entitlement:
+
+“dilly_do_pro”
+
+The app should check the user’s actual entitlement before unlocking Pro features.
+
+Use environment variables for API keys and secrets.
+
+NEVER expose secret keys in frontend code.
+
+Create two subscription options if supported by the current setup:
+
+* Monthly Pro
+* Yearly Pro
+
+Create a polished Pro upgrade page showing exactly what Pro includes.
+
+Include:
+
+* Upgrade button
+* Monthly/yearly options
+* Clear pricing
+* Restore/manage subscription functionality where appropriate
+* Explanation of the subscription
+* Loading states
+* Error handling
+
+Do not constantly interrupt free users with upgrade popups.
+
+FREE FEATURES
+
+The free version should still be genuinely useful.
+
+Include core:
+
+* Planner
+* Tasks
+* Basic projects
+* Basic hobby discovery
+* I Tried
+* Scrapbook
+* Basic customization
+
+PRO FEATURES
+
+Possible Pro features:
+
+* Premium themes
+* More customization
+* Advanced project tracking
+* Advanced AI planning
+* Advanced activity recommendations
+* More scrapbook layouts
+* Premium scrapbook decorations
+* Advanced photo collages
+* Additional widgets
+* Advanced weekly insights
+* Custom categories
+* More detailed project statistics
+* Additional personalization
+
+Do not make the free version so restricted that it feels unusable.
+
+3. HOME SCREEN
+
+Redesign the home screen only where necessary to make it more useful.
+
+Create a clear “Today” area showing actual user information:
+
+* Today’s tasks
+* Today’s schedule
+* Current projects
+* Daily goal
+* Optional daily check-in
+* Recently saved memory
+* Progress indicators
+
+Everything must be based on actual user data.
+
+Do not display invented information.
+
+Remove the previous “What’s new for you?” / “new activities” section.
+
+Do not replace it with another generic activity feed.
+
+Instead, give the scrapbook and current projects more importance.
+
+4. DAILY CHECK-IN
+
+Add a quick optional daily check-in.
+
+Keep it simple.
+
+The user can choose:
+
+* Great
+* Good
+* Okay
+* Low-energy
+
+Then optionally choose what they want from the day:
+
+* Get organized
+* Be creative
+* Relax
+* Learn something
+* Get things done
+
+Use this information to personalize suggestions inside the app.
+
+Do not make this a medical or mental-health assessment.
+
+5. “WHAT DO I FEEL LIKE DOING?”
+
+Add a feature called:
+
+“What do I feel like doing?”
+
+The user can choose:
+
+TIME:
+
+* 5 minutes
+* 15 minutes
+* 30 minutes
+* 1 hour+
+
+MOOD/TYPE:
+
+* Creative
+* Productive
+* Relaxing
+* Learning
+* Outdoors
+* Indoors
+
+The app should recommend an activity using the user’s actual hobbies, saved activities, unfinished projects, and preferences.
+
+For example:
+
+“You have 20 minutes and want something creative. Continue your scrapbook project and add photos from your latest activity.”
+
+The recommendations should be specific and actionable.
+
+Allow the user to:
+
+* Start activity
+* Save activity
+* Mark complete
+* Add it to planner
+* Add it to a project where appropriate
+
+6. HOBBY EXPLORER
+
+Create a hobby/activity discovery section.
+
+Categories can include:
+
+* Art
+* Crafts
+* Baking
+* Music
+* Science
+* History
+* Writing
+* Outdoors
+* DIY
+* Learning
+
+Each activity should have:
+
+* Name
+* Description
+* Estimated time
+* Difficulty
+* Materials needed
+* Instructions
+* Save button
+* Add to planner
+* Mark complete
+
+Remember what the user has already tried.
+
+Avoid repeatedly recommending the exact same activities.
+
+7. PROJECTS
+
+Create a proper project system.
+
+Users should be able to create:
+
+* Project name
+* Description
+* Category
+* Start date
+* Target date
+* Checklist
+* Notes
+* Photos
+* Progress
+* Status
+
+Statuses:
+
+* Planned
+* In progress
+* Finished
+* Paused
+
+Add visual progress.
+
+Show unfinished projects on the home screen.
+
+Add a “Continue project” action that takes the user directly to their next unfinished step.
+
+8. “I TRIED IT”
+
+Keep the existing “I Tried It” concept and improve it.
+
+When an activity is completed, allow the user to record:
+
+* Activity
+* Date
+* Whether they liked it
+* Rating
+* Notes
+* Optional photo
+
+Create a history of everything they have tried.
+
+Allow filtering by category.
+
+After completing an activity, show:
+
+“Save this to your scrapbook?”
+
+If they choose yes, automatically create a scrapbook entry with the activity and date already filled in.
+
+9. DIGITAL SCRAPBOOK
+
+This should be one of the main features of Dilly Do.
+
+Add a prominent “Scrapbook” button to the main navigation.
+
+When opened, it should feel like opening a real personal scrapbook.
+
+Do NOT make it look like a normal database table or generic notes page.
+
+Create a book/page-inspired interface.
+
+SCRAPBOOK HOME
+
+Show the user’s scrapbook pages.
+
+Allow:
+
+* Create page
+* Open page
+* Edit page
+* Delete page
+* Search
+* Filter
+* Browse chronologically
+* Add new page
+
+Use subtle page-turning or book-inspired transitions if they work smoothly.
+
+Do not sacrifice usability for animation.
+
+SCRAPBOOK PAGE
+
+Each page represents something the user experienced, tried, created, or wants to remember.
+
+Allow:
+
+* Title
+* Date
+* Hobby/activity
+* Multiple photos
+* Short caption
+* Notes
+* Longer journal entry
+* Rating
+* Favorite part
+* What I learned
+* Would I do it again?
+* Tags
+
+Example:
+
+“First Time Making Pottery”
+
+Hobby:
+Pottery
+
+Date:
+September 27, 2026
+
+Photos:
+User-uploaded photos
+
+Notes:
+“Made a little bowl and painted it.”
+
+Favorite part:
+“Painting it.”
+
+Would I do it again?
+Yes
+
+PHOTOS
+
+Allow multiple photos on each page.
+
+Users can:
+
+* Upload photos
+* Remove photos
+* Reorder photos
+* Choose a main photo
+* Add captions
+* Choose a layout
+
+Layouts can include:
+
+* One large photo
+* Two photos
+* Photo collage
+* Polaroid-style
+* Photo + notes
+
+Make sure this works properly on mobile.
+
+SCRAPBOOK DECORATION
+
+Allow optional decoration:
+
+* Stickers
+* Doodles
+* Decorative shapes
+* Washi-tape-style elements
+* Backgrounds
+* Page colors
+* Small captions
+
+Keep this tasteful and optional.
+
+A simple page with one photo and a few words should still look beautiful.
+
+SCRAPBOOK TIMELINE
+
+Add an optional chronological view.
+
+For example:
+
+September 2026
+
+Painting
+3 photos
+“Started acrylic painting…”
+
+↓
+
+Baking
+2 photos
+“Made cookies…”
+
+Only show actual saved entries.
+
+SCRAPBOOK SEARCH
+
+Allow searching by:
+
+* Title
+* Hobby
+* Category
+* Date
+* Tags
+
+Only return actual scrapbook content.
+
+SCRAPBOOK PRO
+
+Possible Pro scrapbook features:
+
+* Premium layouts
+* More page designs
+* More decorations
+* Advanced collages
+* Premium backgrounds
+* More customization
+* Unlimited pages if a free limit is eventually introduced
+
+Keep the basic scrapbook genuinely useful for free users.
+
+SCRAPBOOK PRIVACY
+
+Scrapbook entries are private to the user’s account by default.
+
+User-uploaded photos must not become publicly accessible.
+
+Use secure storage and appropriate access controls.
+
+10. MEMORY SYSTEM
+
+If the current app has a memory system, connect it with the scrapbook instead of creating a separate duplicate system.
+
+A memory can contain:
+
+* Photo
+* Note
+* Date
+* Category
+
+Scrapbook pages can reference relevant memories where appropriate.
+
+Add an “On This Day” feature only when the user actually has a previous memory from that date.
+
+11. WEEKLY RESET
+
+Keep the Sunday Reset concept.
+
+Show:
+
+* Completed tasks
+* Unfinished tasks
+* Projects worked on
+* Activities tried
+* Scrapbook pages created
+* Upcoming events
+* Weekly progress
+
+Then allow the user to prepare their next week.
+
+Include:
+
+“Move unfinished tasks to next week”
+
+and
+
+“Choose my focus for this week”
+
+Never automatically delete or move things without confirmation.
+
+12. SMART SUGGESTIONS
+
+Create suggestions based on actual user data.
+
+Use:
+
+* Hobbies
+* Projects
+* Activities tried
+* Planner
+* Schedule
+* Preferences
+* Scrapbook
+
+Examples:
+
+“You haven’t worked on your painting project recently.”
+
+“You have a free afternoon. Continue your current project?”
+
+“You tried baking recently. Want to save the experience to your scrapbook?”
+
+Do not make assumptions about the user.
+
+13. STREAKS
+
+Add optional streaks for positive app activities:
+
+* Planning
+* Working on projects
+* Trying hobbies
+* Creating scrapbook pages
+
+Make streaks forgiving.
+
+Do not punish users for missing a day.
+
+Allow streaks to be turned off.
+
+The app should encourage returning without making users feel pressured.
+
+14. ACHIEVEMENTS
+
+Create achievements based on real actions.
+
+Examples:
+
+* First Project
+* First Activity
+* First Scrapbook Page
+* 10 Things Tried
+* 5 Projects Finished
+* First Weekly Reset
+* Creative Week
+
+Only unlock achievements when the actual requirement has been completed.
+
+Do not fake progress.
+
+15. PERSONALIZATION
+
+Allow users to customize:
+
+* Theme
+* Accent color
+* Home screen widgets
+* Visible sections
+* Activity categories
+* Scrapbook appearance
+
+Keep the existing Dilly Do color system.
+
+Premium themes can require the RevenueCat Pro entitlement.
+
+16. AI FEATURES
+
+If Dilly Do already has AI, improve the existing implementation rather than creating a second unrelated AI system.
+
+Useful AI actions:
+
+* “Plan my afternoon”
+* “Give me a hobby idea”
+* “Break this project into steps”
+* “Help me organize my week”
+* “What can I do with 20 minutes?”
+* “Help me turn this experience into a scrapbook entry”
+
+AI should use actual Dilly Do data when appropriate.
+
+Do not expose API keys.
+
+Include loading and error states.
+
+17. NOTIFICATIONS
+
+If supported by the current architecture, allow optional notifications for:
+
+* Upcoming tasks
+* Project deadlines
+* Weekly reset
+* Important plans
+* Saved activities
+
+Notifications must be opt-in.
+
+Do not spam users.
+
+18. UI + POLISH
+
+Improve:
+
+* Mobile responsiveness
+* Accessibility
+* Loading states
+* Empty states
+* Error messages
+* Button feedback
+* Animations
+* Page transitions
+* Form validation
+* Navigation
+* Image uploading
+* Saving states
+
+Use subtle animations.
+
+Avoid excessive effects.
+
+Make the app feel polished and intentional.
+
+19. DATABASE + DATA SAFETY
+
+Before modifying the database:
+
+* Inspect the existing schema.
+* Create migrations when necessary.
+* Preserve existing records.
+* Do not delete existing user information.
+
+Make sure new scrapbook pages, photos, activities, projects, and settings persist between sessions.
+
+Do not store unnecessary personal information.
+
+20. TEST EVERYTHING
+
+After implementation, test:
+
+* Creating an account
+* Logging in
+* Creating tasks
+* Creating projects
+* Completing activities
+* Creating scrapbook pages
+* Uploading photos
+* Editing scrapbook pages
+* Deleting scrapbook pages
+* Searching scrapbook
+* Saving activities
+* Adding activities to the planner
+* Weekly reset
+* AI features
+* Free/Pro access
+* RevenueCat entitlement checking
+* Mobile layout
+* Desktop layout
+
+Fix errors before finishing.
+
+21. REVENUECAT SETUP REPORT
+
+At the end, tell me exactly what I still need to configure manually in RevenueCat.
+
+Include:
+
+* Products I need to create
+* Entitlement configuration
+* Offerings
+* Environment variables
+* API keys
+* Webhook requirements if applicable
+* Testing process
+* How to test a Pro user
+* How to test a free user
+
+Do not claim RevenueCat is fully connected if I still need to enter credentials or configure products manually.
+
+22. FINAL RULE
+
+Dilly Do should feel like more than a task manager.
+
+The main experience should be:
+
+PLAN → DO → TRY → REMEMBER
+
+The planner helps the user organize their time.
+
+The hobby system helps them find things to do.
+
+“I Tried It” records what they experienced.
+
+The scrapbook lets them turn those experiences into a personal visual book.
+
+Everything should connect naturally.
+
+Do not add features just to make the app larger. Every feature should have a clear purpose and actually work.

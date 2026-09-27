@@ -20,16 +20,13 @@ export type ProFeature = {
 
 export const freeThemes: ThemeCollection[] = [
   { id: 'spring', name: 'Spring', collection: 'Seasonal', pack: 'free', description: 'Light, hopeful, and growing.', palette: seasonalPalettes.spring },
-  { id: 'easter', name: 'Easter', collection: 'Seasonal', pack: 'free', description: 'A soft little celebration.', palette: seasonalPalettes.easter },
   { id: 'summer', name: 'Summer', collection: 'Seasonal', pack: 'free', description: 'Fresh air and open windows.', palette: seasonalPalettes.summer },
   { id: 'fall', name: 'Autumn', collection: 'Seasonal', pack: 'free', description: 'Warm, grounded, and golden.', palette: seasonalPalettes.fall },
   { id: 'winter', name: 'Winter', collection: 'Seasonal', pack: 'free', description: 'Quiet skies and clear mornings.', palette: seasonalPalettes.winter },
   { id: 'christmas', name: 'Christmas', collection: 'Seasonal', pack: 'free', description: 'A gentle festive glow.', palette: seasonalPalettes.christmas },
-  { id: 'classic', name: 'Classic', collection: 'Everyday', pack: 'free', description: 'The original Dilly Do palette.', palette: seasonalPalettes.spring },
-  { id: 'auto', name: 'Auto season', collection: 'Everyday', pack: 'free', description: 'Follow the atmosphere outside.', palette: seasonalPalettes.spring },
+  { id: 'easter', name: 'Easter', collection: 'Seasonal', pack: 'free', description: 'A soft little celebration.', palette: seasonalPalettes.easter },
   { id: 'ink', name: 'Ink & Stone', collection: 'Mature', pack: 'free', description: 'A calm, focused desk in blue-grey.', palette: maturePalettes.ink },
   { id: 'olive', name: 'Soft Olive', collection: 'Mature', pack: 'free', description: 'A grounded garden notebook.', palette: maturePalettes.olive },
-  { id: 'terracotta', name: 'Quiet Terracotta', collection: 'Mature', pack: 'free', description: 'Warm clay, linen, and slow afternoons.', palette: maturePalettes.terracotta },
   { id: 'coastal', name: 'Calm Coastal', collection: 'Mature', pack: 'free', description: 'A clear horizon and a little breathing room.', palette: maturePalettes.coastal },
   { id: 'plum', name: 'Dusty Plum', collection: 'Mature', pack: 'free', description: 'Soft studio light with a creative edge.', palette: maturePalettes.plum },
 ];
@@ -39,11 +36,26 @@ const proPalette = (id: string, name: string, collection: string, description: s
 });
 
 export const proThemes: ThemeCollection[] = [
-  proPalette('pro-cottage', 'Cottage', 'Aesthetic', 'A tiny cottage table covered in plans.', proPalettes['pro-cottage']),
-  proPalette('pro-bookstore', 'Bookstore', 'Aesthetic', 'Paper, ink, and a quiet corner.', proPalettes['pro-bookstore']),
-  proPalette('pro-cafe', 'Café', 'Aesthetic', 'A warm cup and a fresh page.', proPalettes['pro-cafe']),
-  proPalette('pro-rainy', 'Rainy Day', 'Special', 'A cosy window seat for slower plans.', proPalettes['pro-rainy']),
-  proPalette('pro-weekend', 'Weekend', 'Special', 'Bright enough for plans, soft enough for rest.', proPalettes['pro-weekend']),
+  proPalette('pro-sunrise', 'Sunrise Glow', 'Warm', 'Coral light with a soft peach horizon.', proPalettes['pro-sunrise']),
+  proPalette('pro-marigold', 'Marigold', 'Warm', 'A bright golden desk full of possibility.', proPalettes['pro-marigold']),
+  proPalette('pro-coral', 'Vibrant Coral', 'Vibrant', 'Confident coral with playful warmth.', proPalettes['pro-coral']),
+  proPalette('pro-peach', 'Juicy Peach', 'Warm', 'A fresh peach wash with sunny accents.', proPalettes['pro-peach']),
+  proPalette('pro-saffron', 'Saffron', 'Vibrant', 'Deep yellow warmth without the glare.', proPalettes['pro-saffron']),
+  proPalette('pro-paprika', 'Paprika', 'Vibrant', 'Spiced red-orange with a grounded finish.', proPalettes['pro-paprika']),
+  proPalette('pro-rose', 'Warm Rose', 'Warm', 'Rich rose pink softened for everyday plans.', proPalettes['pro-rose']),
+  proPalette('pro-berry', 'Berry Jam', 'Vibrant', 'Juicy berry tones with a gentle backdrop.', proPalettes['pro-berry']),
+  proPalette('pro-bright-terracotta', 'Bright Terracotta', 'Warm', 'Sun-baked clay turned up a little brighter.', proPalettes['pro-bright-terracotta']),
+  proPalette('pro-apricot', 'Apricot', 'Warm', 'Soft orange fruit tones with creamy space.', proPalettes['pro-apricot']),
+  proPalette('pro-pomegranate', 'Pomegranate', 'Vibrant', 'A bold red-pink with a clean pale canvas.', proPalettes['pro-pomegranate']),
+  proPalette('pro-sunset', 'Sunset', 'Vibrant', 'Orange, coral, and peach at the end of day.', proPalettes['pro-sunset']),
+  proPalette('pro-cinnamon', 'Cinnamon', 'Warm', 'A cosy brown-red with soft biscuit tones.', proPalettes['pro-cinnamon']),
+  proPalette('pro-honey', 'Honey', 'Warm', 'Golden warmth made calm enough for focus.', proPalettes['pro-honey']),
+  proPalette('pro-hibiscus', 'Hibiscus', 'Vibrant', 'Tropical pink with a lively warm edge.', proPalettes['pro-hibiscus']),
+  proPalette('pro-ember', 'Ember', 'Vibrant', 'A glowing red-orange for energetic days.', proPalettes['pro-ember']),
+  proPalette('pro-watermelon', 'Watermelon', 'Vibrant', 'Fresh red-pink with a summery softness.', proPalettes['pro-watermelon']),
+  proPalette('pro-warm-clay', 'Warm Clay', 'Warm', 'Natural clay and rose-brown studio tones.', proPalettes['pro-warm-clay']),
+  proPalette('pro-golden-hour', 'Golden Hour', 'Warm', 'Honeyed sunlight across a creamy page.', proPalettes['pro-golden-hour']),
+  proPalette('pro-cozy-plum', 'Cosy Plum', 'Warm', 'A warm purple-red for quiet creative time.', proPalettes['pro-cozy-plum']),
 ];
 
 export const proFeatures: ProFeature[] = [

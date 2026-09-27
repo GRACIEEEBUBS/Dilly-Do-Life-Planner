@@ -69,7 +69,11 @@ export default colors;
 export type SeasonName = 'classic' | 'spring' | 'summer' | 'fall' | 'winter' | 'christmas' | 'easter' | 'auto';
 export type SeasonalName = 'spring' | 'summer' | 'fall' | 'christmas';
 export type MatureThemeName = 'ink' | 'olive' | 'terracotta' | 'coastal' | 'plum';
-export type ProThemeName = 'pro-cottage' | 'pro-bookstore' | 'pro-cafe' | 'pro-rainy' | 'pro-weekend';
+export type ProThemeName =
+  | 'pro-sunrise' | 'pro-marigold' | 'pro-coral' | 'pro-peach' | 'pro-saffron'
+  | 'pro-paprika' | 'pro-rose' | 'pro-berry' | 'pro-bright-terracotta' | 'pro-apricot'
+  | 'pro-pomegranate' | 'pro-sunset' | 'pro-cinnamon' | 'pro-honey' | 'pro-hibiscus'
+  | 'pro-ember' | 'pro-watermelon' | 'pro-warm-clay' | 'pro-golden-hour' | 'pro-cozy-plum';
 export type ThemeName = SeasonName | MatureThemeName | ProThemeName | 'custom';
 export const seasonalPalettes = {
   spring: { background: '#fcfaf3', foreground: '#302b31', card: '#fffefa', cardForeground: '#302b31', primary: '#d98297', primaryForeground: '#ffffff', secondary: '#e8f1e3', secondaryForeground: '#52604c', muted: '#f3ece7', mutedForeground: '#8e7e7c', accent: '#f4d9e0', accentForeground: '#8f4b54', destructive: '#c6545f', destructiveForeground: '#ffffff', border: '#eaded8', input: '#eaded8' },
@@ -88,12 +92,46 @@ export const maturePalettes = {
   plum: { background: '#F8F5F8', foreground: '#382F3A', card: '#FFFCFF', cardForeground: '#382F3A', primary: '#80627E', primaryForeground: '#FFFFFF', secondary: '#EEE5EE', secondaryForeground: '#665368', muted: '#F1EBF1', mutedForeground: '#897C8A', accent: '#E7D9E1', accentForeground: '#704C61', destructive: '#B95362', destructiveForeground: '#FFFFFF', border: '#E3D8E4', input: '#E3D8E4' },
 } as const;
 
+const warmPalette = (background: string, primary: string, secondary: string, accent: string) => ({
+  background,
+  foreground: '#352724',
+  card: '#FFFDFC',
+  cardForeground: '#352724',
+  primary,
+  primaryForeground: readableForeground(primary),
+  secondary,
+  secondaryForeground: readableForeground(secondary),
+  muted: '#F5EAE5',
+  mutedForeground: '#816E68',
+  accent,
+  accentForeground: readableForeground(accent),
+  destructive: '#B94F59',
+  destructiveForeground: '#FFFFFF',
+  border: '#E9D7CF',
+  input: '#E9D7CF',
+});
+
 export const proPalettes = {
-  'pro-cottage': { background: '#FAF6EE', foreground: '#392F29', card: '#FFFDF8', cardForeground: '#392F29', primary: '#9A765E', primaryForeground: '#FFFFFF', secondary: '#E9E4D5', secondaryForeground: '#625647', muted: '#F1ECE3', mutedForeground: '#88796F', accent: '#EED9C7', accentForeground: '#77513F', destructive: '#B95358', destructiveForeground: '#FFFFFF', border: '#E7DDD0', input: '#E7DDD0' },
-  'pro-bookstore': { background: '#F6F1E9', foreground: '#332B27', card: '#FFFCF7', cardForeground: '#332B27', primary: '#725A4A', primaryForeground: '#FFFFFF', secondary: '#E7DED1', secondaryForeground: '#59483D', muted: '#EEE7DE', mutedForeground: '#80746C', accent: '#DCCABB', accentForeground: '#654535', destructive: '#B95358', destructiveForeground: '#FFFFFF', border: '#DFD4C7', input: '#DFD4C7' },
-  'pro-cafe': { background: '#FBF4ED', foreground: '#392D28', card: '#FFFDF9', cardForeground: '#392D28', primary: '#A66B51', primaryForeground: '#FFFFFF', secondary: '#F0DFD1', secondaryForeground: '#6D4F40', muted: '#F4E8DE', mutedForeground: '#8A766B', accent: '#E9C9B4', accentForeground: '#754632', destructive: '#B95358', destructiveForeground: '#FFFFFF', border: '#E8D8CC', input: '#E8D8CC' },
-  'pro-rainy': { background: '#EFF4F6', foreground: '#26363D', card: '#FBFDFE', cardForeground: '#26363D', primary: '#657D89', primaryForeground: '#FFFFFF', secondary: '#DDE8EC', secondaryForeground: '#495E67', muted: '#E6EEF1', mutedForeground: '#74868E', accent: '#CDDDE3', accentForeground: '#405B66', destructive: '#B95358', destructiveForeground: '#FFFFFF', border: '#D4E1E6', input: '#D4E1E6' },
-  'pro-weekend': { background: '#F8F6EF', foreground: '#342F28', card: '#FFFDF8', cardForeground: '#342F28', primary: '#8A7860', primaryForeground: '#FFFFFF', secondary: '#E8E2D5', secondaryForeground: '#5F5546', muted: '#EFEBE2', mutedForeground: '#827A6D', accent: '#DED4C0', accentForeground: '#69563D', destructive: '#B95358', destructiveForeground: '#FFFFFF', border: '#E1DBCF', input: '#E1DBCF' },
+  'pro-sunrise': warmPalette('#FFF7F0', '#E76F51', '#F8C9A8', '#F4A261'),
+  'pro-marigold': warmPalette('#FFF9E8', '#D88700', '#F7D889', '#E9A820'),
+  'pro-coral': warmPalette('#FFF3F0', '#E85D75', '#F7B5A7', '#F28C78'),
+  'pro-peach': warmPalette('#FFF7F2', '#D97855', '#F7CCB6', '#F2A97F'),
+  'pro-saffron': warmPalette('#FFF8E5', '#C77A00', '#F5D27D', '#EAAE2F'),
+  'pro-paprika': warmPalette('#FFF4EF', '#C94C35', '#EFB09E', '#DF765A'),
+  'pro-rose': warmPalette('#FFF4F6', '#C8526F', '#F0B5C2', '#DC7892'),
+  'pro-berry': warmPalette('#FFF3F5', '#A93E62', '#E8A7B9', '#C85B7B'),
+  'pro-bright-terracotta': warmPalette('#FFF5EE', '#C76143', '#EEB89E', '#DE8060'),
+  'pro-apricot': warmPalette('#FFF8F0', '#D77A3F', '#F4CAA7', '#EFA36D'),
+  'pro-pomegranate': warmPalette('#FFF1F1', '#B9364D', '#E9A3AB', '#D45E6B'),
+  'pro-sunset': warmPalette('#FFF4EC', '#D95D39', '#F2B196', '#ED8A5B'),
+  'pro-cinnamon': warmPalette('#FFF6EF', '#A85B3D', '#E4B9A3', '#C77D5D'),
+  'pro-honey': warmPalette('#FFFAEA', '#B97900', '#F2D991', '#D9A72E'),
+  'pro-hibiscus': warmPalette('#FFF2F5', '#C13D68', '#EAA9BC', '#D96186'),
+  'pro-ember': warmPalette('#FFF2EC', '#B9472E', '#E6A18B', '#D26745'),
+  'pro-watermelon': warmPalette('#FFF3F2', '#E04D5F', '#F5B1A7', '#EA7B78'),
+  'pro-warm-clay': warmPalette('#FFF6F0', '#A9674D', '#E7C0AD', '#C58468'),
+  'pro-golden-hour': warmPalette('#FFF8E9', '#C78412', '#F3D59A', '#E3A948'),
+  'pro-cozy-plum': warmPalette('#FFF3F6', '#88455F', '#DDB2C0', '#AD647E'),
 } as const;
 
 export const seasonLabels: Record<SeasonName, string> = {

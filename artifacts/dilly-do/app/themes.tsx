@@ -6,38 +6,37 @@ import { Card, Header, Pill, Screen } from '@/components/ui';
 import { useDillyDo } from '@/context/DillyDoContext';
 import { freeThemes, packLabel, proThemes, ThemeCollection } from '@/data/proPack';
 import { useColors } from '@/hooks/useColors';
+import { useSubscription } from '@/lib/revenuecat';
 
-const filters = ['All', 'Seasonal', 'Everyday', 'Mature', 'Aesthetic', 'Special'];
+const filters = ['All', 'Free', 'Warm', 'Vibrant'];
 
 export default function Themes() {
   const colors = useColors();
   const router = useRouter();
-  const { theme, setTheme, proUnlocked } = useDillyDo();
+  const { theme, setTheme } = useDillyDo();
+  const { isPro, isLoading } = useSubscription();
   const [filter, setFilter] = useState('All');
-  const allThemes = useMemo(() => [...freeThemes, ...proThemes].filter(item => filter === 'All' || item.collection === filter), [filter]);
+  const allThemes = useMemo(() => [...freeThemes, ...proThemes].filter(item => filter === 'All' || (filter === 'Free' ? item.pack === 'free' : item.collection === filter)), [filter]);
 
   return <Screen>
     <Stack.Screen options={{ headerShown: false }} />
-    <Header eyebrow="APPEARANCE" title="Themes" action="Back" onAction={() => router.replace('/(tabs)/profile' as never)} />
+    <Header eyebrow="MAKE IT YOURS" title="Design your space" action="Back" onAction={() => router.replace('/(tabs)/profile' as never)} />
     <Card style={{ backgroundColor: colors.secondary, borderColor: colors.secondary }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={[local.heroIcon, { backgroundColor: colors.card }]}><Ionicons name="color-palette-outline" size={25} color={colors.primary} /></View><View style={{ flex: 1, marginLeft: 12 }}><Text style={[local.heroTitle, { color: colors.foreground }]}>One home for every look</Text><Text style={{ color: colors.mutedForeground, lineHeight: 19, marginTop: 4 }}>Free themes stay yours. Pro adds a larger lookbook without changing the planner you already have.</Text></View></View>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={[local.heroIcon, { backgroundColor: colors.card }]}><Ionicons name="color-palette-outline" size={25} color={colors.primary} /></View><View style={{ flex: 1, marginLeft: 12 }}><Text style={[local.heroTitle, { color: colors.foreground }]}>Colour your planning space</Text><Text style={{ color: colors.mutedForeground, lineHeight: 19, marginTop: 4 }}>10 combinations are free. Pro adds 20 more warm, vibrant looks after payment is confirmed.</Text></View></View>
     </Card>
     <View style={local.filters}>{filters.map(item => <Pressable accessibilityRole="button" accessibilityState={{ selected: filter === item }} key={item} onPress={() => setFilter(item)} style={[local.filter, { backgroundColor: filter === item ? colors.primary : colors.secondary }]}><Text style={{ color: filter === item ? colors.primaryForeground : colors.secondaryForeground, fontWeight: '800', fontSize: 12 }}>{item}</Text></Pressable>)}</View>
     <View style={local.sectionRow}><Text style={[local.heading, { color: colors.foreground }]}>{filter === 'All' ? 'All themes' : filter}</Text><Pill>{allThemes.length}</Pill></View>
-    <View style={local.grid}>{allThemes.map(item => <ThemeCard key={item.id} item={item} selected={theme === item.id} unlocked={proUnlocked} onPress={() => {
-      if (item.pack === 'free' || proUnlocked) setTheme(item.id);
+    <View style={local.grid}>{allThemes.map(item => <ThemeCard key={item.id} item={item} selected={theme === item.id} unlocked={isPro} checking={isLoading} onPress={() => {
+      if (item.pack === 'free' || isPro) setTheme(item.id);
       else router.push('/pro-pack' as never);
     }} />)}</View>
-    <Card onPress={() => router.push('/(tabs)/profile' as never)}>
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}><Ionicons name="options-outline" size={23} color={colors.primary} /><View style={{ flex: 1, marginLeft: 11 }}><Text style={{ color: colors.foreground, fontWeight: '900' }}>Build your own free combination</Text><Text style={{ color: colors.mutedForeground, marginTop: 4 }}>The custom palette builder remains in More under Your profile.</Text></View><Ionicons name="chevron-forward" size={19} color={colors.mutedForeground} /></View>
-    </Card>
   </Screen>;
 }
 
-function ThemeCard({ item, selected, unlocked, onPress }: { item: ThemeCollection; selected: boolean; unlocked: boolean; onPress: () => void }) {
+function ThemeCard({ item, selected, unlocked, checking, onPress }: { item: ThemeCollection; selected: boolean; unlocked: boolean; checking: boolean; onPress: () => void }) {
   const colors = useColors();
   const locked = item.pack === 'pro' && !unlocked;
-  return <Pressable accessibilityRole="button" accessibilityLabel={`${item.name} theme, ${packLabel(item.pack)}${locked ? ', locked' : ''}`} accessibilityState={{ selected }} onPress={onPress} style={[local.themeCard, { backgroundColor: colors.card, borderColor: selected ? colors.primary : colors.border }]}>
+  return <Pressable disabled={checking && item.pack === 'pro'} accessibilityRole="button" accessibilityLabel={`${item.name} colour combination, ${packLabel(item.pack)}${locked ? ', locked until payment is confirmed' : ''}`} accessibilityState={{ selected, disabled: checking && item.pack === 'pro' }} onPress={onPress} style={[local.themeCard, { backgroundColor: colors.card, borderColor: selected ? colors.primary : colors.border, opacity: checking && item.pack === 'pro' ? .65 : 1 }]}>
     <View style={[local.preview, { backgroundColor: item.palette.background }]}><View style={[local.swatch, { backgroundColor: item.palette.primary }]} /><View style={[local.swatch, { backgroundColor: item.palette.secondary }]} /><View style={[local.swatch, { backgroundColor: item.palette.background, borderColor: item.palette.primary }]} /></View>
     <View style={local.nameRow}><Text style={{ color: colors.foreground, fontWeight: '900', flex: 1 }}>{item.name}</Text>{locked ? <Ionicons name="lock-closed-outline" size={15} color={colors.mutedForeground} /> : selected ? <Ionicons name="checkmark-circle" size={17} color={colors.primary} /> : null}</View>
     <Text style={{ color: item.pack === 'pro' ? colors.primary : colors.mutedForeground, fontSize: 11, fontWeight: '900', marginTop: 4 }}>{packLabel(item.pack)} · {item.collection}</Text>
