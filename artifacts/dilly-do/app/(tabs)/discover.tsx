@@ -20,7 +20,6 @@ type FinderQuestion = { key: string; title: string; detail: string; options: Fin
 type Filters = { category: string; time: string; difficulty: string; place: string; mood: string };
 
 const emptyFilters: Filters = { category: 'All', time: 'Any', difficulty: 'Any', place: 'Either', mood: 'Any' };
-const categoryOptions = ['All', 'Creative', 'Active', 'Learning', 'Music', 'Food', 'Nature & Outdoors', 'Social', 'Relaxing'];
 const timeOptions = ['Any', '5–10 min', '15–30 min', '30–60 min', '1+ hour'];
 const difficultyOptions = ['Any', 'Beginner', 'Intermediate', 'Advanced'];
 const placeOptions = ['Either', 'Indoor', 'Outdoor'];
@@ -112,6 +111,21 @@ function matchesFilters(item: Hobby | Activity, filters: Filters) {
     && (filters.mood === 'Any' || tags.includes(mood) || searchableText(item).includes(mood));
 }
 
+function optionsFor(items: Array<Hobby | Activity>) {
+  return {
+    category: ['All', ...Array.from(new Set(items.map(categoryFor))).sort()],
+    time: timeOptions.filter(option => option === 'Any' || items.some(item => timeBucket(item.time) === option)),
+    difficulty: difficultyOptions.filter(option => option === 'Any' || items.some(item => normalizedDifficulty(item.difficulty) === option)),
+    place: placeOptions.filter(option => option === 'Either' || items.some(item => item.indoor === (option === 'Indoor'))),
+    mood: moodOptions.filter(option => option === 'Any' || items.some(item => matchesFilters(item, { ...emptyFilters, mood: option }))),
+  };
+}
+
+function searchRank(item: Hobby | Activity, needle: string) {
+  const name = item.name.toLowerCase();
+  return name === needle ? 0 : name.startsWith(needle) ? 1 : name.includes(needle) ? 2 : 3;
+}
+
 type RecommendationProfile = {
   selectedReferences: Set<string>;
   categories: Set<string>;
@@ -176,7 +190,7 @@ function DiscoverContent({ getToken, isSignedIn }: { getToken: () => Promise<str
   const currentSeason: SeasonalTag = seasonalContext.season === 'autumn' ? 'fall' : seasonalContext.season === 'winter' ? 'christmas' : seasonalContext.season;
   const currentSeasonLabel = seasonalContext.label;
   const { hobbies, activities, projects, chosenActivityIds, recommendationAnswers, updateRecommendationAnswers, addGeneratedIdeas, savedHobbies, saveHobby, addTask, updateProject, today } = useDillyDo();
-  const [query, setQuery] = useState('');
+  const [queries, setQueries] = useState<Record<Mode, string>>({ hobbies: '', activities: '' });
   const [mode, setMode] = useState<Mode>('hobbies');
   const [selectedHobby, setSelectedHobby] = useState<string | null>(null);
   const [selectedActivity, setSelectedActivity] = useState<string | null>(null);
@@ -184,34 +198,68 @@ function DiscoverContent({ getToken, isSignedIn }: { getToken: () => Promise<str
   const [finderStep, setFinderStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, FinderOption>>({});
   const [finderResults, setFinderResults] = useState<string[] | null>(null);
-  const [filters, setFilters] = useState<Filters>(emptyFilters);
+  const [modeFilters, setModeFilters] = useState<Record<Mode, Filters>>({
+    hobbies: { ...emptyFilters },
+    activities: { ...emptyFilters },
+  });
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [seasonalOpen, setSeasonalOpen] = useState(false);
   const [projectLinkTarget, setProjectLinkTarget] = useState<ProjectLinkTarget | null>(null);
+  const query = queries[mode];
+  const searchTerm = query.trim().toLowerCase();
+  const filters = modeFilters[mode];
+  const hasActiveFilters = Object.values(filters).some(value => !['All', 'Any', 'Either'].includes(value));
+  const setFilter = (key: keyof Filters, value: string) => {
+    setModeFilters(current => ({ ...current, [mode]: { ...current[mode], [key]: value } }));
+    setShowAll(false);
+  };
+  const clearFilters = () => {
+    setModeFilters(current => ({ ...current, [mode]: { ...emptyFilters } }));
+    setShowAll(false);
+  };
 
   const availableHobbies = useMemo(() => hobbies.filter(hobby => isIdeaAvailable(hobby, currentDate)), [hobbies, currentDate]);
   const availableActivities = useMemo(() => activities.filter(activity => isIdeaAvailable(activity, currentDate)), [activities, currentDate]);
   const generalHobbies = useMemo(() => availableHobbies.filter(hobby => !isSeasonalIdea(hobby)), [availableHobbies]);
   const generalActivities = useMemo(() => availableActivities.filter(activity => !isSeasonalIdea(activity)), [availableActivities]);
   const recommendationProfile = useMemo(() => buildRecommendationProfile(chosenActivityIds, generalHobbies, generalActivities, recommendationAnswers), [chosenActivityIds, generalHobbies, generalActivities, recommendationAnswers]);
-  const searchHobbies = useMemo(() => generalHobbies.filter(hobby => searchableText(hobby).includes(query.toLowerCase()) && matchesFilters(hobby, filters)), [generalHobbies, query, filters]);
-  const searchActivities = useMemo(() => generalActivities.filter(activity => searchableText(activity).includes(query.toLowerCase()) && matchesFilters(activity, filters)), [generalActivities, query, filters]);
-  const prioritizedHobbies = useMemo(() => prioritizeRecommendations(searchHobbies, 'hobbies', recommendationProfile, currentSeason), [searchHobbies, recommendationProfile, currentSeason]);
-  const prioritizedActivities = useMemo(() => prioritizeRecommendations(searchActivities, 'activities', recommendationProfile, currentSeason), [searchActivities, recommendationProfile, currentSeason]);
+  const filterOptions = useMemo(() => optionsFor(mode === 'hobbies' ? hobbies : activities), [mode, hobbies, activities]);
+  const searchHobbies = useMemo(() => (searchTerm || hasActiveFilters ? hobbies : generalHobbies)
+    .filter(hobby => (!searchTerm || searchableText(hobby).includes(searchTerm)) && matchesFilters(hobby, filters))
+    .sort((a, b) => searchTerm ? searchRank(a, searchTerm) - searchRank(b, searchTerm) : 0),
+    [hobbies, generalHobbies, searchTerm, hasActiveFilters, filters]);
+  const searchActivities = useMemo(() => (searchTerm || hasActiveFilters ? activities : generalActivities)
+    .filter(activity => (!searchTerm || searchableText(activity).includes(searchTerm)) && matchesFilters(activity, filters))
+    .sort((a, b) => searchTerm ? searchRank(a, searchTerm) - searchRank(b, searchTerm) : 0),
+    [activities, generalActivities, searchTerm, hasActiveFilters, filters]);
+  const prioritizedHobbies = useMemo(() => searchTerm ? searchHobbies : prioritizeRecommendations(searchHobbies, 'hobbies', recommendationProfile, currentSeason), [searchTerm, searchHobbies, recommendationProfile, currentSeason]);
+  const prioritizedActivities = useMemo(() => searchTerm ? searchActivities : prioritizeRecommendations(searchActivities, 'activities', recommendationProfile, currentSeason), [searchTerm, searchActivities, recommendationProfile, currentSeason]);
   const finderMatches = useMemo(() => finderResults
     ? finderResults.map(id => searchHobbies.find(hobby => hobby.id === id)).filter((hobby): hobby is Hobby => Boolean(hobby))
     : [], [finderResults, searchHobbies]);
-  const recommended = finderResults ? finderMatches : prioritizedHobbies;
-  const visibleHobbies = recommended.slice(0, showAll ? recommended.length : 24);
-  const visibleActivities = prioritizedActivities.slice(0, showAll ? prioritizedActivities.length : 24);
+  const showFinderResults = Boolean(finderResults && !searchTerm && !hasActiveFilters);
+  const recommended = showFinderResults ? finderMatches : prioritizedHobbies;
+  const visibleHobbies = recommended.slice(0, showAll || searchTerm ? recommended.length : 24);
+  const visibleActivities = prioritizedActivities.slice(0, showAll || searchTerm ? prioritizedActivities.length : 24);
   const groupedHobbies = useMemo(() => groupByDaySection(visibleHobbies), [visibleHobbies]);
   const groupedActivities = useMemo(() => groupByDaySection(visibleActivities), [visibleActivities]);
-  const hasActiveFilters = Object.values(filters).some(value => !['All', 'Any', 'Either'].includes(value));
-  const showingPersonalizedRecommendations = chosenActivityIds.length > 0 && !finderResults && !query.trim() && !hasActiveFilters;
+  const showingPersonalizedRecommendations = chosenActivityIds.length > 0 && !showFinderResults && !searchTerm && !hasActiveFilters;
   const seasonalHobbies = availableHobbies.filter(hobby => isIdeaForSeason(hobby, seasonalContext.season));
   const seasonalActivities = availableActivities.filter(activity => isIdeaForSeason(activity, seasonalContext.season));
   const unavailableSavedHobbies = hobbies.filter(hobby => savedHobbies.includes(hobby.id) && !isIdeaAvailable(hobby, currentDate));
+  const unfilteredSearchMatches = searchTerm
+    ? (mode === 'hobbies' ? hobbies : activities).filter(item => searchableText(item).includes(searchTerm)).length
+    : 0;
+  const otherMode = mode === 'hobbies' ? 'activities' : 'hobbies';
+  const otherModeSearchMatches = searchTerm
+    ? (mode === 'hobbies' ? activities : hobbies).filter(item => searchableText(item).includes(searchTerm)).length
+    : 0;
+  const switchMode = (nextMode: Mode, carrySearch = false) => {
+    if (carrySearch && searchTerm) setQueries(current => ({ ...current, [nextMode]: query }));
+    setMode(nextMode);
+    setShowAll(false);
+  };
   const chosen = hobbies.find(hobby => hobby.id === selectedHobby);
   const chosenActivity = activities.find(activity => activity.id === selectedActivity);
   const question = finderQuestions[finderStep];
@@ -300,21 +348,31 @@ function DiscoverContent({ getToken, isSignedIn }: { getToken: () => Promise<str
   return (<>
     <Screen>
       <Header eyebrow="DISCOVER" title="Find your next little thing." />
-      <Field value={query} onChangeText={setQuery} placeholder="Search hobbies and activities" />
+      <Text style={{ color: colors.foreground, fontWeight: '800', marginBottom: 7 }}>Search {mode}</Text>
+      <Field value={query} onChangeText={value => setQueries(current => ({ ...current, [mode]: value }))} placeholder={`Find a ${mode === 'hobbies' ? 'hobby' : 'activity'} by name or keyword`} />
+      {query ? <BubbleButton onPress={() => setQueries(current => ({ ...current, [mode]: '' }))} style={{ alignSelf: 'flex-end', marginBottom: 7 }}><Text style={{ color: colors.primary, fontWeight: '800' }}>Clear search</Text></BubbleButton> : null}
       <View style={[local.segment, { backgroundColor: colors.secondary }]}>
-         {(['hobbies', 'activities'] as Mode[]).map(item => <BubbleButton key={item} onPress={() => { setMode(item); setShowAll(false); }} style={[local.segmentButton, mode === item && { backgroundColor: colors.card }]}><Text style={{ color: mode === item ? colors.foreground : colors.secondaryForeground, fontWeight: '800' }}>{item[0].toUpperCase() + item.slice(1)}</Text></BubbleButton>)}
+          {(['hobbies', 'activities'] as Mode[]).map(item => <BubbleButton key={item} accessibilityState={{ selected: mode === item }} onPress={() => switchMode(item)} style={[local.segmentButton, mode === item && { backgroundColor: colors.card }]}><Text style={{ color: mode === item ? colors.foreground : colors.secondaryForeground, fontWeight: '800' }}>{item[0].toUpperCase() + item.slice(1)}</Text></BubbleButton>)}
       </View>
        <BubbleButton onPress={() => setFiltersOpen(open => !open)} style={[local.filterToggle, { backgroundColor: colors.card, borderColor: colors.border }]}><Ionicons name="options-outline" size={18} color={colors.primary} /><Text style={{ color: colors.foreground, fontWeight: '800', marginLeft: 8 }}>{filtersOpen ? 'Hide filters' : 'Filter ideas'}</Text><Text style={{ color: colors.mutedForeground, marginLeft: 'auto', fontSize: 12 }}>{Object.values(filters).filter(value => !['All', 'Any', 'Either'].includes(value)).length || 'All'}</Text></BubbleButton>
        {filtersOpen && <View style={[local.filterPanel, { backgroundColor: colors.card, borderColor: colors.border }]}>
-         <FilterGroup label="Category" options={categoryOptions} value={filters.category} onChange={category => { setFilters(current => ({ ...current, category })); setShowAll(false); }} />
-         <FilterGroup label="Time" options={timeOptions} value={filters.time} onChange={time => { setFilters(current => ({ ...current, time })); setShowAll(false); }} />
-         <FilterGroup label="Difficulty" options={difficultyOptions} value={filters.difficulty} onChange={difficulty => { setFilters(current => ({ ...current, difficulty })); setShowAll(false); }} />
-         <FilterGroup label="Place" options={placeOptions} value={filters.place} onChange={place => { setFilters(current => ({ ...current, place })); setShowAll(false); }} />
-         <FilterGroup label="Mood" options={moodOptions} value={filters.mood} onChange={mood => { setFilters(current => ({ ...current, mood })); setShowAll(false); }} />
-         <BubbleButton onPress={() => { setFilters(emptyFilters); setShowAll(false); }} style={local.clearFilters}><Text style={{ color: colors.primary, fontWeight: '800' }}>Clear filters</Text></BubbleButton>
+          <Text style={{ color: colors.foreground, fontWeight: '800', marginBottom: 13 }}>Choose from {mode} in the catalog</Text>
+          <FilterGroup label="Category" options={filterOptions.category} value={filters.category} onChange={category => setFilter('category', category)} />
+          <FilterGroup label="Time" options={filterOptions.time} value={filters.time} onChange={time => setFilter('time', time)} />
+          <FilterGroup label="Difficulty" options={filterOptions.difficulty} value={filters.difficulty} onChange={difficulty => setFilter('difficulty', difficulty)} />
+          <FilterGroup label="Place" options={filterOptions.place} value={filters.place} onChange={place => setFilter('place', place)} />
+          <FilterGroup label="Mood" options={filterOptions.mood} value={filters.mood} onChange={mood => setFilter('mood', mood)} />
+          <BubbleButton onPress={clearFilters} style={local.clearFilters}><Text style={{ color: colors.primary, fontWeight: '800' }}>Clear {mode} filters</Text></BubbleButton>
        </View>}
+        {searchTerm && otherModeSearchMatches > 0 && (mode === 'hobbies' ? recommended.length : prioritizedActivities.length) > 0
+          ? <BubbleButton onPress={() => switchMode(otherMode, true)} style={[local.filterToggle, { borderColor: colors.border, backgroundColor: colors.secondary }]}>
+              <Ionicons name="search-outline" size={18} color={colors.primary} />
+              <Text style={{ color: colors.foreground, fontWeight: '800', marginLeft: 8 }}>Also see {otherModeSearchMatches} matching {otherMode}</Text>
+              <Ionicons name="arrow-forward" size={17} color={colors.primary} style={{ marginLeft: 'auto' }} />
+            </BubbleButton>
+          : null}
 
-       {!query.trim() && !hasActiveFilters ? <View style={local.seasonalArea}>
+        {!searchTerm && !hasActiveFilters ? <View style={local.seasonalArea}>
          <Card style={{ backgroundColor: colors.secondary, borderColor: colors.secondary }}>
            <Text style={[local.seasonalEyebrow, { color: colors.primary }]}>WHAT’S IN SEASON</Text>
             <Text style={[local.seasonalTitle, { color: colors.foreground }]}>Seasonal collections</Text>
@@ -345,25 +403,25 @@ function DiscoverContent({ getToken, isSignedIn }: { getToken: () => Promise<str
        </View> : null}
 
       {mode === 'hobbies' ? <>
-        <Card style={{ backgroundColor: colors.accent, borderColor: colors.accent }}>
+        {!searchTerm && !hasActiveFilters ? <Card style={{ backgroundColor: colors.accent, borderColor: colors.accent }}>
           <View style={styles.row}><Ionicons name="sparkles" size={25} color={colors.primary} /><View style={{ marginLeft: 12, flex: 1 }}><Text style={{ color: colors.foreground, fontSize: 17, fontWeight: '900' }}>Hobby Finder</Text><Text style={{ color: colors.mutedForeground, marginTop: 4 }}>Twelve tiny questions, then a short list matched to your energy, time, space, and interests.</Text></View></View>
            <BubbleButton onPress={beginFinder} style={[local.cta, { backgroundColor: colors.card }]}><Text style={{ color: colors.foreground, fontWeight: '800' }}>{Object.keys(recommendationAnswers).length ? 'Update my recommendation quiz' : 'Find my hobbies'}</Text><Ionicons name="arrow-forward" size={18} color={colors.primary} /></BubbleButton>
            {finderResults && <BubbleButton onPress={() => setFinderResults(null)} style={{ marginTop: 12 }}><Text style={{ color: colors.accentForeground, fontWeight: '700' }}>Clear quiz results</Text></BubbleButton>}
-        </Card>
-          <Text style={[local.heading, { color: colors.foreground }]}>{finderResults ? 'Your matches' : showingPersonalizedRecommendations ? 'Picked for you' : 'Hobbies'} · {recommended.length}</Text>
-            {!finderResults && <Text style={{ color: colors.mutedForeground, marginTop: -5, marginBottom: 12 }}>Everyday ideas stay here. Use the seasonal buttons above for {currentSeasonLabel.toLowerCase()} hobbies.</Text>}
+        </Card> : null}
+          <Text style={[local.heading, { color: colors.foreground }]}>{searchTerm ? 'Hobby search results' : showFinderResults ? 'Your matches' : showingPersonalizedRecommendations ? 'Picked for you' : 'Hobbies'} · {recommended.length}</Text>
+             {!searchTerm && !hasActiveFilters && !showFinderResults && <Text style={{ color: colors.mutedForeground, marginTop: -5, marginBottom: 12 }}>Everyday ideas stay here. Use the seasonal buttons above for {currentSeasonLabel.toLowerCase()} hobbies.</Text>}
          {showingPersonalizedRecommendations && <Text style={{ color: colors.mutedForeground, marginTop: -5, marginBottom: 12 }}>Based on your activity choices. Search or filter to explore beyond them.</Text>}
-           {recommended.length === 0 ? <Card><Text style={{ color: colors.mutedForeground }}>No matches yet. Try a broader search, clear a filter, or take the Hobby Finder quiz.</Text></Card> : daySections.map(section => groupedHobbies[section.key].length ? <View key={section.key} style={local.daySection}><View style={local.daySectionHeading}><View style={[local.daySectionIcon, { backgroundColor: colors.secondary }]}><Ionicons name={sectionIcons[section.key]} size={20} color={colors.primary} /></View><View style={{ flex: 1 }}><Text style={[local.daySectionTitle, { color: colors.foreground }]}>{section.title} · {groupedHobbies[section.key].length}</Text><Text style={{ color: colors.mutedForeground, fontSize: 12, lineHeight: 17, marginTop: 2 }}>{section.subtitle}</Text></View></View><View style={local.hobbyGrid}>{groupedHobbies[section.key].map(hobby => <HobbyCard key={hobby.id} hobby={hobby} colors={colors} saved={savedHobbies.includes(hobby.id)} onSave={() => saveHobby(hobby.id)} onOpen={() => setSelectedHobby(hobby.id)} />)}</View></View> : null)}
-         {!finderResults && recommended.length > 24 && !showAll ? <BubbleButton onPress={() => setShowAll(true)} style={[local.showAll, { borderColor: colors.primary }]}><Text style={{ color: colors.primary, fontWeight: '900' }}>Show all {recommended.length} hobbies</Text></BubbleButton> : null}
+            {recommended.length === 0 ? <Card><Text style={{ color: colors.mutedForeground }}>{searchTerm ? `No hobbies match “${query.trim()}”${hasActiveFilters ? ' with these filters' : ''}.` : 'No matches yet. Try a broader search, clear a filter, or take the Hobby Finder quiz.'}</Text>{searchTerm && hasActiveFilters && unfilteredSearchMatches > 0 ? <BubbleButton onPress={clearFilters} style={{ marginTop: 10 }}><Text style={{ color: colors.primary, fontWeight: '800' }}>Clear filters to see {unfilteredSearchMatches} {unfilteredSearchMatches === 1 ? 'hobby' : 'hobbies'}</Text></BubbleButton> : null}{searchTerm && otherModeSearchMatches > 0 ? <BubbleButton onPress={() => switchMode(otherMode, true)} style={{ marginTop: 10 }}><Text style={{ color: colors.primary, fontWeight: '800' }}>See {otherModeSearchMatches} matching {otherMode}</Text></BubbleButton> : null}</Card> : searchTerm ? <View style={local.hobbyGrid}>{visibleHobbies.map(hobby => <HobbyCard key={hobby.id} hobby={hobby} colors={colors} saved={savedHobbies.includes(hobby.id)} onSave={() => saveHobby(hobby.id)} onOpen={() => setSelectedHobby(hobby.id)} />)}</View> : daySections.map(section => groupedHobbies[section.key].length ? <View key={section.key} style={local.daySection}><View style={local.daySectionHeading}><View style={[local.daySectionIcon, { backgroundColor: colors.secondary }]}><Ionicons name={sectionIcons[section.key]} size={20} color={colors.primary} /></View><View style={{ flex: 1 }}><Text style={[local.daySectionTitle, { color: colors.foreground }]}>{section.title} · {groupedHobbies[section.key].length}</Text><Text style={{ color: colors.mutedForeground, fontSize: 12, lineHeight: 17, marginTop: 2 }}>{section.subtitle}</Text></View></View><View style={local.hobbyGrid}>{groupedHobbies[section.key].map(hobby => <HobbyCard key={hobby.id} hobby={hobby} colors={colors} saved={savedHobbies.includes(hobby.id)} onSave={() => saveHobby(hobby.id)} onOpen={() => setSelectedHobby(hobby.id)} />)}</View></View> : null)}
+          {!showFinderResults && !searchTerm && recommended.length > 24 && !showAll ? <BubbleButton onPress={() => setShowAll(true)} style={[local.showAll, { borderColor: colors.primary }]}><Text style={{ color: colors.primary, fontWeight: '900' }}>Show all {recommended.length} hobbies</Text></BubbleButton> : null}
       </> : <>
-          <Text style={[local.heading, { color: colors.foreground }]}>{showingPersonalizedRecommendations ? 'Activities picked for you' : 'Activities'} · {prioritizedActivities.length}</Text>
-            <Text style={{ color: colors.mutedForeground, marginTop: -5, marginBottom: 12 }}>Everyday ideas stay here. Use the seasonal buttons above for {currentSeasonLabel.toLowerCase()} activities.</Text>
+          <Text style={[local.heading, { color: colors.foreground }]}>{searchTerm ? 'Activity search results' : showingPersonalizedRecommendations ? 'Activities picked for you' : 'Activities'} · {prioritizedActivities.length}</Text>
+             {!searchTerm && !hasActiveFilters && <Text style={{ color: colors.mutedForeground, marginTop: -5, marginBottom: 12 }}>Everyday ideas stay here. Use the seasonal buttons above for {currentSeasonLabel.toLowerCase()} activities.</Text>}
          {showingPersonalizedRecommendations && <Text style={{ color: colors.mutedForeground, marginTop: -5, marginBottom: 12 }}>Related to your activity choices. Search or filter to change the mix.</Text>}
-          {prioritizedActivities.length === 0 ? <Card><Text style={{ color: colors.mutedForeground }}>Nothing matched that search. Try “creative”, “outside”, or “friends”.</Text></Card> : daySections.map(section => groupedActivities[section.key].length ? <View key={section.key} style={local.daySection}><View style={local.daySectionHeading}><View style={[local.daySectionIcon, { backgroundColor: colors.secondary }]}><Ionicons name={sectionIcons[section.key]} size={20} color={colors.primary} /></View><View style={{ flex: 1 }}><Text style={[local.daySectionTitle, { color: colors.foreground }]}>{section.title} · {groupedActivities[section.key].length}</Text><Text style={{ color: colors.mutedForeground, fontSize: 12, lineHeight: 17, marginTop: 2 }}>{section.subtitle}</Text></View></View>{groupedActivities[section.key].map(activity => <ActivityCard key={activity.id} activity={activity} colors={colors} onOpen={() => setSelectedActivity(activity.id)} onStart={() => addTask({ title: activity.name, date: today, time: 'Anytime', category: activity.category, priority: 'low', completed: false, notes: activity.description, image: activity.image, doodle: activity.image ? undefined : activity.doodle, sourceType: 'catalog' })} />)}</View> : null)}
-         {prioritizedActivities.length > 24 && !showAll ? <BubbleButton onPress={() => setShowAll(true)} style={[local.showAll, { borderColor: colors.primary }]}><Text style={{ color: colors.primary, fontWeight: '900' }}>Show all {prioritizedActivities.length} activities</Text></BubbleButton> : null}
+          {prioritizedActivities.length === 0 ? <Card><Text style={{ color: colors.mutedForeground }}>{searchTerm ? `No activities match “${query.trim()}”${hasActiveFilters ? ' with these filters' : ''}.` : 'Nothing matched those filters. Try another category or clear the filters.'}</Text>{searchTerm && hasActiveFilters && unfilteredSearchMatches > 0 ? <BubbleButton onPress={clearFilters} style={{ marginTop: 10 }}><Text style={{ color: colors.primary, fontWeight: '800' }}>Clear filters to see {unfilteredSearchMatches} {unfilteredSearchMatches === 1 ? 'activity' : 'activities'}</Text></BubbleButton> : null}{searchTerm && otherModeSearchMatches > 0 ? <BubbleButton onPress={() => switchMode(otherMode, true)} style={{ marginTop: 10 }}><Text style={{ color: colors.primary, fontWeight: '800' }}>See {otherModeSearchMatches} matching {otherMode}</Text></BubbleButton> : null}</Card> : searchTerm ? visibleActivities.map(activity => <ActivityCard key={activity.id} activity={activity} colors={colors} onOpen={() => setSelectedActivity(activity.id)} onStart={() => addTask({ title: activity.name, date: today, time: 'Anytime', category: activity.category, priority: 'low', completed: false, notes: activity.description, image: activity.image, doodle: activity.image ? undefined : activity.doodle, sourceType: 'catalog' })} />) : daySections.map(section => groupedActivities[section.key].length ? <View key={section.key} style={local.daySection}><View style={local.daySectionHeading}><View style={[local.daySectionIcon, { backgroundColor: colors.secondary }]}><Ionicons name={sectionIcons[section.key]} size={20} color={colors.primary} /></View><View style={{ flex: 1 }}><Text style={[local.daySectionTitle, { color: colors.foreground }]}>{section.title} · {groupedActivities[section.key].length}</Text><Text style={{ color: colors.mutedForeground, fontSize: 12, lineHeight: 17, marginTop: 2 }}>{section.subtitle}</Text></View></View>{groupedActivities[section.key].map(activity => <ActivityCard key={activity.id} activity={activity} colors={colors} onOpen={() => setSelectedActivity(activity.id)} onStart={() => addTask({ title: activity.name, date: today, time: 'Anytime', category: activity.category, priority: 'low', completed: false, notes: activity.description, image: activity.image, doodle: activity.image ? undefined : activity.doodle, sourceType: 'catalog' })} />)}</View> : null)}
+         {!searchTerm && prioritizedActivities.length > 24 && !showAll ? <BubbleButton onPress={() => setShowAll(true)} style={[local.showAll, { borderColor: colors.primary }]}><Text style={{ color: colors.primary, fontWeight: '900' }}>Show all {prioritizedActivities.length} activities</Text></BubbleButton> : null}
         </>}
 
-       {mode === 'hobbies' && unavailableSavedHobbies.length ? <View style={local.savedSeasonalArea}>
+        {mode === 'hobbies' && !searchTerm && !hasActiveFilters && unavailableSavedHobbies.length ? <View style={local.savedSeasonalArea}>
          <Text style={[local.heading, { color: colors.foreground }]}>Saved Activities · {unavailableSavedHobbies.length}</Text>
          <Text style={{ color: colors.mutedForeground, marginTop: -5, marginBottom: 12 }}>These ideas are out of season, but they stay saved for later.</Text>
          <View style={local.hobbyGrid}>{unavailableSavedHobbies.map(hobby => <HobbyCard key={hobby.id} hobby={hobby} colors={colors} saved onSave={() => saveHobby(hobby.id)} onOpen={() => setSelectedHobby(hobby.id)} />)}</View>
