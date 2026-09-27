@@ -22,8 +22,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { DillyDoProvider } from '@/context/DillyDoContext';
 import { ActivityOnboarding } from '@/components/ActivityOnboarding';
 import { setBaseUrl } from '@workspace/api-client-react';
-import { SubscriptionProvider, useSubscription } from '@/lib/revenuecat';
-import { useDillyDo } from '@/context/DillyDoContext';
+import { SubscriptionProvider } from '@/lib/revenuecat';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
@@ -42,15 +41,6 @@ function RootLayoutNav() {
       <Stack.Screen name="pro-pack" options={{ headerShown: false, presentation: 'card' }} />
     </Stack>
   );
-}
-
-function EntitlementThemeGuard() {
-  const { isPro, isLoading } = useSubscription();
-  const { theme, setTheme } = useDillyDo();
-  useEffect(() => {
-    if (!isLoading && !isPro && theme.startsWith('pro-')) setTheme('spring');
-  }, [isLoading, isPro, theme, setTheme]);
-  return null;
 }
 
 export default function RootLayout() {
@@ -79,7 +69,6 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <SubscriptionProvider>
             <DillyDoProvider>
-              <EntitlementThemeGuard />
               <GestureHandlerRootView style={{ flex: 1 }}>
                 <KeyboardProvider>
                   <RootLayoutNav />

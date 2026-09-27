@@ -1,21 +1,32 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useRouter } from 'expo-router';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Card, Header, Pill, Screen } from '@/components/ui';
 import { useDillyDo } from '@/context/DillyDoContext';
 import { freeThemes, packLabel, proThemes, ThemeCollection } from '@/data/proPack';
 import { useColors } from '@/hooks/useColors';
 import { useSubscription } from '@/lib/revenuecat';
+import { customThemeSwatches, readableForeground, seasonalPalettes } from '@/constants/colors';
 
 const filters = ['All', 'Free', 'Warm', 'Vibrant'];
 
 export default function Themes() {
   const colors = useColors();
   const router = useRouter();
-  const { theme, setTheme } = useDillyDo();
-  const { isPro, isLoading } = useSubscription();
+  const { theme, setTheme, customPalette, setCustomPalette } = useDillyDo();
+  const { isPro, isLoading, verifyPro } = useSubscription();
   const [filter, setFilter] = useState('All');
+  const [background, setBackground] = useState(customPalette?.background ?? customThemeSwatches.backgrounds[0]);
+  const [primary, setPrimary] = useState(customPalette?.primary ?? customThemeSwatches.primaries[0]);
+  const [accent, setAccent] = useState(customPalette?.accent ?? customThemeSwatches.accents[0]);
+  useEffect(() => {
+    if (customPalette) {
+      setBackground(customPalette.background);
+      setPrimary(customPalette.primary);
+      setAccent(customPalette.accent);
+    }
+  }, [customPalette]);
   const allThemes = useMemo(() => [...freeThemes, ...proThemes].filter(item => filter === 'All' || (filter === 'Free' ? item.pack === 'free' : item.collection === filter)), [filter]);
 
   return <Screen>
@@ -26,11 +37,41 @@ export default function Themes() {
     </Card>
     <View style={local.filters}>{filters.map(item => <Pressable accessibilityRole="button" accessibilityState={{ selected: filter === item }} key={item} onPress={() => setFilter(item)} style={[local.filter, { backgroundColor: filter === item ? colors.primary : colors.secondary }]}><Text style={{ color: filter === item ? colors.primaryForeground : colors.secondaryForeground, fontWeight: '800', fontSize: 12 }}>{item}</Text></Pressable>)}</View>
     <View style={local.sectionRow}><Text style={[local.heading, { color: colors.foreground }]}>{filter === 'All' ? 'All themes' : filter}</Text><Pill>{allThemes.length}</Pill></View>
-    <View style={local.grid}>{allThemes.map(item => <ThemeCard key={item.id} item={item} selected={theme === item.id} unlocked={isPro} checking={isLoading} onPress={() => {
-      if (item.pack === 'free' || isPro) setTheme(item.id);
+    <View style={local.grid}>{allThemes.map(item => <ThemeCard key={item.id} item={item} selected={theme === item.id && (item.pack === 'free' || isPro)} unlocked={isPro} checking={isLoading} onPress={async () => {
+      if (item.pack === 'free') setTheme(item.id);
+      else if (await verifyPro()) setTheme(item.id);
       else router.push('/pro-pack' as never);
     }} />)}</View>
+    <Card>
+      <Text style={{ color: colors.foreground, fontWeight: '900', fontSize: 17 }}>Familiar free looks</Text>
+      <Text style={{ color: colors.mutedForeground, marginTop: 4, marginBottom: 10, lineHeight: 19 }}>Your earlier Classic, Auto season, and Quiet Terracotta options are still available.</Text>
+      <View style={local.filters}>
+        {([
+          ['classic', 'Classic'],
+          ['auto', 'Auto season'],
+          ['terracotta', 'Quiet Terracotta'],
+        ] as const).map(([id, label]) => <Pressable key={id} accessibilityRole="button" accessibilityState={{ selected: theme === id }} onPress={() => setTheme(id)} style={[local.filter, { backgroundColor: theme === id ? colors.primary : colors.secondary }]}><Text style={{ color: theme === id ? colors.primaryForeground : colors.secondaryForeground, fontWeight: '800' }}>{label}</Text></Pressable>)}
+      </View>
+    </Card>
+    <Card>
+      <Text style={{ color: colors.foreground, fontWeight: '900', fontSize: 17 }}>Build your own free combination</Text>
+      <Text style={{ color: colors.mutedForeground, lineHeight: 19, marginTop: 4, marginBottom: 12 }}>Choose a light background, a main colour, and a soft accent. Your saved combination stays available on this device.</Text>
+      <SwatchRow label="Background" values={customThemeSwatches.backgrounds} selected={background} onSelect={setBackground} />
+      <SwatchRow label="Main colour" values={customThemeSwatches.primaries} selected={primary} onSelect={setPrimary} />
+      <SwatchRow label="Soft accent" values={customThemeSwatches.accents} selected={accent} onSelect={setAccent} />
+      <Pressable onPress={() => setCustomPalette({ ...seasonalPalettes.spring, background, card: background, primary, primaryForeground: readableForeground(primary), secondary: accent, accent, border: accent, input: accent })} style={[local.customButton, { backgroundColor: primary }]}>
+        <Text style={{ color: readableForeground(primary), fontWeight: '900' }}>Use my combination</Text>
+      </Pressable>
+    </Card>
   </Screen>;
+}
+
+function SwatchRow({ label, values, selected, onSelect }: { label: string; values: readonly string[]; selected: string; onSelect: (value: string) => void }) {
+  const colors = useColors();
+  return <View style={{ marginBottom: 11 }}>
+    <Text style={{ color: colors.mutedForeground, fontSize: 12, fontWeight: '800' }}>{label}</Text>
+    <View style={local.swatchRow}>{values.map(value => <Pressable accessibilityLabel={`${label} ${value}`} key={value} onPress={() => onSelect(value)} style={[local.swatchChoice, { backgroundColor: value, borderColor: selected === value ? colors.foreground : colors.border }]}>{selected === value ? <Text style={{ color: colors.foreground, fontSize: 16, fontWeight: '900' }}>✓</Text> : null}</Pressable>)}</View>
+  </View>;
 }
 
 function ThemeCard({ item, selected, unlocked, checking, onPress }: { item: ThemeCollection; selected: boolean; unlocked: boolean; checking: boolean; onPress: () => void }) {
@@ -45,6 +86,9 @@ function ThemeCard({ item, selected, unlocked, checking, onPress }: { item: Them
 }
 
 const local = StyleSheet.create({
+  customButton: { minHeight: 47, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
+  swatchRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 9, marginTop: 7 },
+  swatchChoice: { width: 38, height: 38, borderRadius: 19, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   heroIcon: { width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   heroTitle: { fontFamily: 'PlayfairDisplay_700Bold', fontSize: 18, fontWeight: '900' },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginBottom: 16 },

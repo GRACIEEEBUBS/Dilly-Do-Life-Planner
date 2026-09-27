@@ -6,4 +6,5 @@
 - [Catalog image matching](catalog-image-matching.md) — match specific activity phrases before generic terms, and use word boundaries for short keys such as “tin.”
 - [Local planning dates](local-planning-dates.md) — use local calendar keys and fit generated schedules around existing timed tasks.
 - [User-created item visuals](user-created-item-visuals.md) — preserve Discover images; user-created cleaning items use checkmarks, while other custom items may use semantic icons.
-- [Dilly Do Free and Pro boundary](dilly-do-free-pro-boundary.md) — Free stays complete; Pro is optional, one-time, and never presented as purchased without verified native billing.
+- [Dilly Do Free and Pro boundary](dilly-do-free-pro-boundary.md) — Free stays complete; optional monthly/yearly Pro unlocks only delivered features with verified billing.
+- [RevenueCat legacy Test Store](revenuecat-legacy-test-store.md) — older connected projects may lack a Test Store; Expo Go cannot use native-store keys.

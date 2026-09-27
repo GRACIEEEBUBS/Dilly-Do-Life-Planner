@@ -2,8 +2,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { Stack, useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import type { PurchasesPackage } from 'react-native-purchases';
 import { Card, Header, Pill, Screen, styles } from '@/components/ui';
-import { proFeatures, proThemes } from '@/data/proPack';
+import { proThemes } from '@/data/proPack';
 import { useColors } from '@/hooks/useColors';
 import { isRevenueCatPreview, useSubscription } from '@/lib/revenuecat';
 
@@ -11,19 +12,26 @@ const freeBenefits = [
   'Daily planning, exact times, tasks, completion, and reminders',
   'A large Discover library with activities, hobbies, images, and basic matching',
   'Memories, goals, Important Projects, routines, and the Long-term Projects file',
-  'Seasonal, classic, mature, and custom theme choices',
+  '10 curated free colours and a personal colour builder',
 ];
 
 export default function ProPack() {
   const colors = useColors();
   const router = useRouter();
-  const { isPro, isLoading, isPurchasing, isRestoring, billingAvailable, packageToPurchase, productTitle, priceString, statusMessage, purchase, restore } = useSubscription();
+  const { isPro, isLoading, isPurchasing, isRestoring, billingAvailable, monthlyPackage, yearlyPackage, statusMessage, purchase, restore, manage } = useSubscription();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [resultMessage, setResultMessage] = useState<string>();
+  const [selectedTerm, setSelectedTerm] = useState<'monthly' | 'yearly'>('monthly');
+  const effectiveTerm = selectedTerm === 'monthly' && !monthlyPackage && yearlyPackage ? 'yearly'
+    : selectedTerm === 'yearly' && !yearlyPackage && monthlyPackage ? 'monthly' : selectedTerm;
+  const selectedPackage: PurchasesPackage | undefined = effectiveTerm === 'yearly' ? yearlyPackage : monthlyPackage;
+  const priceString = selectedPackage?.product.priceString;
+  const productTitle = selectedPackage?.product.title;
 
   const completePurchase = async () => {
     setConfirmOpen(false);
-    const result = await purchase();
+    if (!selectedPackage) return;
+    const result = await purchase(selectedPackage);
     setResultMessage(result.message);
   };
 
@@ -36,10 +44,19 @@ export default function ProPack() {
     <Stack.Screen options={{ headerShown: false }} />
     <Header eyebrow="OPTIONAL EXTRAS" title="Dilly Do Pro" action="Back" onAction={() => router.replace('/(tabs)/profile' as never)} />
     <Card style={{ backgroundColor: colors.secondary, borderColor: colors.primary }}>
-      <View style={styles.row}><View style={[local.heroIcon, { backgroundColor: colors.card }]}><Ionicons name="sparkles" size={27} color={colors.primary} /></View><View style={{ flex: 1, marginLeft: 13 }}><Text style={[local.heroTitle, { color: colors.foreground }]}>More colour for your space</Text><Text style={{ color: colors.mutedForeground, lineHeight: 20, marginTop: 5 }}>An optional monthly subscription for 20 warm, vibrant combinations.</Text></View></View>
-      <View style={local.priceRow}><Pill active>{isPro ? 'PRO ACTIVE' : 'MONTHLY PRO'}</Pill><Text style={{ color: colors.mutedForeground, fontSize: 12 }}>Free stays complete</Text></View>
-      {!isPro ? <Pressable disabled={!billingAvailable || !packageToPurchase || isLoading || isPurchasing} onPress={() => setConfirmOpen(true)} style={[local.primaryButton, { backgroundColor: colors.primary, opacity: billingAvailable && packageToPurchase && !isLoading ? 1 : .5 }]}><Ionicons name="card-outline" size={18} color={colors.primaryForeground} /><Text style={{ color: colors.primaryForeground, fontWeight: '900', marginLeft: 7 }}>{isPurchasing ? 'Confirming payment…' : priceString ? `Subscribe for ${priceString}` : 'Subscription unavailable'}</Text></Pressable> : null}
+      <View style={styles.row}><View style={[local.heroIcon, { backgroundColor: colors.card }]}><Ionicons name="sparkles" size={27} color={colors.primary} /></View><View style={{ flex: 1, marginLeft: 13 }}><Text style={[local.heroTitle, { color: colors.foreground }]}>More colour for your space</Text><Text style={{ color: colors.mutedForeground, lineHeight: 20, marginTop: 5 }}>An optional monthly or yearly subscription for 20 warm, vibrant combinations.</Text></View></View>
+      <View style={local.priceRow}><Pill active>{isPro ? 'PRO ACTIVE' : 'DILLY DO PRO'}</Pill><Text style={{ color: colors.mutedForeground, fontSize: 12 }}>Free stays complete</Text></View>
+      {!isPro && (monthlyPackage || yearlyPackage) ? <View accessibilityRole="radiogroup" style={local.termRow}>
+        {([['monthly', monthlyPackage], ['yearly', yearlyPackage]] as const).filter(([, item]) => Boolean(item)).map(([term, item]) =>
+          <Pressable key={term} accessibilityRole="radio" accessibilityState={{ checked: effectiveTerm === term }} onPress={() => setSelectedTerm(term)} style={[local.termCard, { backgroundColor: effectiveTerm === term ? colors.secondary : colors.card, borderColor: effectiveTerm === term ? colors.primary : colors.border }]}>
+            <Text style={{ color: colors.foreground, fontWeight: '900' }}>{term === 'monthly' ? 'Monthly' : 'Yearly'}</Text>
+            <Text style={{ color: colors.primary, marginTop: 5, fontWeight: '800' }}>{item?.product.priceString}</Text>
+          </Pressable>
+        )}
+      </View> : null}
+      {!isPro ? <Pressable disabled={!billingAvailable || !selectedPackage || isLoading || isPurchasing} onPress={() => setConfirmOpen(true)} style={[local.primaryButton, { backgroundColor: colors.primary, opacity: billingAvailable && selectedPackage && !isLoading ? 1 : .5 }]}><Ionicons name="card-outline" size={18} color={colors.primaryForeground} /><Text style={{ color: colors.primaryForeground, fontWeight: '900', marginLeft: 7 }}>{isPurchasing ? 'Confirming payment…' : priceString ? `Subscribe for ${priceString} / ${effectiveTerm === 'yearly' ? 'year' : 'month'}` : 'Subscription unavailable'}</Text></Pressable> : null}
       {!isPro ? <Pressable disabled={!billingAvailable || isRestoring} onPress={completeRestore} style={[local.restoreButton, { borderColor: colors.primary }]}><Text style={{ color: colors.primary, fontWeight: '900' }}>{isRestoring ? 'Checking purchases…' : 'Restore subscription'}</Text></Pressable> : null}
+      {isPro ? <Pressable onPress={() => manage().catch(error => setResultMessage(error instanceof Error ? error.message : 'Could not open subscription settings.'))} style={[local.restoreButton, { borderColor: colors.primary }]}><Text style={{ color: colors.primary, fontWeight: '900' }}>Manage subscription</Text></Pressable> : null}
       {productTitle && !isPro ? <Text style={{ color: colors.mutedForeground, fontSize: 12, lineHeight: 17, marginTop: 9 }}>{productTitle} · price and renewal terms are supplied by your app store.</Text> : null}
       {(resultMessage ?? statusMessage) ? <Text accessibilityLiveRegion="polite" style={{ color: colors.mutedForeground, fontSize: 12, lineHeight: 17, marginTop: 9 }}>{resultMessage ?? statusMessage}</Text> : null}
       {isRevenueCatPreview && !isPro ? <Text style={{ color: colors.mutedForeground, fontSize: 11, lineHeight: 16, marginTop: 7 }}>Preview builds do not grant Pro unless RevenueCat returns an active verified entitlement.</Text> : null}
@@ -48,9 +65,6 @@ export default function ProPack() {
     <Text style={[local.heading, { color: colors.foreground }]}>Your Free Pack remains complete</Text>
     <Card>{freeBenefits.map(item => <View key={item} style={local.benefitRow}><Ionicons name="checkmark-circle" size={20} color={colors.primary} /><Text style={{ color: colors.foreground, lineHeight: 19, marginLeft: 9, flex: 1 }}>{item}</Text></View>)}</Card>
 
-    <View style={local.sectionRow}><Text style={[local.heading, { color: colors.foreground, marginBottom: 0 }]}>Planned for Pro</Text><Pill>ROADMAP</Pill></View>
-    <Text style={{ color: colors.mutedForeground, lineHeight: 20, marginBottom: 12 }}>These are the expansion areas planned for the pack. They will only be sold as delivered features after native billing and the matching tools are ready.</Text>
-    {proFeatures.map(feature => <Card key={feature.id}><View style={styles.row}><View style={[local.featureIcon, { backgroundColor: colors.secondary }]}><Ionicons name={feature.icon as keyof typeof Ionicons.glyphMap} size={23} color={colors.primary} /></View><View style={{ flex: 1, marginLeft: 12 }}><View style={styles.row}><Text style={[local.featureTitle, { color: colors.foreground, flex: 1 }]}>{feature.title}</Text><Text style={{ color: colors.primary, fontSize: 10, fontWeight: '900' }}>PLANNED PRO ✨</Text></View><Text style={{ color: colors.mutedForeground, lineHeight: 19, marginTop: 5 }}>{feature.description}</Text></View></View></Card>)}
 
     <Text style={[local.heading, { color: colors.foreground }]}>Pro colour lookbook</Text>
     <Card onPress={() => router.push('/themes' as never)} style={{ backgroundColor: colors.accent, borderColor: colors.accent }}>
@@ -69,7 +83,7 @@ export default function ProPack() {
           <Ionicons name="sparkles" size={30} color={colors.primary} />
           <Text style={[local.modalTitle, { color: colors.foreground }]}>Start Dilly Do Pro?</Text>
           <Text style={{ color: colors.mutedForeground, lineHeight: 20, marginTop: 8 }}>Your store will show the final price, renewal terms, and payment confirmation. Pro unlocks only after RevenueCat confirms the active entitlement.</Text>
-          {priceString ? <Text style={{ color: colors.foreground, fontWeight: '900', fontSize: 18, marginTop: 12 }}>{priceString} monthly</Text> : null}
+          {priceString ? <Text style={{ color: colors.foreground, fontWeight: '900', fontSize: 18, marginTop: 12 }}>{priceString} / {effectiveTerm === 'yearly' ? 'year' : 'month'}</Text> : null}
           <Pressable onPress={completePurchase} style={[local.primaryButton, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, fontWeight: '900' }}>Continue to store payment</Text></Pressable>
           <Pressable onPress={() => setConfirmOpen(false)} style={local.cancelButton}><Text style={{ color: colors.mutedForeground, fontWeight: '800' }}>Not now</Text></Pressable>
         </View>
@@ -84,6 +98,8 @@ const local = StyleSheet.create({
   priceRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 16 },
   primaryButton: { minHeight: 49, borderRadius: 15, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', marginTop: 15 },
   restoreButton: { minHeight: 47, borderRadius: 15, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', marginTop: 10 },
+  termRow: { flexDirection: 'row', gap: 10, marginTop: 14 },
+  termCard: { flex: 1, padding: 13, borderRadius: 14, borderWidth: 1.5 },
   heading: { fontFamily: 'PlayfairDisplay_700Bold', fontSize: 21, fontWeight: '900', marginTop: 8, marginBottom: 11 },
   sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 4, marginBottom: 11 },
   benefitRow: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 12 },

@@ -1,9 +1,9 @@
 import Constants from 'expo-constants';
 import React, { createContext, ReactNode, useContext, useEffect, useMemo, useState } from 'react';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import Purchases, { CustomerInfo, PurchasesOfferings, PurchasesPackage } from 'react-native-purchases';
 
-export const REVENUECAT_ENTITLEMENT_IDENTIFIER = 'pro';
+export const REVENUECAT_ENTITLEMENT_IDENTIFIER = 'dilly_do_pro';
 
 type BillingResult = {
   status: 'purchased' | 'restored' | 'cancelled' | 'failed' | 'not-found';
@@ -16,19 +16,22 @@ type SubscriptionContextValue = {
   isPurchasing: boolean;
   isRestoring: boolean;
   billingAvailable: boolean;
-  packageToPurchase?: PurchasesPackage;
-  productTitle?: string;
-  priceString?: string;
+  monthlyPackage?: PurchasesPackage;
+  yearlyPackage?: PurchasesPackage;
   statusMessage?: string;
-  purchase: () => Promise<BillingResult>;
+  purchase: (selectedPackage: PurchasesPackage) => Promise<BillingResult>;
   restore: () => Promise<BillingResult>;
-  refresh: () => Promise<void>;
+  manage: () => Promise<void>;
+  verifyPro: () => Promise<boolean>;
 };
 
 const Context = createContext<SubscriptionContextValue | null>(null);
 let configured = false;
 
 function apiKeyForPlatform() {
+  if (Constants.executionEnvironment === 'storeClient') {
+    return process.env.EXPO_PUBLIC_REVENUECAT_TEST_API_KEY;
+  }
   const ios = process.env.EXPO_PUBLIC_REVENUECAT_IOS_API_KEY;
   const android = process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY;
   if (Platform.OS === 'android') return android;
@@ -42,7 +45,12 @@ async function ensureRevenueCatConfigured() {
     return;
   }
   const apiKey = apiKeyForPlatform();
-  if (!apiKey) throw new Error('The store billing connection is not configured for this build.');
+  if (!apiKey) {
+    if (Constants.executionEnvironment === 'storeClient') {
+      throw new Error('Expo Go needs a RevenueCat Test Store key. Purchases stay unavailable until a Test Store is connected or a native development build is used.');
+    }
+    throw new Error('The store billing connection is not configured for this build.');
+  }
   Purchases.setLogLevel(__DEV__ ? Purchases.LOG_LEVEL.DEBUG : Purchases.LOG_LEVEL.WARN);
   Purchases.configure({ apiKey });
   configured = true;
@@ -60,11 +68,18 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
   const [statusMessage, setStatusMessage] = useState<string>();
 
   const load = async () => {
-    await ensureRevenueCatConfigured();
-    const [info, nextOfferings] = await Promise.all([Purchases.getCustomerInfo(), Purchases.getOfferings()]);
-    setCustomerInfo(info);
-    setOfferings(nextOfferings);
-    setBillingAvailable(true);
+    try {
+      await ensureRevenueCatConfigured();
+      const [info, nextOfferings] = await Promise.all([Purchases.getCustomerInfo(), Purchases.getOfferings()]);
+      setCustomerInfo(info);
+      setOfferings(nextOfferings);
+      setBillingAvailable(true);
+      setStatusMessage(undefined);
+    } catch (error) {
+      setCustomerInfo(undefined);
+      setBillingAvailable(false);
+      throw error;
+    }
   };
 
   useEffect(() => {
@@ -77,6 +92,7 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
       })
       .catch(error => {
         if (!mounted) return;
+        setCustomerInfo(undefined);
         setBillingAvailable(false);
         setStatusMessage(error instanceof Error ? error.message : 'Store billing is not available yet.');
       })
@@ -87,14 +103,32 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const packageToPurchase = offerings?.current?.availablePackages[0];
+  useEffect(() => {
+    if (!configured) return;
+    const recheck = () => {
+      setCustomerInfo(undefined);
+      setIsLoading(true);
+      Purchases.invalidateCustomerInfoCache()
+        .then(load)
+        .catch(error => setStatusMessage(error instanceof Error ? error.message : 'Could not verify Pro. Access is paused.'))
+        .finally(() => setIsLoading(false));
+    };
+    const subscription = AppState.addEventListener('change', state => { if (state === 'active') recheck(); });
+    const interval = setInterval(() => { if (AppState.currentState === 'active') recheck(); }, 5 * 60 * 1000);
+    return () => { subscription.remove(); clearInterval(interval); };
+  }, [billingAvailable]);
 
-  const purchase = async (): Promise<BillingResult> => {
-    if (!packageToPurchase) return { status: 'not-found', message: 'The store has not supplied a Pro subscription package yet.' };
+  const monthlyPackage = offerings?.current?.availablePackages.find(item => item.identifier === '$rc_monthly');
+  const yearlyPackage = offerings?.current?.availablePackages.find(item => item.identifier === '$rc_annual');
+
+  const purchase = async (selectedPackage: PurchasesPackage): Promise<BillingResult> => {
+    if (!offerings?.current?.availablePackages.some(item => item.identifier === selectedPackage.identifier)) {
+      return { status: 'not-found', message: 'The selected subscription is not currently available from the store.' };
+    }
     setIsPurchasing(true);
     setStatusMessage(undefined);
     try {
-      const result = await Purchases.purchasePackage(packageToPurchase);
+      const result = await Purchases.purchasePackage(selectedPackage);
       setCustomerInfo(result.customerInfo);
       if (!hasPro(result.customerInfo)) return { status: 'failed', message: 'Payment finished without an active Pro entitlement. Nothing was unlocked.' };
       return { status: 'purchased', message: 'Payment confirmed. Dilly Do Pro is now active.' };
@@ -122,11 +156,23 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const refresh = async () => {
+  const manage = async () => {
+    if (Platform.OS === 'web') throw new Error('Manage your subscription in the store where you purchased it.');
+    await Purchases.showManageSubscriptions();
+  };
+
+  const verifyPro = async () => {
+    setCustomerInfo(undefined);
     setIsLoading(true);
     try {
       await Purchases.invalidateCustomerInfoCache();
-      await load();
+      await ensureRevenueCatConfigured();
+      const info = await Purchases.getCustomerInfo();
+      setCustomerInfo(info);
+      return hasPro(info);
+    } catch {
+      setCustomerInfo(undefined);
+      return false;
     } finally {
       setIsLoading(false);
     }
@@ -138,14 +184,14 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
     isPurchasing,
     isRestoring,
     billingAvailable,
-    packageToPurchase,
-    productTitle: packageToPurchase?.product.title,
-    priceString: packageToPurchase?.product.priceString,
+    monthlyPackage,
+    yearlyPackage,
     statusMessage,
     purchase,
     restore,
-    refresh,
-  }), [customerInfo, isLoading, isPurchasing, isRestoring, billingAvailable, packageToPurchase, statusMessage]);
+    manage,
+    verifyPro,
+  }), [customerInfo, isLoading, isPurchasing, isRestoring, billingAvailable, monthlyPackage, yearlyPackage, statusMessage]);
 
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
