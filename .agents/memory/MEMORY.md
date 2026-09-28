@@ -9,3 +9,4 @@
 - [Dilly Do Free and Pro boundary](dilly-do-free-pro-boundary.md) — Free stays complete; optional monthly/yearly Pro unlocks only delivered features with verified billing.
 - [RevenueCat legacy Test Store](revenuecat-legacy-test-store.md) — older connected projects may lack a Test Store; Expo Go cannot use native-store keys.
 - [Expo workspace React alignment](expo-workspace-react.md) — Expo Doctor checks transitive React copies; align the workspace catalog with the app's SDK-required React version.
+- [iOS More tab overflow](ios-more-tab-overflow.md) — iOS native tabs turn excess tabs into a Create/Journal/More list; keep the Dilly Do hub directly on a visible tab.
