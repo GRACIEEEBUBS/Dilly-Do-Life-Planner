@@ -2,6 +2,7 @@ import { useColorScheme } from 'react-native';
 import colors, { getAutoSeason, maturePalettes, proPalettes, seasonalPalettes } from '@/constants/colors';
 import { useDillyDoTheme } from '@/context/DillyDoContext';
 import { useSubscription } from '@/lib/revenuecat';
+import { freeThemes } from '@/data/proPack';
 
 /**
  * Returns the design tokens for the current color scheme.
@@ -20,7 +21,7 @@ export function useColors() {
   type Palette = typeof colors.light;
   const { theme: selectedTheme, customPalette } = useDillyDoTheme();
   const { isPro } = useSubscription();
-  const effectiveTheme = selectedTheme.startsWith('pro-') && !isPro ? 'spring' : selectedTheme;
+  const effectiveTheme = selectedTheme.startsWith('pro-') && !isPro && !freeThemes.some(item => item.id === selectedTheme) ? 'spring' : selectedTheme;
   const season = effectiveTheme === 'auto' ? getAutoSeason() : effectiveTheme;
   if (selectedTheme === 'custom' && customPalette) return { ...customPalette, radius: colors.radius, season: 'custom', seasonalIcon: 'color-palette-outline' };
   const palette =

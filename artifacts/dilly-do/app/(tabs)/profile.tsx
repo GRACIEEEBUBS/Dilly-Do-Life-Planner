@@ -102,7 +102,7 @@ function HubCard({ icon, title, detail, tone, pattern = 'solid', wide = false, e
     <View style={[local.cardIcon, { backgroundColor: hub.cream }]}>
       <Ionicons name={icon} size={20} color={hub.primary} />
     </View>
-    <View style={[local.cardCopy, { backgroundColor: pattern === 'solid' ? 'transparent' : hub.cream }]}>
+    <View style={[local.cardCopy, pattern === 'stripes' && !wide ? local.stripedCopy : null, { backgroundColor: pattern === 'solid' ? 'transparent' : hub.cream }]}>
       <Text style={[local.cardTitle, { color: ink }]}>{title}</Text>
       <Text style={[local.cardDetail, { color: ink }]}>{detail}</Text>
       <Ionicons name={expanded ? 'chevron-up' : 'arrow-forward'} size={16} color={tone === 'pro' ? ink : hub.primary} style={{ marginTop: 5 }} />
@@ -220,7 +220,8 @@ const local = StyleSheet.create({
   halfCard: { width: '48%', minHeight: 139 },
   wideCard: { width: '100%', minHeight: 100, flexDirection: 'row', alignItems: 'center', gap: 13 },
   cardIcon: { width: 37, height: 37, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  cardCopy: { borderRadius: 11, padding: 6, marginHorizontal: -6, marginBottom: -6, flex: 1, justifyContent: 'flex-end' },
+  cardCopy: { borderRadius: 11, padding: 6, flex: 1, justifyContent: 'flex-end' },
+  stripedCopy: { flex: undefined },
   cardTitle: { fontFamily: 'PlayfairDisplay_700Bold', fontSize: 17, lineHeight: 21 },
   cardDetail: { fontFamily: 'Inter_400Regular', fontSize: 11, lineHeight: 15, marginTop: 2 },
   profileDetails: { marginTop: 9, marginBottom: 10 },

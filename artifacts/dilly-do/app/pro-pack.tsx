@@ -13,13 +13,13 @@ const freeBenefits = [
   'Daily planning, exact times, tasks, completion, and reminders',
   'A large Discover library with activities, hobbies, images, and basic matching',
   'Memories, goals, Important Projects, routines, and the Long-term Projects file',
-  '10 curated free colours and a personal colour builder',
+  '12 curated free colours, including Sunrise Glow and Apricot, and a personal colour builder',
 ];
 
 export default function ProPack() {
   const colors = useColors();
   const router = useRouter();
-  const { isPro, isLoading, isPurchasing, isRestoring, billingAvailable, monthlyPackage, yearlyPackage, statusMessage, purchase, restore, manage } = useSubscription();
+  const { isPro, isDeveloper, isLoading, isPurchasing, isRestoring, billingAvailable, monthlyPackage, yearlyPackage, statusMessage, purchase, restore, manage } = useSubscription();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [resultMessage, setResultMessage] = useState<string>();
   const [selectedTerm, setSelectedTerm] = useState<'monthly' | 'yearly'>('monthly');
@@ -45,8 +45,8 @@ export default function ProPack() {
     <Stack.Screen options={{ headerShown: false }} />
     <Header eyebrow="OPTIONAL EXTRAS" title="Dilly Do Pro" action="Back" onAction={() => router.replace('/(tabs)/profile' as never)} />
     <Card style={{ backgroundColor: colors.secondary, borderColor: colors.primary }}>
-      <View style={styles.row}><View style={[local.heroIcon, { backgroundColor: colors.card }]}><Ionicons name="sparkles" size={27} color={colors.primary} /></View><View style={{ flex: 1, marginLeft: 13 }}><Text style={[local.heroTitle, { color: colors.foreground }]}>More colour for your space</Text><Text style={{ color: colors.mutedForeground, lineHeight: 20, marginTop: 5 }}>An optional monthly or yearly subscription for 20 warm, vibrant combinations.</Text></View></View>
-      <View style={local.priceRow}><Pill active>{isPro ? 'PRO ACTIVE' : 'DILLY DO PRO'}</Pill><Text style={{ color: colors.mutedForeground, fontSize: 12 }}>Free stays complete</Text></View>
+      <View style={styles.row}><View style={[local.heroIcon, { backgroundColor: colors.card }]}><Ionicons name="sparkles" size={27} color={colors.primary} /></View><View style={{ flex: 1, marginLeft: 13 }}><Text style={[local.heroTitle, { color: colors.foreground }]}>More colour for your space</Text><Text style={{ color: colors.mutedForeground, lineHeight: 20, marginTop: 5 }}>An optional monthly or yearly subscription for 18 warm, vibrant combinations.</Text></View></View>
+      <View style={local.priceRow}><Pill active>{isDeveloper ? 'DEVELOPER ACCESS' : isPro ? 'PRO ACTIVE' : 'DILLY DO PRO'}</Pill><Text style={{ color: colors.mutedForeground, fontSize: 12 }}>Free stays complete</Text></View>
       {!isPro && (monthlyPackage || yearlyPackage) ? <View accessibilityRole="radiogroup" style={local.termRow}>
         {([['monthly', monthlyPackage], ['yearly', yearlyPackage]] as const).filter(([, item]) => Boolean(item)).map(([term, item]) =>
           <Pressable key={term} accessibilityRole="radio" accessibilityState={{ checked: effectiveTerm === term }} onPress={() => setSelectedTerm(term)} style={[local.termCard, { backgroundColor: effectiveTerm === term ? colors.secondary : colors.card, borderColor: effectiveTerm === term ? colors.primary : colors.border }]}>
@@ -57,7 +57,8 @@ export default function ProPack() {
       </View> : null}
       {!isPro ? <Pressable disabled={!billingAvailable || !selectedPackage || isLoading || isPurchasing} onPress={() => setConfirmOpen(true)} style={[local.primaryButton, { backgroundColor: colors.primary, opacity: billingAvailable && selectedPackage && !isLoading ? 1 : .5 }]}><Ionicons name="card-outline" size={18} color={colors.primaryForeground} /><Text style={{ color: colors.primaryForeground, fontWeight: '900', marginLeft: 7 }}>{isPurchasing ? 'Confirming payment…' : priceString ? `Subscribe for ${priceString} / ${effectiveTerm === 'yearly' ? 'year' : 'month'}` : 'Subscription unavailable'}</Text></Pressable> : null}
       {!isPro ? <Pressable disabled={!billingAvailable || isRestoring} onPress={completeRestore} style={[local.restoreButton, { borderColor: colors.primary }]}><Text style={{ color: colors.primary, fontWeight: '900' }}>{isRestoring ? 'Checking purchases…' : 'Restore subscription'}</Text></Pressable> : null}
-      {isPro ? <Pressable onPress={() => manage().catch(error => setResultMessage(error instanceof Error ? error.message : 'Could not open subscription settings.'))} style={[local.restoreButton, { borderColor: colors.primary }]}><Text style={{ color: colors.primary, fontWeight: '900' }}>Manage subscription</Text></Pressable> : null}
+      {isPro && !isDeveloper ? <Pressable onPress={() => manage().catch(error => setResultMessage(error instanceof Error ? error.message : 'Could not open subscription settings.'))} style={[local.restoreButton, { borderColor: colors.primary }]}><Text style={{ color: colors.primary, fontWeight: '900' }}>Manage subscription</Text></Pressable> : null}
+      {isDeveloper ? <Text style={{ color: colors.mutedForeground, marginTop: 10 }}>Pro looks are available to your verified developer account at no charge.</Text> : null}
       {productTitle && !isPro ? <Text style={{ color: colors.mutedForeground, fontSize: 12, lineHeight: 17, marginTop: 9 }}>{productTitle} · price and renewal terms are supplied by your app store.</Text> : null}
       {(resultMessage ?? statusMessage) ? <Text accessibilityLiveRegion="polite" style={{ color: colors.mutedForeground, fontSize: 12, lineHeight: 17, marginTop: 9 }}>{resultMessage ?? statusMessage}</Text> : null}
       {isRevenueCatPreview && !isPro ? <Text style={{ color: colors.mutedForeground, fontSize: 11, lineHeight: 16, marginTop: 7 }}>Preview builds do not grant Pro unless RevenueCat returns an active verified entitlement.</Text> : null}
@@ -70,10 +71,10 @@ export default function ProPack() {
     <Text style={[local.heading, { color: colors.foreground }]}>Pro colour lookbook</Text>
     <Card onPress={() => router.push('/themes' as never)} style={{ backgroundColor: colors.accent, borderColor: colors.accent }}>
       <View style={local.lookbook}>{proThemes.map(theme => <View key={theme.id} style={local.themeSquare}><View style={local.themeHalf}><PatternFill kind={theme.pattern?.left ?? 'solid'} base={theme.palette.background} colour={theme.palette.primary} /></View><View style={local.themeHalf}><PatternFill kind={theme.pattern?.right ?? 'solid'} base={theme.palette.background} colour={theme.palette.secondary} /></View></View>)}</View>
-      <View style={[styles.row, { marginTop: 13 }]}><View style={{ flex: 1 }}><Text style={{ color: colors.foreground, fontWeight: '900', fontSize: 17 }}>Explore {proThemes.length} extra looks</Text><Text style={{ color: colors.mutedForeground, marginTop: 4 }}>Sunrise, marigold, coral, berry, golden hour, and more.</Text></View><Ionicons name="chevron-forward" size={20} color={colors.primary} /></View>
+      <View style={[styles.row, { marginTop: 13 }]}><View style={{ flex: 1 }}><Text style={{ color: colors.foreground, fontWeight: '900', fontSize: 17 }}>Explore {proThemes.length} extra looks</Text><Text style={{ color: colors.mutedForeground, marginTop: 4 }}>Marigold, coral, berry, golden hour, and more.</Text></View><Ionicons name="chevron-forward" size={20} color={colors.primary} /></View>
     </Card>
     <Card>
-      <View style={styles.row}><Ionicons name="shield-checkmark-outline" size={24} color={colors.primary} /><View style={{ flex: 1, marginLeft: 11 }}><Text style={{ color: colors.foreground, fontWeight: '900' }}>Confirmed payment only</Text><Text style={{ color: colors.mutedForeground, lineHeight: 19, marginTop: 4 }}>RevenueCat checks the store entitlement. A cancelled, pending, expired, or failed payment never unlocks Pro.</Text></View></View>
+      <View style={styles.row}><Ionicons name="shield-checkmark-outline" size={24} color={colors.primary} /><View style={{ flex: 1, marginLeft: 11 }}><Text style={{ color: colors.foreground, fontWeight: '900' }}>Verified access only</Text><Text style={{ color: colors.mutedForeground, lineHeight: 19, marginTop: 4 }}>RevenueCat confirms customer subscriptions. The developer account is verified separately. A cancelled, pending, expired, or failed customer payment never unlocks Pro.</Text></View></View>
     </Card>
     <Card>
       <View style={styles.row}><Ionicons name="wallet-outline" size={24} color={colors.primary} /><View style={{ flex: 1, marginLeft: 11 }}><Text style={{ color: colors.foreground, fontWeight: '900' }}>How you receive the money</Text><Text style={{ color: colors.mutedForeground, lineHeight: 19, marginTop: 4 }}>Apple and Google collect customer payments and send publisher proceeds to the bank account registered in App Store Connect and Google Play Console. RevenueCat verifies access and reports revenue; it does not hold or transfer the payout.</Text></View></View>

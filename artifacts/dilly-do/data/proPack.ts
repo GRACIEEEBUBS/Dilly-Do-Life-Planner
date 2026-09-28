@@ -30,6 +30,8 @@ export const freeThemes: ThemeCollection[] = [
   { id: 'olive', name: 'Soft Olive', collection: 'Mature', pack: 'free', description: 'A grounded garden notebook.', palette: maturePalettes.olive, pattern: { left: 'stripes', right: 'solid' } },
   { id: 'coastal', name: 'Calm Coastal', collection: 'Mature', pack: 'free', description: 'A clear horizon and a little breathing room.', palette: maturePalettes.coastal, pattern: { left: 'solid', right: 'dots' } },
   { id: 'plum', name: 'Dusty Plum', collection: 'Mature', pack: 'free', description: 'Soft studio light with a creative edge.', palette: maturePalettes.plum, pattern: { left: 'dots', right: 'stripes' } },
+  { id: 'pro-sunrise', name: 'Sunrise Glow', collection: 'Warm', pack: 'free', description: 'Coral light with a soft peach horizon.', palette: proPalettes['pro-sunrise'], pattern: { left: 'solid', right: 'stripes' } },
+  { id: 'pro-apricot', name: 'Apricot', collection: 'Warm', pack: 'free', description: 'Soft orange fruit tones with creamy space.', palette: proPalettes['pro-apricot'], pattern: { left: 'stripes', right: 'stripes' } },
 ];
 
 const proPalette = (id: string, name: string, collection: string, description: string, palette: { background: string; primary: string; secondary: string }, pattern?: ThemeCollection['pattern']): ThemeCollection => ({
@@ -37,7 +39,6 @@ const proPalette = (id: string, name: string, collection: string, description: s
 });
 
 export const proThemes: ThemeCollection[] = [
-  proPalette('pro-sunrise', 'Sunrise Glow', 'Warm', 'Coral light with a soft peach horizon.', proPalettes['pro-sunrise'], { left: 'solid', right: 'stripes' }),
   proPalette('pro-marigold', 'Marigold', 'Warm', 'A bright golden desk full of possibility.', proPalettes['pro-marigold']),
   proPalette('pro-coral', 'Vibrant Coral', 'Vibrant', 'Confident coral with playful warmth.', proPalettes['pro-coral'], { left: 'dots', right: 'solid' }),
   proPalette('pro-peach', 'Juicy Peach', 'Warm', 'A fresh peach wash with sunny accents.', proPalettes['pro-peach'], { left: 'solid', right: 'dots' }),
@@ -46,7 +47,6 @@ export const proThemes: ThemeCollection[] = [
   proPalette('pro-rose', 'Warm Rose', 'Warm', 'Rich rose pink softened for everyday plans.', proPalettes['pro-rose'], { left: 'stripes', right: 'solid' }),
   proPalette('pro-berry', 'Berry Jam', 'Vibrant', 'Juicy berry tones with a gentle backdrop.', proPalettes['pro-berry'], { left: 'solid', right: 'dots' }),
   proPalette('pro-bright-terracotta', 'Bright Terracotta', 'Warm', 'Sun-baked clay turned up a little brighter.', proPalettes['pro-bright-terracotta']),
-  proPalette('pro-apricot', 'Apricot', 'Warm', 'Soft orange fruit tones with creamy space.', proPalettes['pro-apricot'], { left: 'stripes', right: 'stripes' }),
   proPalette('pro-pomegranate', 'Pomegranate', 'Vibrant', 'A bold red-pink with a clean pale canvas.', proPalettes['pro-pomegranate'], { left: 'dots', right: 'solid' }),
   proPalette('pro-sunset', 'Sunset', 'Vibrant', 'Orange, coral, and peach at the end of day.', proPalettes['pro-sunset']),
   proPalette('pro-cinnamon', 'Cinnamon', 'Warm', 'A cosy brown-red with soft biscuit tones.', proPalettes['pro-cinnamon']),

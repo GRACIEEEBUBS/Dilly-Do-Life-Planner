@@ -12,6 +12,7 @@ type BillingResult = {
 
 type SubscriptionContextValue = {
   isPro: boolean;
+  isDeveloper: boolean;
   identityVerified: boolean;
   isLoading: boolean;
   isPurchasing: boolean;
@@ -25,6 +26,7 @@ type SubscriptionContextValue = {
   manage: () => Promise<void>;
   verifyPro: () => Promise<boolean>;
   identify: (userId: string | null) => Promise<boolean>;
+  setDeveloperAccess: (userId: string | null, granted: boolean) => void;
 };
 
 const Context = createContext<SubscriptionContextValue | null>(null);
@@ -83,6 +85,10 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
   const [billingAvailable, setBillingAvailable] = useState(false);
   const [identityVerified, setIdentityVerified] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string>();
+  const [developerAccess, setDeveloperAccessState] = useState<{ userId: string; granted: boolean } | null>(null);
+  const setDeveloperAccess = useCallback((userId: string | null, granted: boolean) => {
+    setDeveloperAccessState(userId && granted ? { userId, granted: true } : null);
+  }, []);
   const identityGeneration = useRef(0);
   const desiredUserId = useRef<string | null>(null);
   const verifiedUserId = useRef<string | null>(null);
@@ -369,12 +375,14 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const verifyPro = useCallback(async () => {
+    if (developerAccess?.granted) return true;
     const verifiedCustomerInfo = await refresh(true);
     return identityVerifiedRef.current && hasPro(verifiedCustomerInfo);
-  }, [refresh]);
+  }, [developerAccess, refresh]);
 
   const value = useMemo<SubscriptionContextValue>(() => ({
-    isPro: supportsStoreBilling && identityVerified && hasPro(customerInfo),
+    isPro: Boolean(developerAccess?.granted) || (supportsStoreBilling && identityVerified && hasPro(customerInfo)),
+    isDeveloper: Boolean(developerAccess?.granted),
     identityVerified,
     isLoading,
     isPurchasing,
@@ -388,7 +396,8 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
     manage,
     verifyPro,
     identify,
-  }), [customerInfo, identityVerified, isLoading, isPurchasing, isRestoring, billingAvailable, monthlyPackage, yearlyPackage, statusMessage, identify, purchase, restore, manage, verifyPro]);
+    setDeveloperAccess,
+  }), [customerInfo, developerAccess, identityVerified, isLoading, isPurchasing, isRestoring, billingAvailable, monthlyPackage, yearlyPackage, statusMessage, identify, purchase, restore, manage, verifyPro, setDeveloperAccess]);
 
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

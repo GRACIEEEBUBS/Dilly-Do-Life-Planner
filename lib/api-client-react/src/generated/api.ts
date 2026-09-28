@@ -25,6 +25,7 @@ import type {
   AiIdeasResponse,
   AiPlanRequest,
   AiPlanResponse,
+  DeveloperAccess,
   HealthStatus,
   ScrapbookEntry,
   ScrapbookEntryInput,
@@ -62,6 +63,83 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetDeveloperAccessUrl = () => {
+
+
+
+
+  return `/api/access/developer`
+}
+
+/**
+ * @summary Check whether the signed-in account has developer access
+ */
+export const getDeveloperAccess = async ( options?: Parameters<typeof customFetch>[1]): Promise<DeveloperAccess> => {
+
+  return customFetch<DeveloperAccess>(getGetDeveloperAccessUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetDeveloperAccessQueryKey = () => {
+    return [
+    `/api/access/developer`
+    ] as const;
+    }
+
+
+export const getGetDeveloperAccessQueryOptions = <TData = Awaited<ReturnType<typeof getDeveloperAccess>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getDeveloperAccess>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetDeveloperAccessQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getDeveloperAccess>>> = ({ signal }) => getDeveloperAccess({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDeveloperAccess>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetDeveloperAccessQueryResult = NonNullable<Awaited<ReturnType<typeof getDeveloperAccess>>>
+export type GetDeveloperAccessQueryError = ErrorType<void>
+
+
+/**
+ * @summary Check whether the signed-in account has developer access
+ */
+
+export function useGetDeveloperAccess<TData = Awaited<ReturnType<typeof getDeveloperAccess>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getDeveloperAccess>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetDeveloperAccessQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getHealthCheckUrl = () => {
 

@@ -15,6 +15,7 @@ export * from './aiIdeasResponseProvider';
 export * from './aiPlanRequest';
 export * from './aiPlanResponse';
 export * from './aiPlanResponseProvider';
+export * from './developerAccess';
 export * from './healthStatus';
 export * from './scrapbookEntry';
 export * from './scrapbookEntryInput';

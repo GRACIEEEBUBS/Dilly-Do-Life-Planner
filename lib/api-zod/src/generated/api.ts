@@ -9,6 +9,14 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Check whether the signed-in account has developer access
+ */
+export const GetDeveloperAccessResponse = zod.object({
+  "granted": zod.boolean()
+})
+
+
+/**
  * Returns server health status
  * @summary Health check
  */

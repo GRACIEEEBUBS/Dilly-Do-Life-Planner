@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect } from 'react';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
@@ -21,7 +21,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { DillyDoProvider } from '@/context/DillyDoContext';
 import { ActivityOnboarding } from '@/components/ActivityOnboarding';
-import { setAuthTokenGetter, setBaseUrl } from '@workspace/api-client-react';
+import { getDeveloperAccess, setAuthTokenGetter, setBaseUrl } from '@workspace/api-client-react';
 import { isRevenueCatBillingSupported, SubscriptionProvider, useSubscription } from '@/lib/revenuecat';
 import { ClerkLoaded, ClerkProvider, useAuth } from '@clerk/expo';
 import { tokenCache } from '@clerk/expo/token-cache';
@@ -37,7 +37,9 @@ const clerkProxyUrl = process.env.EXPO_PUBLIC_CLERK_PROXY_URL || undefined;
 
 function NativeAuthTokenBridge() {
   const { getToken, userId, isLoaded, isSignedIn } = useAuth();
-  const { identify, identityVerified } = useSubscription();
+  const { identify, identityVerified, setDeveloperAccess } = useSubscription();
+  const getTokenRef = useRef(getToken);
+  getTokenRef.current = getToken;
 
   useEffect(() => {
     if (Platform.OS === 'web') {
@@ -47,6 +49,25 @@ function NativeAuthTokenBridge() {
     setAuthTokenGetter(() => getToken());
     return () => setAuthTokenGetter(null);
   }, [getToken]);
+
+  useLayoutEffect(() => {
+    // Fail closed on every account change. The server checks the verified
+    // address on the authenticated Clerk user; the device never supplies it.
+    setDeveloperAccess(null, false);
+    if (!isLoaded || !isSignedIn || !userId) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const token = await getTokenRef.current();
+        if (!token || cancelled) return;
+        const result = await getDeveloperAccess({ cache: 'no-store', headers: { Authorization: `Bearer ${token}` } });
+        if (!cancelled) setDeveloperAccess(userId, result.granted);
+      } catch {
+        if (!cancelled) setDeveloperAccess(null, false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [isLoaded, isSignedIn, userId, setDeveloperAccess]);
 
   useLayoutEffect(() => {
     if (!isLoaded || Platform.OS === 'web' || !isRevenueCatBillingSupported) return;

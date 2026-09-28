@@ -14,7 +14,23 @@ tags:
     description: Optional, server-side AI assistance
   - name: scrapbook
     description: Private user scrapbook entries and photos
+  - name: access
+    description: Account-specific access grants
 paths:
+  /access/developer:
+    get:
+      operationId: getDeveloperAccess
+      tags: [access]
+      summary: Check whether the signed-in account has developer access
+      responses:
+        "200":
+          description: Account grant status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeveloperAccess"
+        "401":
+          description: Sign-in required
   /healthz:
     get:
       operationId: healthCheck
@@ -302,6 +318,13 @@ paths:
           description: Entry or photo not found
 components:
   schemas:
+    DeveloperAccess:
+      type: object
+      properties:
+        granted:
+          type: boolean
+      required:
+        - granted
     HealthStatus:
       type: object
       properties:

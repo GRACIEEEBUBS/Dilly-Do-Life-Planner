@@ -39,12 +39,12 @@ export default function Themes() {
     <Stack.Screen options={{ headerShown: false }} />
     <Header eyebrow="MAKE IT YOURS" title="Design your space" action="Back" onAction={() => router.replace('/(tabs)/profile' as never)} />
     <Card style={{ backgroundColor: colors.secondary, borderColor: colors.secondary }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={[local.heroIcon, { backgroundColor: colors.card }]}><Ionicons name="color-palette-outline" size={25} color={colors.primary} /></View><View style={{ flex: 1, marginLeft: 12 }}><Text style={[local.heroTitle, { color: colors.foreground }]}>Colour your planning space</Text><Text style={{ color: colors.mutedForeground, lineHeight: 19, marginTop: 4 }}>10 combinations are free. Pro adds 20 more warm, vibrant looks after payment is confirmed.</Text></View></View>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={[local.heroIcon, { backgroundColor: colors.card }]}><Ionicons name="color-palette-outline" size={25} color={colors.primary} /></View><View style={{ flex: 1, marginLeft: 12 }}><Text style={[local.heroTitle, { color: colors.foreground }]}>Colour your planning space</Text><Text style={{ color: colors.mutedForeground, lineHeight: 19, marginTop: 4 }}>12 combinations are free, including Sunrise Glow and Apricot. Pro adds 18 more warm, vibrant looks.</Text></View></View>
     </Card>
     <View style={local.filters}>{filters.map(item => <Pressable accessibilityRole="button" accessibilityState={{ selected: filter === item }} key={item} onPress={() => setFilter(item)} style={[local.filter, { backgroundColor: filter === item ? colors.primary : colors.secondary }]}><Text style={{ color: filter === item ? colors.primaryForeground : colors.secondaryForeground, fontWeight: '800', fontSize: 12 }}>{item}</Text></Pressable>)}</View>
     <View style={local.sectionRow}><Text style={[local.heading, { color: colors.foreground }]}>{filter === 'All' ? 'All themes' : filter}</Text><Pill>{allThemes.length}</Pill></View>
     <Text style={{ color: colors.mutedForeground, fontSize: 13, lineHeight: 19, marginBottom: 14 }}>Each square shows the main colour on the left and the supporting colour on the right. Stripes and dots are part of the actual look.</Text>
-    <View style={local.grid}>{allThemes.map(item => <ThemeCard key={item.id} item={item} selected={theme === item.id && (item.pack === 'free' || isPro)} unlocked={isPro} checking={isLoading} onPress={async () => {
+    <View style={local.grid}>{allThemes.map(item => <ThemeCard key={item.id} item={item} selected={theme === item.id && (item.pack === 'free' || isPro)} unlocked={isPro} checking={isLoading && !isPro} onPress={async () => {
       if (item.pack === 'free') setTheme(item.id);
       else if (await verifyPro()) setTheme(item.id);
       else router.push('/pro-pack' as never);
