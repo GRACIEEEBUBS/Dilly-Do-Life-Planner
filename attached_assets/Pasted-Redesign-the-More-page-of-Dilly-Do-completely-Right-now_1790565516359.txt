@@ -1,0 +1,147 @@
+Redesign the “More” page of Dilly Do completely.
+
+Right now, pressing More opens a boring screen with only three simple rows: Create, Journal, and More. I want this completely redesigned so that when the user taps More on the dashboard, they immediately enter a full, beautiful Dilly Do hub with all the important sections visible. DO NOT make the user press another “More” button or go through another menu.
+
+Use the attached screenshots as visual inspiration for the clean card-based layout, rounded corners, soft colours, typography, spacing, and overall aesthetic, but make the Dilly Do version more colourful, playful, and organized.
+
+MAIN SECTIONS:
+
+Create attractive cards/buttons for:
+
+• Profile — personal profile, preferences, achievements, and settings
+• Create — access all creative/project creation features
+• Journal — daily journaling and entries
+• Scrapbook — the scrapbook where users can add photos, notes, memories, and pages about hobbies they have tried
+• Long-Term Projects — projects the user wants to work on over time
+• My Hobbies / Activities — access hobbies and things the user has tried
+• Design Your Space — customize Dilly Do’s appearance and colour palette
+• Dilly Do Pro — clearly separated as the premium section
+
+You can include other useful EXISTING Dilly Do features if they already exist, but do not remove or hide existing functionality.
+
+LAYOUT:
+
+Do NOT make this a giant list of boring text rows.
+
+Instead, organize everything into beautiful rounded cards grouped into logical sections.
+
+Every card should have:
+
+• A clear title
+• A short subtitle explaining what it does
+• A cute, simple icon
+• A clear arrow or visual indicator showing it is clickable
+• Consistent spacing
+• Rounded corners
+• A cohesive Dilly Do aesthetic
+
+The page should feel like a beautiful app dashboard, NOT a settings menu.
+
+COLOUR SYSTEM:
+
+Redesign the colour-selection system too.
+
+Currently the colours are shown as random/unorganized little dots. REMOVE that design completely.
+
+Instead, create organized square colour swatches/cards.
+
+Each colour combination should be displayed as ONE neat square.
+
+For a two-colour combination:
+
+• Left half = colour 1
+• Right half = colour 2
+
+For example:
+
+[ PINK | SAGE ]
+
+Do NOT use tiny dots floating beside each other.
+
+PATTERNS:
+
+Add lots of interesting colour combinations and patterns, including:
+
+• Solid + solid
+• Solid + stripes
+• Solid + polka dots
+• Stripes + solid
+• Polka dots + solid
+• Two-tone combinations
+• Soft pastel combinations
+• Seasonal combinations
+• Playful Dilly Do combinations
+
+If a combination uses stripes, the ACTUAL colour square should contain the stripes on half of the square.
+
+Example:
+
+[ PINK | STRIPED SAGE ]
+
+If a combination uses polka dots, put the actual polka-dot pattern directly inside half of the square.
+
+Example:
+
+[ BLUE | POLKA-DOT CREAM ]
+
+Do not just put a tiny stripe or polka-dot icon next to the colour.
+
+COLOUR PALETTE:
+
+Create a large, thoughtfully organized collection using colours such as:
+
+• Teal
+• Sage
+• Cream
+• Soft pink
+• Dusty pink
+• Lavender
+• Pale purple
+• Butter yellow
+• Soft blue
+• Peach
+• Coral
+• Burgundy
+• Light green
+• Warm beige
+
+Also include seasonal palettes:
+
+Spring — pink + sage
+Summer — turquoise + butter yellow
+Autumn — burgundy + cream
+Winter — lavender + icy blue
+
+Do not limit the selection to these examples. Create plenty of combinations so the colour system feels complete.
+
+COLOUR GRID:
+
+Display the combinations in a neat grid, around 2–3 cards per row on mobile depending on available space.
+
+Each colour card should contain:
+
+• The actual colour/pattern preview square
+• The palette name underneath
+• A clear selected state when the user chooses it
+
+Keep everything spacious, clean, and uncluttered.
+
+NAVIGATION:
+
+When the user taps:
+
+More →
+
+they should IMMEDIATELY see the complete More hub with all of these sections.
+
+There should be NO unnecessary intermediate menu and no need to press More again.
+
+Every card must actually work and connect to its existing feature/page.
+
+DO NOT create fake buttons or buttons that do nothing.
+
+IMPORTANT:
+
+Keep the existing Dilly Do functionality intact. This is a UI/organization redesign, not a removal of features.
+
+The final result should feel like a polished, colourful Dilly Do home hub — creative, cozy, organized, playful, and easy to navigate, while still matching the elegant card-based style of the reference screenshots.

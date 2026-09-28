@@ -5,7 +5,7 @@ import { Feather } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import { isLiquidGlassAvailable } from 'expo-glass-effect';
 import { Tabs } from 'expo-router';
-import { Icon, Label, NativeTabs } from 'expo-router/unstable-native-tabs';
+import { NativeTabs } from 'expo-router/unstable-native-tabs';
 import { SymbolView } from 'expo-symbols';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -17,15 +17,15 @@ function NativeTabLayout() {
   return (
     <NativeTabs>
       <NativeTabs.Trigger name="index">
-        <Icon sf={{ default: 'house', selected: 'house' }} />
-        <Label>Home</Label>
+        <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house' }} />
+        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="plan"><Icon sf={{ default: 'sun.max', selected: 'sun.max' }} /><Label>Plan</Label></NativeTabs.Trigger>
-      <NativeTabs.Trigger name="tasks"><Icon sf={{ default: 'checklist', selected: 'checklist' }} /><Label>Tasks</Label></NativeTabs.Trigger>
-      <NativeTabs.Trigger name="discover"><Icon sf={{ default: 'sparkles', selected: 'sparkles' }} /><Label>Discover</Label></NativeTabs.Trigger>
-      <NativeTabs.Trigger name="create"><Icon sf={{ default: 'plus.circle', selected: 'plus.circle.fill' }} /><Label>Create</Label></NativeTabs.Trigger>
-      <NativeTabs.Trigger name="journal"><Icon sf={{ default: 'book', selected: 'book.fill' }} /><Label>Journal</Label></NativeTabs.Trigger>
-      <NativeTabs.Trigger name="profile"><Icon sf={{ default: 'ellipsis.circle', selected: 'ellipsis.circle.fill' }} /><Label>More</Label></NativeTabs.Trigger>
+      <NativeTabs.Trigger name="plan"><NativeTabs.Trigger.Icon sf={{ default: 'sun.max', selected: 'sun.max' }} /><NativeTabs.Trigger.Label>Plan</NativeTabs.Trigger.Label></NativeTabs.Trigger>
+      <NativeTabs.Trigger name="tasks"><NativeTabs.Trigger.Icon sf={{ default: 'checklist', selected: 'checklist' }} /><NativeTabs.Trigger.Label>Tasks</NativeTabs.Trigger.Label></NativeTabs.Trigger>
+      <NativeTabs.Trigger name="discover"><NativeTabs.Trigger.Icon sf={{ default: 'sparkles', selected: 'sparkles' }} /><NativeTabs.Trigger.Label>Discover</NativeTabs.Trigger.Label></NativeTabs.Trigger>
+      <NativeTabs.Trigger name="create"><NativeTabs.Trigger.Icon sf={{ default: 'plus.circle', selected: 'plus.circle.fill' }} /><NativeTabs.Trigger.Label>Create</NativeTabs.Trigger.Label></NativeTabs.Trigger>
+      <NativeTabs.Trigger name="journal"><NativeTabs.Trigger.Icon sf={{ default: 'book', selected: 'book.fill' }} /><NativeTabs.Trigger.Label>Journal</NativeTabs.Trigger.Label></NativeTabs.Trigger>
+      <NativeTabs.Trigger name="profile"><NativeTabs.Trigger.Icon sf={{ default: 'ellipsis.circle', selected: 'ellipsis.circle.fill' }} /><NativeTabs.Trigger.Label>More</NativeTabs.Trigger.Label></NativeTabs.Trigger>
     </NativeTabs>
   );
 }
