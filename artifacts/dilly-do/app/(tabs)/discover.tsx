@@ -314,7 +314,7 @@ function DiscoverContent({ getToken, isSignedIn }: { getToken: () => Promise<str
     setProjectLinkTarget(null);
     setSelectedHobby(null);
     setSelectedActivity(null);
-    router.push(`/create?projectGuidance=discover&ideaName=${encodeURIComponent(target.name)}&ideaId=${encodeURIComponent(target.id)}&ideaKind=${target.kind}` as never);
+    router.push(`/(hub)/create?projectGuidance=discover&ideaName=${encodeURIComponent(target.name)}&ideaId=${encodeURIComponent(target.id)}&ideaKind=${target.kind}` as never);
   };
 
   const tryIdea = async (item: Hobby | Activity) => {

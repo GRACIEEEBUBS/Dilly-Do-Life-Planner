@@ -23,8 +23,9 @@ function NativeTabLayout() {
       <NativeTabs.Trigger name="plan"><NativeTabs.Trigger.Icon sf={{ default: 'sun.max', selected: 'sun.max' }} /><NativeTabs.Trigger.Label>Plan</NativeTabs.Trigger.Label></NativeTabs.Trigger>
       <NativeTabs.Trigger name="tasks"><NativeTabs.Trigger.Icon sf={{ default: 'checklist', selected: 'checklist' }} /><NativeTabs.Trigger.Label>Tasks</NativeTabs.Trigger.Label></NativeTabs.Trigger>
       <NativeTabs.Trigger name="discover"><NativeTabs.Trigger.Icon sf={{ default: 'sparkles', selected: 'sparkles' }} /><NativeTabs.Trigger.Label>Discover</NativeTabs.Trigger.Label></NativeTabs.Trigger>
-      <NativeTabs.Trigger name="create"><NativeTabs.Trigger.Icon sf={{ default: 'plus.circle', selected: 'plus.circle.fill' }} /><NativeTabs.Trigger.Label>Create</NativeTabs.Trigger.Label></NativeTabs.Trigger>
-      <NativeTabs.Trigger name="journal"><NativeTabs.Trigger.Icon sf={{ default: 'book', selected: 'book.fill' }} /><NativeTabs.Trigger.Label>Journal</NativeTabs.Trigger.Label></NativeTabs.Trigger>
+      {/* Keep these screens registered for existing routes, but out of iOS's More overflow menu. */}
+      <NativeTabs.Trigger name="create" hidden />
+      <NativeTabs.Trigger name="journal" hidden />
       <NativeTabs.Trigger name="profile"><NativeTabs.Trigger.Icon sf={{ default: 'ellipsis.circle', selected: 'ellipsis.circle.fill' }} /><NativeTabs.Trigger.Label>More</NativeTabs.Trigger.Label></NativeTabs.Trigger>
     </NativeTabs>
   );
@@ -97,9 +98,9 @@ function ClassicTabLayout() {
       <Tabs.Screen name="plan" options={{ title: 'Plan', tabBarIcon: ({ color }) => <Feather name="sun" size={20} color={color} /> }} />
       <Tabs.Screen name="tasks" options={{ title: 'Tasks', tabBarIcon: ({ color }) => <Feather name="check-square" size={22} color={color} /> }} />
       <Tabs.Screen name="discover" options={{ title: 'Discover', tabBarIcon: ({ color }) => <Feather name="compass" size={22} color={color} /> }} />
-      <Tabs.Screen name="create" options={{ title: 'Create', tabBarIcon: ({ color }) => <Feather name="plus-circle" size={22} color={color} /> }} />
-      <Tabs.Screen name="journal" options={{ title: 'Journal', tabBarIcon: ({ color }) => <Feather name="book-open" size={22} color={color} /> }} />
-      <Tabs.Screen name="profile" options={{ title: 'More', tabBarIcon: ({ color }) => <Feather name="more-horizontal" size={22} color={color} /> }} />
+      <Tabs.Screen name="create" options={{ href: null }} />
+      <Tabs.Screen name="journal" options={{ href: null }} />
+      <Tabs.Screen name="profile" options={{ title: 'More', headerShown: false, tabBarIcon: ({ color }) => <Feather name="more-horizontal" size={22} color={color} /> }} />
     </Tabs>
   );
 }

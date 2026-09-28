@@ -198,10 +198,7 @@ function AccountScrapbook() {
 
   useEffect(() => {
     if (!isLoaded) return;
-    if (!authUserId) {
-      setLoading(false);
-      return;
-    }
+    if (!authUserId) return;
     void loadEntries();
   }, [authUserId, isLoaded, loadEntries]);
 

@@ -126,6 +126,7 @@ function RootLayoutNav() {
   return (
     <Stack screenOptions={{ headerBackTitle: 'Back', headerTitleStyle: { fontFamily: 'PlayfairDisplay_700Bold' } }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="(hub)" options={{ headerShown: false }} />
       <Stack.Screen name="focus" options={{ headerShown: false, presentation: 'card' }} />
       <Stack.Screen name="important-projects" options={{ headerShown: false, presentation: 'card' }} />
       <Stack.Screen name="long-term-projects" options={{ headerShown: false, presentation: 'card' }} />

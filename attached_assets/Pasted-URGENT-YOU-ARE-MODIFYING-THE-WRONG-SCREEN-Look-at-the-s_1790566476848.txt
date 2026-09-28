@@ -1,0 +1,141 @@
+URGENT: YOU ARE MODIFYING THE WRONG SCREEN.
+
+Look at the screenshot I provided. THIS EXACT SCREEN MUST BE REMOVED.
+
+The screen shown contains these three rows:
+
+CREATE
+JOURNAL
+MORE
+
+I DO NOT WANT THIS SCREEN TO EXIST ANYMORE.
+
+Right now you have implemented:
+
+DASHBOARD
+↓
+MORE
+↓
+CREATE / JOURNAL / MORE SCREEN
+↓
+MORE
+↓
+NEW COLOURFUL PAGE
+
+THIS IS WRONG.
+
+I need:
+
+DASHBOARD
+↓
+MORE
+↓
+NEW COLOURFUL MORE HUB
+
+The first tap on “More” from the MAIN DASHBOARD must immediately open the new colourful hub.
+
+DO NOT make the user tap the second “More” shown in the screenshot.
+
+DO NOT redesign the second More destination.
+
+DO NOT leave this Create / Journal / More screen in the navigation.
+
+REMOVE THIS ENTIRE INTERMEDIATE SCREEN FROM THE APP.
+
+IMPORTANT NAVIGATION CHANGE:
+
+Find the navigation/action that is triggered when the user taps the “More” button on the MAIN DASHBOARD.
+
+Change THAT action so it navigates DIRECTLY to the new colourful More Hub.
+
+The destination of the dashboard's More button should be the NEW COLOURFUL HUB.
+
+It should NOT navigate to the old screen containing Create, Journal, and More.
+
+The old Create / Journal / More screen should no longer be reachable through the dashboard.
+
+THE NEW PAGE SHOULD LOOK LIKE THIS:
+
+Dashboard
+↓
+[TAP MORE]
+↓
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+       DILLY DO HUB
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+[ PROFILE ]
+
+[ CREATE ]       [ JOURNAL ]
+
+[ SCRAPBOOK ]    [ HOBBIES ]
+
+[ LONG-TERM PROJECTS ]
+
+[ DESIGN YOUR SPACE ]
+
+[ DILLY DO PRO ]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Make these colourful rounded cards that fill the page.
+
+DO NOT put another “More” card on this page.
+
+DO NOT put another “More” button on this page.
+
+The word “More” should only be the navigation label on the MAIN DASHBOARD.
+
+DESIGN:
+
+Use burgundy + light pink as the default colour theme.
+
+Use VERTICAL stripes as the main pattern.
+
+NO POLKA DOTS.
+
+Some cards should have full vertical burgundy/light-pink striped backgrounds.
+
+Some cards can be solid burgundy.
+
+Some cards can be solid light pink.
+
+Some cards can be cream with burgundy accents.
+
+Do NOT make the whole page plain white.
+
+Do NOT make the old pale screen colourful and keep the same three rows.
+
+The old three-row screen itself must be deleted from this navigation flow.
+
+THEME BEHAVIOUR:
+
+When the user changes their Dilly Do colour theme, the More Hub should automatically update its colours.
+
+For example:
+
+Burgundy + Light Pink theme:
+→ burgundy/light-pink vertical stripes
+
+Teal + Cream theme:
+→ teal/cream vertical stripes
+
+Lavender + Pink theme:
+→ lavender/pink vertical stripes
+
+The layout stays the same, but the colours adapt to the selected theme.
+
+FINAL TEST:
+
+After making this change, test the navigation yourself.
+
+1. Start on the main dashboard.
+2. Tap More.
+3. The colourful card hub must appear IMMEDIATELY.
+4. I must NOT see the Create / Journal / More screen.
+5. I must NOT have to tap More a second time.
+6. There must be no second More button inside the hub.
+
+If tapping More from the dashboard still shows the screenshot's Create / Journal / More screen, THE IMPLEMENTATION IS NOT CORRECT.
+
+Do not simply style the old screen. REMOVE IT FROM THE NAVIGATION FLOW AND MAKE THE DASHBOARD'S MORE BUTTON OPEN THE NEW HUB DIRECTLY.

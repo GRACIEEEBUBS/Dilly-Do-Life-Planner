@@ -7,6 +7,7 @@ import { Card, Header, Pill, Screen, styles } from '@/components/ui';
 import { proThemes } from '@/data/proPack';
 import { useColors } from '@/hooks/useColors';
 import { isRevenueCatPreview, useSubscription } from '@/lib/revenuecat';
+import { PatternFill } from '@/components/PatternFill';
 
 const freeBenefits = [
   'Daily planning, exact times, tasks, completion, and reminders',
@@ -68,7 +69,7 @@ export default function ProPack() {
 
     <Text style={[local.heading, { color: colors.foreground }]}>Pro colour lookbook</Text>
     <Card onPress={() => router.push('/themes' as never)} style={{ backgroundColor: colors.accent, borderColor: colors.accent }}>
-      <View style={local.lookbook}>{proThemes.map(theme => <View key={theme.id} style={[local.themeDot, { backgroundColor: theme.palette.primary, borderColor: theme.palette.background }]} />)}</View>
+      <View style={local.lookbook}>{proThemes.map(theme => <View key={theme.id} style={local.themeSquare}><View style={local.themeHalf}><PatternFill kind={theme.pattern?.left ?? 'solid'} base={theme.palette.background} colour={theme.palette.primary} /></View><View style={local.themeHalf}><PatternFill kind={theme.pattern?.right ?? 'solid'} base={theme.palette.background} colour={theme.palette.secondary} /></View></View>)}</View>
       <View style={[styles.row, { marginTop: 13 }]}><View style={{ flex: 1 }}><Text style={{ color: colors.foreground, fontWeight: '900', fontSize: 17 }}>Explore {proThemes.length} extra looks</Text><Text style={{ color: colors.mutedForeground, marginTop: 4 }}>Sunrise, marigold, coral, berry, golden hour, and more.</Text></View><Ionicons name="chevron-forward" size={20} color={colors.primary} /></View>
     </Card>
     <Card>
@@ -112,7 +113,8 @@ const local = StyleSheet.create({
   featureTitle: { fontFamily: 'PlayfairDisplay_700Bold', fontSize: 17, fontWeight: '900' },
   lookbook: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   legalRow: { flexDirection: 'row', justifyContent: 'center', gap: 16, marginBottom: 15 },
-  themeDot: { width: 26, height: 26, borderRadius: 13, borderWidth: 3 },
+  themeSquare: { width: 31, height: 31, borderRadius: 7, overflow: 'hidden', flexDirection: 'row' },
+  themeHalf: { width: '50%', height: '100%' },
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(35, 24, 22, .55)', padding: 24, justifyContent: 'center' },
   modalCard: { borderWidth: 1, borderRadius: 22, padding: 22 },
   modalTitle: { fontFamily: 'PlayfairDisplay_700Bold', fontSize: 23, fontWeight: '900', marginTop: 12 },

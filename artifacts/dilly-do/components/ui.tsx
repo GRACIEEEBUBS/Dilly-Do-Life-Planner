@@ -5,14 +5,25 @@ import { AccessibilityState, Image, ImageSourcePropType, ImageStyle, Platform, P
 import { useColors } from '@/hooks/useColors';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DoodleIllustration, DoodleScene } from '@/components/DoodleIllustration';
+import { useDillyDoTheme } from '@/context/DillyDoContext';
+import { freeThemes, proThemes } from '@/data/proPack';
+import { getAutoSeason } from '@/constants/colors';
+import { PatternFill } from '@/components/PatternFill';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-export function Screen({ children, scroll = true }: { children: ReactNode; scroll?: boolean }) {
+export function Screen({ children, scroll = true, wallpaperOverride }: { children: ReactNode; scroll?: boolean; wallpaperOverride?: 'stripes' }) {
   const colors = useColors();
+  const { theme } = useDillyDoTheme();
+  const selectedTheme = [...freeThemes, ...proThemes].find(item => item.id === (theme === 'auto' ? getAutoSeason() : theme));
+  const wallpaper = wallpaperOverride ?? (selectedTheme?.pattern?.right !== 'solid' ? selectedTheme?.pattern?.right : selectedTheme?.pattern?.left);
   const insets = useSafeAreaInsets();
   const Body = scroll ? ScrollView : View;
   const bottomPadding = Platform.OS === 'web' ? 128 : 104 + insets.bottom;
-  return <View style={[styles.screen, { backgroundColor: colors.background }]}><View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.seasonalMark, { backgroundColor: colors.secondary }]}><Ionicons name={colors.seasonalIcon as keyof typeof Ionicons.glyphMap} size={15} color={colors.primary} /></View><Body style={[styles.screen, { backgroundColor: 'transparent' }]} contentContainerStyle={scroll ? [styles.content, { paddingBottom: bottomPadding }] : undefined} showsVerticalScrollIndicator={false}>{children}</Body></View>;
+  return <View style={[styles.screen, { backgroundColor: colors.background }]}>
+    {wallpaper && wallpaper !== 'solid' ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: .23 }]}><PatternFill kind={wallpaper} base={colors.background} colour={colors.secondary} /></View> : null}
+    <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.seasonalMark, { backgroundColor: colors.secondary }]}><Ionicons name={colors.seasonalIcon as keyof typeof Ionicons.glyphMap} size={15} color={colors.primary} /></View>
+    <Body style={[styles.screen, { backgroundColor: 'transparent' }]} contentContainerStyle={scroll ? [styles.content, { paddingBottom: bottomPadding }] : undefined} showsVerticalScrollIndicator={false}>{children}</Body>
+  </View>;
 }
 export function Header({ eyebrow, title, action, onAction }: { eyebrow?: string; title: string; action?: string; onAction?: () => void }) {
   const colors = useColors();

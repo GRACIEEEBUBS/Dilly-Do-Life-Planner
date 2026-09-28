@@ -66,6 +66,9 @@ const colors = {
 
 export default colors;
 
+/** The More hub's starting look; user-selected palettes replace this pair. */
+export const moreHubDefault = { primary: '#884958', soft: '#f4d9e0', cream: '#fffaf3' };
+
 export type SeasonName = 'classic' | 'spring' | 'summer' | 'fall' | 'winter' | 'christmas' | 'easter' | 'auto';
 export type SeasonalName = 'spring' | 'summer' | 'fall' | 'christmas';
 export type MatureThemeName = 'ink' | 'olive' | 'terracotta' | 'coastal' | 'plum';
@@ -77,9 +80,9 @@ export type ProThemeName =
 export type ThemeName = SeasonName | MatureThemeName | ProThemeName | 'custom';
 export const seasonalPalettes = {
   spring: { background: '#fcfaf3', foreground: '#302b31', card: '#fffefa', cardForeground: '#302b31', primary: '#d98297', primaryForeground: '#ffffff', secondary: '#e8f1e3', secondaryForeground: '#52604c', muted: '#f3ece7', mutedForeground: '#8e7e7c', accent: '#f4d9e0', accentForeground: '#8f4b54', destructive: '#c6545f', destructiveForeground: '#ffffff', border: '#eaded8', input: '#eaded8' },
-  summer: { background: '#f7fcfb', foreground: '#203334', card: '#ffffff', cardForeground: '#203334', primary: '#47aeb2', primaryForeground: '#ffffff', secondary: '#e3f3f1', secondaryForeground: '#376665', muted: '#eaf3f2', mutedForeground: '#728887', accent: '#f8dfad', accentForeground: '#795b2b', destructive: '#c6545f', destructiveForeground: '#ffffff', border: '#d8e9e6', input: '#d8e9e6' },
-  fall: { background: '#fbf5ed', foreground: '#3a2d29', card: '#fffaf3', cardForeground: '#3a2d29', primary: '#c46d52', primaryForeground: '#ffffff', secondary: '#e6e7d7', secondaryForeground: '#59604b', muted: '#f2e9df', mutedForeground: '#907c70', accent: '#f2d4ba', accentForeground: '#8a4d38', destructive: '#b9514b', destructiveForeground: '#ffffff', border: '#eadbce', input: '#eadbce' },
-  winter: { background: '#f6f9fb', foreground: '#28343a', card: '#ffffff', cardForeground: '#28343a', primary: '#6f9fbd', primaryForeground: '#ffffff', secondary: '#e7eef1', secondaryForeground: '#536a72', muted: '#edf1f4', mutedForeground: '#819199', accent: '#ddd9ef', accentForeground: '#625987', destructive: '#bd626b', destructiveForeground: '#ffffff', border: '#dce6ea', input: '#dce6ea' },
+  summer: { background: '#f7fcfb', foreground: '#203334', card: '#ffffff', cardForeground: '#203334', primary: '#47aeb2', primaryForeground: '#ffffff', secondary: '#f9e8b5', secondaryForeground: '#675222', muted: '#eaf3f2', mutedForeground: '#728887', accent: '#f8dfad', accentForeground: '#795b2b', destructive: '#c6545f', destructiveForeground: '#ffffff', border: '#d8e9e6', input: '#d8e9e6' },
+  fall: { background: '#fbf5ed', foreground: '#3a2d29', card: '#fffaf3', cardForeground: '#3a2d29', primary: '#884958', primaryForeground: '#ffffff', secondary: '#f1e5d1', secondaryForeground: '#624b39', muted: '#f2e9df', mutedForeground: '#907c70', accent: '#eed4c8', accentForeground: '#783e4b', destructive: '#b9514b', destructiveForeground: '#ffffff', border: '#eadbce', input: '#eadbce' },
+  winter: { background: '#f6f9fb', foreground: '#28343a', card: '#ffffff', cardForeground: '#28343a', primary: '#8273a7', primaryForeground: '#ffffff', secondary: '#dbeef5', secondaryForeground: '#465d70', muted: '#edf1f4', mutedForeground: '#819199', accent: '#ddd9ef', accentForeground: '#625987', destructive: '#bd626b', destructiveForeground: '#ffffff', border: '#dce6ea', input: '#dce6ea' },
   christmas: { background: '#fbf7ef', foreground: '#302c29', card: '#fffdf8', cardForeground: '#302c29', primary: '#9a4d53', primaryForeground: '#ffffff', secondary: '#e4eee3', secondaryForeground: '#48604e', muted: '#f2e9dc', mutedForeground: '#8b7d70', accent: '#ead9b1', accentForeground: '#765b29', destructive: '#a9424c', destructiveForeground: '#ffffff', border: '#e7dacc', input: '#e7dacc' },
   easter: { background: '#fffaf5', foreground: '#342f36', card: '#fffefa', cardForeground: '#342f36', primary: '#a686c1', primaryForeground: '#ffffff', secondary: '#e4f0df', secondaryForeground: '#566653', muted: '#f5ebe9', mutedForeground: '#91848a', accent: '#f4dc9a', accentForeground: '#7d6330', destructive: '#c65d6d', destructiveForeground: '#ffffff', border: '#ecdfdc', input: '#ecdfdc' },
 } as const;
