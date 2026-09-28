@@ -94,6 +94,10 @@ function AccountScrapbook() {
   const colors = useColors();
   const router = useRouter();
   const { getToken, isLoaded, isSignedIn, userId } = useAuth();
+  // Clerk can return a new getToken function on render. Keep the latest one
+  // without turning the scrapbook's loading effect into a request loop.
+  const getTokenRef = useRef(getToken);
+  getTokenRef.current = getToken;
   const params = useLocalSearchParams<{ entryId?: string | string[]; projectId?: string | string[]; projectTitle?: string | string[]; new?: string | string[] }>();
   const routeEntryId = Array.isArray(params.entryId) ? params.entryId[0] : params.entryId;
   const projectId = Array.isArray(params.projectId) ? params.projectId[0] : params.projectId;
@@ -155,7 +159,7 @@ function AccountScrapbook() {
     setLoading(true);
     setError('');
     try {
-      const next = await fetchScrapbook(getToken);
+      const next = await fetchScrapbook(() => getTokenRef.current());
       if (!isCurrentIdentity(identity) || request !== listRequestRef.current) return;
       setEntries(next);
       setEntriesUserId(identity.userId);
@@ -175,7 +179,7 @@ function AccountScrapbook() {
     } finally {
       if (isCurrentIdentity(identity) && request === listRequestRef.current) setLoading(false);
     }
-  }, [authUserId, getToken, isCurrentIdentity, routeEntryId]);
+  }, [authUserId, isCurrentIdentity, routeEntryId]);
 
   useLayoutEffect(() => {
     setEntries([]);

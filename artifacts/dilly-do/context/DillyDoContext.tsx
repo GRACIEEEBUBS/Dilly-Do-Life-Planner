@@ -88,9 +88,13 @@ export type LongTermProject = {
   archived: boolean;
   milestones: LongTermProjectMilestone[];
   entries: LongTermProjectEntry[];
+  scrapbookEntryId?: string;
+  scrapbookSavedForUserId?: string;
   createdAt: string;
   updatedAt: string;
 };
+const checklistProgress = (items: LongTermProjectMilestone[]) =>
+  items.length ? Math.round(items.filter(item => item.completed).length / items.length * 100) : 0;
 export type RecommendationAnswers = Record<string, string[]>;
 export type FocusSettings = { enabled: boolean; minutes: number; message: string };
 export type CustomPalette = {
@@ -887,7 +891,7 @@ type ContextValue = State & {
   addProject: (title: string, description: string, subtasks?: string[], icon?: string, details?: Partial<Omit<Project, 'id' | 'title' | 'description' | 'subtasks'>>) => void; updateProject: (id: string, project: Partial<Omit<Project, 'id'>>) => void; deleteProject: (id: string) => void; addSubtask: (projectId: string, title: string) => void; toggleSubtask: (projectId: string, subtaskId: string) => void; deleteSubtask: (projectId: string, subtaskId: string) => void; moveSubtask: (projectId: string, subtaskId: string, direction: 'up' | 'down') => void; linkProjectStepTask: (projectId: string, subtaskId: string, taskId: string) => void;
   addImportantProject: (project: Omit<ImportantProject, 'id' | 'order' | 'createdAt'>) => string; updateImportantProject: (id: string, project: Partial<Omit<ImportantProject, 'id'>>) => void; toggleImportantProject: (id: string) => void; deleteImportantProject: (id: string) => void; moveImportantProject: (id: string, direction: 'up' | 'down') => void;
   addLongTermProject: (project: Pick<LongTermProject, 'title' | 'description' | 'targetDate'>, milestones?: string[]) => string;
-  updateLongTermProject: (id: string, project: Partial<Pick<LongTermProject, 'title' | 'description' | 'targetDate' | 'progress' | 'completed' | 'archived'>>) => void;
+  updateLongTermProject: (id: string, project: Partial<Pick<LongTermProject, 'title' | 'description' | 'targetDate' | 'archived' | 'scrapbookEntryId' | 'scrapbookSavedForUserId'>>) => void;
   deleteLongTermProject: (id: string) => void;
   addLongTermEntry: (projectId: string, note: string, date?: string) => void;
   addLongTermMilestone: (projectId: string, title: string) => void;
@@ -948,8 +952,10 @@ export function DillyDoProvider({ children }: { children: ReactNode }) {
           });
           const restoredLongTermProjects = (Array.isArray(saved.longTermProjects) ? saved.longTermProjects : []).map(project => ({
             ...project,
-            progress: Math.max(0, Math.min(100, Number(project.progress) || 0)),
-            completed: Boolean(project.completed),
+             progress: Array.isArray(project.milestones) && project.milestones.length
+               ? checklistProgress(project.milestones) : Math.max(0, Math.min(100, Number(project.progress) || 0)),
+             completed: Array.isArray(project.milestones) && project.milestones.length
+               ? project.milestones.every((item: LongTermProjectMilestone) => item.completed) : Boolean(project.completed),
             archived: Boolean(project.archived),
             milestones: Array.isArray(project.milestones) ? project.milestones : [],
             entries: Array.isArray(project.entries) ? project.entries : [],
@@ -1100,8 +1106,6 @@ export function DillyDoProvider({ children }: { children: ReactNode }) {
       longTermProjects: s.longTermProjects.map(item => item.id === projectId ? {
         ...item,
         ...project,
-        progress: project.progress === undefined ? item.progress : Math.max(0, Math.min(100, Math.round(project.progress))),
-        completed: project.completed ?? (project.progress !== undefined && project.progress >= 100 ? true : item.completed),
         updatedAt: new Date().toISOString(),
       } : item),
     })),
@@ -1116,19 +1120,29 @@ export function DillyDoProvider({ children }: { children: ReactNode }) {
     })),
     addLongTermMilestone: (projectId, title) => update(s => ({
       ...s,
-      longTermProjects: s.longTermProjects.map(item => item.id === projectId && title.trim() ? {
-        ...item,
-        milestones: [...item.milestones, { id: id(), title: title.trim(), completed: false }],
-        updatedAt: new Date().toISOString(),
-      } : item),
+      longTermProjects: s.longTermProjects.map(item => {
+        if (item.id !== projectId || !title.trim()) return item;
+        const milestones = [...item.milestones, { id: id(), title: title.trim(), completed: false }];
+        return {
+          ...item, milestones,
+          progress: checklistProgress(milestones),
+          completed: false,
+          updatedAt: new Date().toISOString(),
+        };
+      }),
     })),
     toggleLongTermMilestone: (projectId, milestoneId) => update(s => ({
       ...s,
-      longTermProjects: s.longTermProjects.map(item => item.id === projectId ? {
-        ...item,
-        milestones: item.milestones.map(milestone => milestone.id === milestoneId ? { ...milestone, completed: !milestone.completed } : milestone),
-        updatedAt: new Date().toISOString(),
-      } : item),
+      longTermProjects: s.longTermProjects.map(item => {
+        if (item.id !== projectId || !item.milestones.some(milestone => milestone.id === milestoneId)) return item;
+        const milestones = item.milestones.map(milestone => milestone.id === milestoneId ? { ...milestone, completed: !milestone.completed } : milestone);
+        return {
+          ...item, milestones,
+          progress: checklistProgress(milestones),
+          completed: milestones.length > 0 && milestones.every(milestone => milestone.completed),
+          updatedAt: new Date().toISOString(),
+        };
+      }),
     })),
     addImportantProject: project => {
       const projectId = id();
