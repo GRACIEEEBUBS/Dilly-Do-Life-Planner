@@ -20,7 +20,6 @@ import {
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { DillyDoProvider } from '@/context/DillyDoContext';
-import { ActivityOnboarding } from '@/components/ActivityOnboarding';
 import { getDeveloperAccess, setAuthTokenGetter, setBaseUrl } from '@workspace/api-client-react';
 import { isRevenueCatBillingSupported, SubscriptionProvider, useSubscription } from '@/lib/revenuecat';
 import { ClerkLoaded, ClerkProvider, useAuth } from '@clerk/expo';
@@ -189,7 +188,6 @@ export default function RootLayout() {
                 <KeyboardProvider>
                   <OptionalClerkProvider>
                     <RootLayoutNav />
-                    <ActivityOnboarding />
                   </OptionalClerkProvider>
                 </KeyboardProvider>
               </GestureHandlerRootView>

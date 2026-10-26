@@ -8,7 +8,6 @@ import { freeThemes, packLabel, proThemes, ThemeCollection } from '@/data/proPac
 import { useColors } from '@/hooks/useColors';
 import { useSubscription } from '@/lib/revenuecat';
 import baseColors, { customThemeSwatches, getAutoSeason, maturePalettes, readableForeground, seasonalPalettes } from '@/constants/colors';
-import { PatternFill } from '@/components/PatternFill';
 
 const filters = ['All', 'Free', 'Seasonal', 'Mature', 'Warm', 'Vibrant'];
 const classicLooks: ThemeCollection[] = [
@@ -43,7 +42,7 @@ export default function Themes() {
     </Card>
     <View style={local.filters}>{filters.map(item => <Pressable accessibilityRole="button" accessibilityState={{ selected: filter === item }} key={item} onPress={() => setFilter(item)} style={[local.filter, { backgroundColor: filter === item ? colors.primary : colors.secondary }]}><Text style={{ color: filter === item ? colors.primaryForeground : colors.secondaryForeground, fontWeight: '800', fontSize: 12 }}>{item}</Text></Pressable>)}</View>
     <View style={local.sectionRow}><Text style={[local.heading, { color: colors.foreground }]}>{filter === 'All' ? 'All themes' : filter}</Text><Pill>{allThemes.length}</Pill></View>
-    <Text style={{ color: colors.mutedForeground, fontSize: 13, lineHeight: 19, marginBottom: 14 }}>Each square shows the main colour on the left and the supporting colour on the right. Stripes and dots are part of the actual look.</Text>
+    <Text style={{ color: colors.mutedForeground, fontSize: 13, lineHeight: 19, marginBottom: 14 }}>Each square shows the main colour on the left and the supporting colour on the right. All themes use plain backgrounds.</Text>
     <View style={local.grid}>{allThemes.map(item => <ThemeCard key={item.id} item={item} selected={theme === item.id && (item.pack === 'free' || isPro)} unlocked={isPro} checking={isLoading && !isPro} onPress={async () => {
       if (item.pack === 'free') setTheme(item.id);
       else if (await verifyPro()) setTheme(item.id);
@@ -79,8 +78,8 @@ function ThemeCard({ item, selected, unlocked, checking, onPress }: { item: Them
   const locked = item.pack === 'pro' && !unlocked;
   return <Pressable disabled={checking && item.pack === 'pro'} accessibilityRole="button" accessibilityLabel={`${item.name} colour combination, ${packLabel(item.pack)}${locked ? ', locked until payment is confirmed' : ''}`} accessibilityState={{ selected, disabled: checking && item.pack === 'pro' }} onPress={onPress} style={[local.themeCard, { backgroundColor: colors.card, borderColor: selected ? colors.primary : colors.border, opacity: checking && item.pack === 'pro' ? .65 : 1 }]}>
     <View style={[local.preview, { borderColor: colors.border }]}>
-      <View style={local.previewHalf}><PatternFill kind={item.pattern?.left ?? 'solid'} base={item.palette.background} colour={item.palette.primary} /></View>
-      <View style={local.previewHalf}><PatternFill kind={item.pattern?.right ?? 'solid'} base={item.palette.background} colour={item.palette.secondary} /></View>
+      <View style={[local.previewHalf, { backgroundColor: item.palette.primary }]} />
+      <View style={[local.previewHalf, { backgroundColor: item.palette.secondary }]} />
     </View>
     <View style={local.nameRow}><Text style={{ color: colors.foreground, fontWeight: '900', flex: 1 }}>{item.name}</Text>{locked ? <Ionicons name="lock-closed-outline" size={15} color={colors.mutedForeground} /> : selected ? <Ionicons name="checkmark-circle" size={17} color={colors.primary} /> : null}</View>
     <Text style={{ color: item.pack === 'pro' ? colors.primary : colors.mutedForeground, fontSize: 11, fontWeight: '900', marginTop: 4 }}>{packLabel(item.pack)} · {item.collection}</Text>

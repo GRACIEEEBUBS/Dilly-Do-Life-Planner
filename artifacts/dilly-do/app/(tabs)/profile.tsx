@@ -7,7 +7,6 @@ import { useDillyDo } from '@/context/DillyDoContext';
 import { Card, Field, Screen } from '@/components/ui';
 import { ActivityOnboarding } from '@/components/ActivityOnboarding';
 import { useAuth, useUser } from '@clerk/expo';
-import { PatternFill } from '@/components/PatternFill';
 import { useDillyDoTheme } from '@/context/DillyDoContext';
 import { moreHubDefault, readableForeground } from '@/constants/colors';
 
@@ -28,7 +27,7 @@ export default function Profile() {
   const [activityChooserOpen, setActivityChooserOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   return <>
-    <Screen wallpaperOverride="stripes">
+    <Screen>
       <View style={local.hubHeading}>
         <View><Text style={[local.hubEyebrow, { color: colors.primary }]}>YOUR SPACE</Text><Text style={[local.hubTitle, { color: colors.foreground }]}>Dilly Do Hub</Text></View>
         <Image source={require('../../assets/images/icon.png')} accessibilityLabel="Dilly Do logo" style={local.hubLogo} />
@@ -53,14 +52,14 @@ export default function Profile() {
         <Card onPress={() => Alert.alert('Privacy', 'Your planner data stays on this device. When you sign in, scrapbook entries are synced privately to your account. An AI request is sent to the Dilly Do service only when you choose Refine with AI.')}><View style={{ flexDirection: 'row', alignItems: 'center' }}><Ionicons name="shield-checkmark-outline" size={23} color={colors.primary} /><View style={{ marginLeft: 12, flex: 1 }}><Text style={{ color: colors.foreground, fontWeight: '700' }}>Privacy & permissions</Text><Text style={{ color: colors.mutedForeground, marginTop: 4 }}>Review how Dilly Do uses your data</Text></View><Ionicons name="chevron-forward" size={19} color={colors.mutedForeground} /></View></Card>
       </View> : null}
       <View style={local.hubGrid}>
-        <HubCard icon="add-circle-outline" title="Create" detail="Tasks, projects & new ideas" tone="sage" pattern="stripes" onPress={() => router.push('/(hub)/create' as never)} />
+        <HubCard icon="add-circle-outline" title="Create" detail="Tasks, projects & new ideas" tone="sage" onPress={() => router.push('/(hub)/create' as never)} />
         <HubCard icon="book-outline" title="Journal" detail="Write about your day" tone="pink" onPress={() => router.push('/(hub)/journal' as never)} />
-        <HubCard icon="albums-outline" title="Scrapbook" detail="Photos, notes & memories" tone="cream" pattern="stripes" onPress={() => router.push('/scrapbook' as never)} />
+        <HubCard icon="albums-outline" title="Scrapbook" detail="Photos, notes & memories" tone="cream" onPress={() => router.push('/scrapbook' as never)} />
         <HubCard icon="compass-outline" title="Hobbies & activities" detail="Explore things to try" tone="sage" onPress={() => router.push('/(tabs)/discover' as never)} />
         <HubCard icon="briefcase-outline" title="Long-term projects" detail={`${longTermProjects.filter(project => !project.archived).length} active · Grow a big idea`} tone="cream" wide onPress={() => router.push('/long-term-projects' as never)} />
         <HubCard icon="star-outline" title="Important projects" detail={`${importantProjects.length} saved · Keep priorities close`} tone="pink" onPress={() => router.push('/important-projects' as never)} />
-        <HubCard icon="sunny-outline" title="Morning & focus" detail="Routines, reminders & quiet time" tone="cream" pattern="stripes" onPress={() => router.push('/focus' as never)} />
-        <HubCard icon="color-palette-outline" title="Colour theme" detail="Design your space with colours & stripes" tone="sage" pattern="stripes" wide onPress={() => router.push('/themes' as never)} />
+        <HubCard icon="sunny-outline" title="Morning & focus" detail="Routines, reminders & quiet time" tone="cream" onPress={() => router.push('/focus' as never)} />
+        <HubCard icon="color-palette-outline" title="Colour theme" detail="Design your space with colours" tone="sage" wide onPress={() => router.push('/themes' as never)} />
         <HubCard icon="sparkles-outline" title="Dilly Do Pro" detail="Explore premium colour collections" tone="pro" wide onPress={() => router.push('/pro-pack' as never)} />
       </View>
     </Screen>
@@ -77,12 +76,11 @@ export default function Profile() {
   </>;
 }
 
-function HubCard({ icon, title, detail, tone, pattern = 'solid', wide = false, expanded, onPress }: {
+function HubCard({ icon, title, detail, tone, wide = false, expanded, onPress }: {
   icon: keyof typeof Ionicons.glyphMap;
   title: string;
   detail: string;
   tone: 'sage' | 'pink' | 'cream' | 'pro';
-  pattern?: 'solid' | 'stripes';
   wide?: boolean;
   expanded?: boolean;
   onPress: () => void;
@@ -90,7 +88,7 @@ function HubCard({ icon, title, detail, tone, pattern = 'solid', wide = false, e
   const colors = useColors();
   const hub = useHubPalette();
   const base = tone === 'pro' ? hub.primary : tone === 'cream' ? hub.cream : hub.soft;
-  const ink = readableForeground(pattern === 'stripes' ? hub.cream : base);
+  const ink = readableForeground(base);
   return <Pressable
     accessibilityRole="button"
     accessibilityLabel={`${title}. ${detail}`}
@@ -98,11 +96,10 @@ function HubCard({ icon, title, detail, tone, pattern = 'solid', wide = false, e
     onPress={onPress}
     style={({ pressed }) => [local.hubCard, wide ? local.wideCard : local.halfCard, { backgroundColor: base, borderColor: colors.border, opacity: pressed ? .86 : 1 }]}
   >
-    {pattern !== 'solid' ? <PatternFill kind={pattern} base={hub.soft} colour={hub.primary} style={StyleSheet.absoluteFill} /> : null}
     <View style={[local.cardIcon, { backgroundColor: hub.cream }]}>
       <Ionicons name={icon} size={20} color={hub.primary} />
     </View>
-    <View style={[local.cardCopy, pattern === 'stripes' && !wide ? local.stripedCopy : null, { backgroundColor: pattern === 'solid' ? 'transparent' : hub.cream }]}>
+    <View style={local.cardCopy}>
       <Text style={[local.cardTitle, { color: ink }]}>{title}</Text>
       <Text style={[local.cardDetail, { color: ink }]}>{detail}</Text>
       <Ionicons name={expanded ? 'chevron-up' : 'arrow-forward'} size={16} color={tone === 'pro' ? ink : hub.primary} style={{ marginTop: 5 }} />
@@ -221,7 +218,6 @@ const local = StyleSheet.create({
   wideCard: { width: '100%', minHeight: 100, flexDirection: 'row', alignItems: 'center', gap: 13 },
   cardIcon: { width: 37, height: 37, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   cardCopy: { borderRadius: 11, padding: 6, flex: 1, justifyContent: 'flex-end' },
-  stripedCopy: { flex: undefined },
   cardTitle: { fontFamily: 'PlayfairDisplay_700Bold', fontSize: 17, lineHeight: 21 },
   cardDetail: { fontFamily: 'Inter_400Regular', fontSize: 11, lineHeight: 15, marginTop: 2 },
   profileDetails: { marginTop: 9, marginBottom: 10 },
