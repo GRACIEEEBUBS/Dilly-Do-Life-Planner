@@ -9,10 +9,10 @@ import { useSubscription } from '@/lib/revenuecat';
 export function ProFeatureGate({ feature, children, embedded = false, onUpgrade }: {
   feature: string; children: ReactNode; embedded?: boolean; onUpgrade?: () => void;
 }) {
-  const { isPro, isLoading } = useSubscription();
+  const { hasFeatureAccess, isLoading } = useSubscription();
   const colors = useColors();
   const router = useRouter();
-  if (isPro) return <>{children}</>;
+  if (hasFeatureAccess) return <>{children}</>;
   const content = isLoading ? <ActivityIndicator color={colors.primary} accessibilityLabel="Checking Pro access" /> : <>
     <Header eyebrow="DILLY DO PRO" title={feature} />
     <Card>

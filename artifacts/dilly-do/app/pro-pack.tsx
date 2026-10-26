@@ -25,7 +25,7 @@ const proBenefits = [
 export default function ProPack() {
   const colors = useColors();
   const router = useRouter();
-  const { isPro, isDeveloper, isLoading, isPurchasing, isRestoring, billingAvailable, monthlyPackage, yearlyPackage, statusMessage, purchase, restore, manage } = useSubscription();
+  const { isPro, isFreeAccess, isDeveloper, isLoading, isPurchasing, isRestoring, billingAvailable, monthlyPackage, yearlyPackage, statusMessage, purchase, restore, manage } = useSubscription();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [resultMessage, setResultMessage] = useState<string>();
   const [selectedTerm, setSelectedTerm] = useState<'monthly' | 'yearly'>('monthly');
@@ -46,6 +46,22 @@ export default function ProPack() {
     const result = await restore();
     setResultMessage(result.message);
   };
+
+  if (isFreeAccess) return <Screen>
+    <Stack.Screen options={{ headerShown: false }} />
+    <Header eyebrow="FREE FOR NOW" title="Everything is open." />
+    <Card>
+      <Text style={{ color: colors.foreground, fontSize: 21, fontWeight: '900' }}>No subscription needed</Text>
+      <Text style={{ color: colors.mutedForeground, lineHeight: 21, marginTop: 10 }}>Important Projects, Morning Focus, Crazy Day, and all colours are temporarily free for everyone. New subscriptions are paused.</Text>
+      {proBenefits.map(item => <View key={item} style={local.benefitRow}><Ionicons name="checkmark-circle" size={20} color={colors.primary} /><Text style={{ color: colors.foreground, lineHeight: 19, marginLeft: 9, flex: 1 }}>{item}</Text></View>)}
+      <Pressable accessibilityRole="button" onPress={() => router.replace('/')} style={[local.primaryButton, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, fontWeight: '900' }}>Go to Home</Text></Pressable>
+    </Card>
+    {isPro && !isDeveloper ? <Card>
+      <Text style={{ color: colors.mutedForeground, lineHeight: 20 }}>Free access does not cancel an existing store subscription. You can manage its renewal in your app store.</Text>
+      <Pressable onPress={() => manage().catch(error => setResultMessage(error instanceof Error ? error.message : 'Could not open subscription settings.'))} style={[local.restoreButton, { borderColor: colors.primary }]}><Text style={{ color: colors.primary, fontWeight: '900' }}>Manage subscription</Text></Pressable>
+      {resultMessage ? <Text accessibilityLiveRegion="polite" style={{ color: colors.mutedForeground }}>{resultMessage}</Text> : null}
+    </Card> : null}
+  </Screen>;
 
   return <Screen>
     <Stack.Screen options={{ headerShown: false }} />

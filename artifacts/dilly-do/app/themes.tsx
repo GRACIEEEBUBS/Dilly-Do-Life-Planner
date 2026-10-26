@@ -20,7 +20,7 @@ export default function Themes() {
   const colors = useColors();
   const router = useRouter();
   const { theme, setTheme, customPalette, setCustomPalette } = useDillyDo();
-  const { isPro, isLoading, verifyPro } = useSubscription();
+  const { hasFeatureAccess, isFreeAccess, isLoading, verifyFeatureAccess } = useSubscription();
   const [filter, setFilter] = useState('All');
   const [background, setBackground] = useState(customPalette?.background ?? customThemeSwatches.backgrounds[0]);
   const [primary, setPrimary] = useState(customPalette?.primary ?? customThemeSwatches.primaries[0]);
@@ -32,20 +32,20 @@ export default function Themes() {
       setAccent(customPalette.accent);
     }
   }, [customPalette]);
-  const allThemes = useMemo(() => [...freeThemes, ...proThemes].filter(item => filter === 'All' || (filter === 'Free' ? item.pack === 'free' : item.collection === filter)), [filter]);
+  const allThemes = useMemo(() => [...freeThemes, ...proThemes].filter(item => filter === 'All' || (filter === 'Free' ? isFreeAccess || item.pack === 'free' : item.collection === filter)), [filter, isFreeAccess]);
 
   return <Screen>
     <Stack.Screen options={{ headerShown: false }} />
     <Header eyebrow="MAKE IT YOURS" title="Design your space" action="Back" onAction={() => router.replace('/(tabs)/profile' as never)} />
     <Card style={{ backgroundColor: colors.secondary, borderColor: colors.secondary }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={[local.heroIcon, { backgroundColor: colors.card }]}><Ionicons name="color-palette-outline" size={25} color={colors.primary} /></View><View style={{ flex: 1, marginLeft: 12 }}><Text style={[local.heroTitle, { color: colors.foreground }]}>Colour your planning space</Text><Text style={{ color: colors.mutedForeground, lineHeight: 19, marginTop: 4 }}>12 combinations are free, including Sunrise Glow and Apricot. Pro adds 18 more warm, vibrant looks.</Text></View></View>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={[local.heroIcon, { backgroundColor: colors.card }]}><Ionicons name="color-palette-outline" size={25} color={colors.primary} /></View><View style={{ flex: 1, marginLeft: 12 }}><Text style={[local.heroTitle, { color: colors.foreground }]}>Colour your planning space</Text><Text style={{ color: colors.mutedForeground, lineHeight: 19, marginTop: 4 }}>{isFreeAccess ? 'All colour combinations are free for now. Choose any look without a subscription.' : '12 combinations are free, including Sunrise Glow and Apricot. Pro adds 18 more warm, vibrant looks.'}</Text></View></View>
     </Card>
     <View style={local.filters}>{filters.map(item => <Pressable accessibilityRole="button" accessibilityState={{ selected: filter === item }} key={item} onPress={() => setFilter(item)} style={[local.filter, { backgroundColor: filter === item ? colors.primary : colors.secondary }]}><Text style={{ color: filter === item ? colors.primaryForeground : colors.secondaryForeground, fontWeight: '800', fontSize: 12 }}>{item}</Text></Pressable>)}</View>
     <View style={local.sectionRow}><Text style={[local.heading, { color: colors.foreground }]}>{filter === 'All' ? 'All themes' : filter}</Text><Pill>{allThemes.length}</Pill></View>
     <Text style={{ color: colors.mutedForeground, fontSize: 13, lineHeight: 19, marginBottom: 14 }}>Each square shows the main colour on the left and the supporting colour on the right. All themes use plain backgrounds.</Text>
-    <View style={local.grid}>{allThemes.map(item => <ThemeCard key={item.id} item={item} selected={theme === item.id && (item.pack === 'free' || isPro)} unlocked={isPro} checking={isLoading && !isPro} onPress={async () => {
+    <View style={local.grid}>{allThemes.map(item => <ThemeCard key={item.id} item={item} selected={theme === item.id && (item.pack === 'free' || hasFeatureAccess)} unlocked={hasFeatureAccess} checking={isLoading && !hasFeatureAccess} onPress={async () => {
       if (item.pack === 'free') setTheme(item.id);
-      else if (await verifyPro()) setTheme(item.id);
+      else if (await verifyFeatureAccess()) setTheme(item.id);
       else router.push('/pro-pack' as never);
     }} />)}</View>
     <Text style={[local.heading, { color: colors.foreground, marginTop: 18, marginBottom: 9 }]}>Familiar free looks</Text>

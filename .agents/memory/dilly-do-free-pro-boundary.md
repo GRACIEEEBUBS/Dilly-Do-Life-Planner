@@ -3,6 +3,16 @@ name: Dilly Do Free and Pro boundary
 description: Product rules for preserving the Free Pack and presenting the optional Pro Pack honestly.
 ---
 
+## Temporary free-access instruction
+
+On 2026-10-26, after defining the paid features below, the user said: “just for now keep evrything free when i tell you to lock down then lock them again.” All otherwise-paid features and colours must remain free until the owner explicitly asks to restore paid locks. Completing store setup or subscription-testing work does not authorize relocking.
+
+**Why:** The owner wants open access for now, not fake paid subscribers or permanent removal of subscription support.
+
+**How to apply:** Keep feature access separate from paid subscription status, pause new purchase entry points during free access, and retain the paid boundary below for later restoration. Do not cancel existing store subscriptions or erase saved data. Seasonal availability and private-account protections still apply.
+
+## Paid boundary to restore only on request
+
 Free includes everyday planning, discovery, memories, goals, Long-term Projects, reminders, and free themes (including Sunrise Glow and Apricot). The user explicitly changed the Pro boundary on 2026-10-26: Important Projects, Morning Focus with routine checklists, and personalized Crazy Day planning are Pro-only, alongside the extra colour combinations. Pro is monthly or yearly. Keep existing saved data when access ends; never delete it as part of locking a feature. One developer account may receive Pro access at no charge after a server-side verified-email check. Never use a password or a device-supplied email to grant access.
 
 **Why:** The user's latest explicit request supersedes the earlier colour-only subscription and free-routine boundary. The app must not imply a purchase succeeded or advertise planned tools as delivered before native billing and those tools are ready. The developer exception is separate from subscriptions.

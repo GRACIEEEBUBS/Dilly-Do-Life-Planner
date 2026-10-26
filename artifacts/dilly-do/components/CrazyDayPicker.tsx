@@ -36,7 +36,7 @@ export function CrazyDayPicker({ visible, onClose }: { visible: boolean; onClose
   const colors = useColors();
   const router = useRouter();
   const { generateCrazyDay, addTask, tasks, today } = useDillyDo();
-  const { verifyPro } = useSubscription();
+  const { verifyFeatureAccess } = useSubscription();
   const [selectedDate, setSelectedDate] = useState(today);
   const [kind, setKind] = useState<CrazyDayKind | null>(null);
   const [goals, setGoals] = useState('');
@@ -89,7 +89,7 @@ export function CrazyDayPicker({ visible, onClose }: { visible: boolean; onClose
     setAdding(true);
     setError('');
     try {
-      if (!(await verifyPro())) {
+      if (!(await verifyFeatureAccess())) {
         setError('We could not verify Pro access. Check your connection or restore your subscription from Dilly Do Pro.');
         return;
       }

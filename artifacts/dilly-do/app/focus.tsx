@@ -7,6 +7,7 @@ import { Card, Field, Header, IconButton, Pill, Screen, styles } from '@/compone
 import { useColors } from '@/hooks/useColors';
 import { confirmAction } from '@/components/confirmAction';
 import { ProFeatureGate } from '@/components/ProFeatureGate';
+import { TEMPORARY_FREE_ACCESS } from '@/config/access';
 
 const pad = (value: number) => String(value).padStart(2, '0');
 const readableSeconds = (seconds: number) => `${pad(Math.floor(seconds / 60))}:${pad(seconds % 60)}`;
@@ -90,7 +91,7 @@ function FocusAndRoutine() {
   return (
     <Screen>
       <Stack.Screen options={{ headerShown: false }} />
-      <Header eyebrow="MORNING FOCUS · PRO" title="Begin without the rush." action="Exit" onAction={() => router.replace('/')} />
+      <Header eyebrow={TEMPORARY_FREE_ACCESS ? 'MORNING FOCUS · FREE FOR NOW' : 'MORNING FOCUS · PRO'} title="Begin without the rush." action="Exit" onAction={() => router.replace('/')} />
 
       <Card style={{ backgroundColor: colors.accent, borderColor: colors.accent }}>
         <View style={styles.row}><View style={[local.focusIcon, { backgroundColor: colors.card }]}><Ionicons name="leaf-outline" size={25} color={colors.primary} /></View><View style={{ flex: 1, marginLeft: 12 }}><Text style={[local.title, { color: colors.foreground }]}>Peaceful Focus</Text><Text style={{ color: colors.mutedForeground, lineHeight: 20 }}>A quiet in-app timer for one small, intentional block.</Text></View></View>

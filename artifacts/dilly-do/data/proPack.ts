@@ -1,4 +1,5 @@
 import { seasonalPalettes, maturePalettes, proPalettes } from '@/constants/colors';
+import { TEMPORARY_FREE_ACCESS } from '@/config/access';
 
 export type Pack = 'free' | 'pro';
 
@@ -68,4 +69,4 @@ export const proFeatures: ProFeature[] = [
   { id: 'collections', title: 'Exclusive collections', description: 'Unlock the full lookbook of seasonal, aesthetic, and special-day ideas.', icon: 'albums-outline' },
 ];
 
-export const packLabel = (pack: Pack) => pack === 'pro' ? 'PRO ✨' : 'FREE';
+export const packLabel = (pack: Pack) => pack === 'pro' ? (TEMPORARY_FREE_ACCESS ? 'FREE FOR NOW' : 'PRO ✨') : 'FREE';

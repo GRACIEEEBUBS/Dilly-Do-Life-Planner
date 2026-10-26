@@ -2,6 +2,7 @@ import Constants from 'expo-constants';
 import React, { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import Purchases, { CustomerInfo, PurchasesOfferings, PurchasesPackage } from 'react-native-purchases';
+import { TEMPORARY_FREE_ACCESS } from '@/config/access';
 
 export const REVENUECAT_ENTITLEMENT_IDENTIFIER = 'dilly_do_pro';
 
@@ -12,6 +13,8 @@ type BillingResult = {
 
 type SubscriptionContextValue = {
   isPro: boolean;
+  isFreeAccess: boolean;
+  hasFeatureAccess: boolean;
   isDeveloper: boolean;
   identityVerified: boolean;
   isLoading: boolean;
@@ -25,6 +28,7 @@ type SubscriptionContextValue = {
   restore: () => Promise<BillingResult>;
   manage: () => Promise<void>;
   verifyPro: () => Promise<boolean>;
+  verifyFeatureAccess: () => Promise<boolean>;
   identify: (userId: string | null) => Promise<boolean>;
   setDeveloperAccess: (userId: string | null, granted: boolean) => void;
 };
@@ -303,6 +307,7 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
   const yearlyPackage = offerings?.current?.availablePackages.find(item => item.identifier === '$rc_annual');
 
   const purchase = useCallback(async (selectedPackage: PurchasesPackage): Promise<BillingResult> => {
+    if (TEMPORARY_FREE_ACCESS) return { status: 'failed', message: 'Everything is free for now. New subscriptions are paused.' };
     if (!identityVerifiedRef.current) return { status: 'failed', message: 'Subscription access is paused while this account is being verified.' };
     if (!supportsStoreBilling) return { status: 'failed', message: 'Subscriptions are unavailable in this preview.' };
     if (!offerings?.current?.availablePackages.some(item => item.identifier === selectedPackage.identifier)) {
@@ -380,8 +385,15 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
     return identityVerifiedRef.current && hasPro(verifiedCustomerInfo);
   }, [developerAccess, refresh]);
 
+  const verifyFeatureAccess = useCallback(async () => {
+    if (TEMPORARY_FREE_ACCESS) return true;
+    return verifyPro();
+  }, [verifyPro]);
+
   const value = useMemo<SubscriptionContextValue>(() => ({
     isPro: Boolean(developerAccess?.granted) || (supportsStoreBilling && identityVerified && hasPro(customerInfo)),
+    isFreeAccess: TEMPORARY_FREE_ACCESS,
+    hasFeatureAccess: TEMPORARY_FREE_ACCESS || Boolean(developerAccess?.granted) || (supportsStoreBilling && identityVerified && hasPro(customerInfo)),
     isDeveloper: Boolean(developerAccess?.granted),
     identityVerified,
     isLoading,
@@ -395,9 +407,10 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
     restore,
     manage,
     verifyPro,
+    verifyFeatureAccess,
     identify,
     setDeveloperAccess,
-  }), [customerInfo, developerAccess, identityVerified, isLoading, isPurchasing, isRestoring, billingAvailable, monthlyPackage, yearlyPackage, statusMessage, identify, purchase, restore, manage, verifyPro, setDeveloperAccess]);
+  }), [customerInfo, developerAccess, identityVerified, isLoading, isPurchasing, isRestoring, billingAvailable, monthlyPackage, yearlyPackage, statusMessage, identify, purchase, restore, manage, verifyPro, verifyFeatureAccess, setDeveloperAccess]);
 
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

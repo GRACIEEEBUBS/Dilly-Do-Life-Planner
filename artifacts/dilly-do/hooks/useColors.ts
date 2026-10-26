@@ -20,8 +20,8 @@ export function useColors() {
   const scheme = useColorScheme();
   type Palette = typeof colors.light;
   const { theme: selectedTheme, customPalette } = useDillyDoTheme();
-  const { isPro } = useSubscription();
-  const effectiveTheme = selectedTheme.startsWith('pro-') && !isPro && !freeThemes.some(item => item.id === selectedTheme) ? 'spring' : selectedTheme;
+  const { hasFeatureAccess } = useSubscription();
+  const effectiveTheme = selectedTheme.startsWith('pro-') && !hasFeatureAccess && !freeThemes.some(item => item.id === selectedTheme) ? 'spring' : selectedTheme;
   const season = effectiveTheme === 'auto' ? getAutoSeason() : effectiveTheme;
   if (selectedTheme === 'custom' && customPalette) return { ...customPalette, radius: colors.radius, season: 'custom', seasonalIcon: 'color-palette-outline' };
   const palette =
