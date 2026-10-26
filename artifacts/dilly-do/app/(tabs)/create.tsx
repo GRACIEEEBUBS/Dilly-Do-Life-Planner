@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { HomeModal as Modal } from '@/components/HomeExit';
 import { useColors } from '@/hooks/useColors';
 import { Activity, Hobby, Project, ProjectStatus, Task, useDillyDo } from '@/context/DillyDoContext';
 import { Card, Field, Header, IconButton, Pill, Screen, styles } from '@/components/ui';

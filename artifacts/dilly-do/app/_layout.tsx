@@ -24,7 +24,8 @@ import { getDeveloperAccess, setAuthTokenGetter, setBaseUrl } from '@workspace/a
 import { isRevenueCatBillingSupported, SubscriptionProvider, useSubscription } from '@/lib/revenuecat';
 import { ClerkLoaded, ClerkProvider, useAuth } from '@clerk/expo';
 import { tokenCache } from '@clerk/expo/token-cache';
-import { Platform } from 'react-native';
+import { Platform, View } from 'react-native';
+import { HomeExit } from '@/components/HomeExit';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
@@ -144,6 +145,9 @@ function GuestBillingIdentityBridge() {
 
 function RootLayoutNav() {
   return (
+    <View style={{ flex: 1 }}>
+      <HomeExit />
+      <View style={{ flex: 1 }}>
     <Stack screenOptions={{ headerBackTitle: 'Back', headerTitleStyle: { fontFamily: 'PlayfairDisplay_700Bold' } }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="(hub)" options={{ headerShown: false }} />
@@ -155,6 +159,8 @@ function RootLayoutNav() {
       <Stack.Screen name="sign-in" options={{ headerShown: false }} />
       <Stack.Screen name="sign-up" options={{ headerShown: false }} />
     </Stack>
+      </View>
+    </View>
   );
 }
 

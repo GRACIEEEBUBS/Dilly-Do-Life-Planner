@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { HomeModal as Modal } from '@/components/HomeExit';
 import { useDillyDo } from '@/context/DillyDoContext';
 import { IconButton, VisualImage, styles } from '@/components/ui';
 import { useColors } from '@/hooks/useColors';

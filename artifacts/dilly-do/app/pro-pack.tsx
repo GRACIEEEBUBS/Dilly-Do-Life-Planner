@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { HomeModal as Modal } from '@/components/HomeExit';
 import type { PurchasesPackage } from 'react-native-purchases';
 import { Card, Header, Pill, Screen, styles } from '@/components/ui';
 import { proThemes } from '@/data/proPack';

@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useRouter } from 'expo-router';
 import React, { useMemo, useState } from 'react';
-import { ImageSourcePropType, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ImageSourcePropType, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { HomeModal as Modal } from '@/components/HomeExit';
 import { confirmAction } from '@/components/confirmAction';
 import { Card, Field, Header, IconButton, Pill, Screen, styles, VisualImage } from '@/components/ui';
 import { ImportantProject, useDillyDo } from '@/context/DillyDoContext';

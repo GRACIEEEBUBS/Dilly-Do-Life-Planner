@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '@clerk/expo';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { HomeModal as Modal } from '@/components/HomeExit';
 import { useRouter } from 'expo-router';
 import { useColors } from '@/hooks/useColors';
 import { Activity, Hobby, useDillyDo } from '@/context/DillyDoContext';

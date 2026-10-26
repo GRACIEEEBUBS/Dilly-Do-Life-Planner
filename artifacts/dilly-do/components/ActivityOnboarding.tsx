@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useMemo, useState } from 'react';
-import { ImageSourcePropType, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ImageSourcePropType, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { HomeModal as Modal } from '@/components/HomeExit';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DoodleScene } from '@/components/DoodleIllustration';
 import { Field, VisualImage } from '@/components/ui';
@@ -41,7 +42,7 @@ export function ActivityOnboarding({ visible, initialSelected, mode = 'onboardin
   }, [modalVisible, initialSelected, isEdit, chosenActivityIds]);
 
   return <Modal visible={modalVisible} animationType="slide" onRequestClose={onClose}>
-    <View style={[local.screen, { backgroundColor: colors.background, paddingTop: Math.max(insets.top, 24), paddingBottom: Math.max(insets.bottom, 22) }]}>
+    <View style={[local.screen, { backgroundColor: colors.background, paddingTop: 16, paddingBottom: Math.max(insets.bottom, 22) }]}>
       {isEdit && <Pressable accessibilityLabel="Close activity choices" onPress={onClose} style={local.closeButton}><Ionicons name="close" size={25} color={colors.foreground} /></Pressable>}
       <Text style={[local.eyebrow, { color: colors.primary }]}>{isEdit ? 'YOUR INTERESTS' : 'WELCOME TO DILLY DO'}</Text>
       <Text style={[local.title, { color: colors.foreground }]}>{isEdit ? 'What would you like to explore now?' : 'What would you actually like to try?'}</Text>
