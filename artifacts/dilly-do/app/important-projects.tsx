@@ -7,6 +7,7 @@ import { confirmAction } from '@/components/confirmAction';
 import { Card, Field, Header, IconButton, Pill, Screen, styles, VisualImage } from '@/components/ui';
 import { ImportantProject, useDillyDo } from '@/context/DillyDoContext';
 import { useColors } from '@/hooks/useColors';
+import { ProFeatureGate } from '@/components/ProFeatureGate';
 
 type SourceType = ImportantProject['sourceType'];
 type Priority = ImportantProject['priority'];
@@ -18,7 +19,11 @@ const priorities: { value: Priority; label: string }[] = [
   { value: 'normal', label: 'Normal' },
 ];
 
-export default function ImportantProjects() {
+export default function ImportantProjectsScreen() {
+  return <ProFeatureGate feature="Important Projects"><ImportantProjects /></ProFeatureGate>;
+}
+
+function ImportantProjects() {
   const colors = useColors();
   const router = useRouter();
   const { importantProjects, projects, hobbies, activities, addImportantProject, updateImportantProject, toggleImportantProject, deleteImportantProject, moveImportantProject } = useDillyDo();

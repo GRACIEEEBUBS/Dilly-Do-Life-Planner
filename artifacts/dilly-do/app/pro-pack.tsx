@@ -12,8 +12,14 @@ import { isRevenueCatPreview, useSubscription } from '@/lib/revenuecat';
 const freeBenefits = [
   'Daily planning, exact times, tasks, completion, and reminders',
   'A large Discover library with activities, hobbies, images, and basic matching',
-  'Memories, goals, Important Projects, routines, and the Long-term Projects file',
+  'Memories, goals, and the Long-term Projects file',
   '12 curated free colours, including Sunrise Glow and Apricot, and a personal colour builder',
+];
+const proBenefits = [
+  'Important Projects to keep your priorities together',
+  'Morning Focus: build routines, tick off steps, and use a peaceful focus timer',
+  'Crazy Day: answer a quick quiz and get a schedule built around your goals',
+  '18 extra colour combinations',
 ];
 
 export default function ProPack() {
@@ -45,7 +51,7 @@ export default function ProPack() {
     <Stack.Screen options={{ headerShown: false }} />
     <Header eyebrow="OPTIONAL EXTRAS" title="Dilly Do Pro" action="Back" onAction={() => router.replace('/(tabs)/profile' as never)} />
     <Card style={{ backgroundColor: colors.secondary, borderColor: colors.primary }}>
-      <View style={styles.row}><View style={[local.heroIcon, { backgroundColor: colors.card }]}><Ionicons name="sparkles" size={27} color={colors.primary} /></View><View style={{ flex: 1, marginLeft: 13 }}><Text style={[local.heroTitle, { color: colors.foreground }]}>More colour for your space</Text><Text style={{ color: colors.mutedForeground, lineHeight: 20, marginTop: 5 }}>An optional monthly or yearly subscription for 18 warm, vibrant combinations.</Text></View></View>
+      <View style={styles.row}><View style={[local.heroIcon, { backgroundColor: colors.card }]}><Ionicons name="sparkles" size={27} color={colors.primary} /></View><View style={{ flex: 1, marginLeft: 13 }}><Text style={[local.heroTitle, { color: colors.foreground }]}>More support for your day</Text><Text style={{ color: colors.mutedForeground, lineHeight: 20, marginTop: 5 }}>Important Projects, Morning Focus, personalized Crazy Day planning, and extra colours. Choose monthly or yearly.</Text></View></View>
       <View style={local.priceRow}><Pill active>{isDeveloper ? 'DEVELOPER ACCESS' : isPro ? 'PRO ACTIVE' : 'DILLY DO PRO'}</Pill><Text style={{ color: colors.mutedForeground, fontSize: 12 }}>Free stays complete</Text></View>
       {!isPro && (monthlyPackage || yearlyPackage) ? <View accessibilityRole="radiogroup" style={local.termRow}>
         {([['monthly', monthlyPackage], ['yearly', yearlyPackage]] as const).filter(([, item]) => Boolean(item)).map(([term, item]) =>
@@ -58,13 +64,15 @@ export default function ProPack() {
       {!isPro ? <Pressable disabled={!billingAvailable || !selectedPackage || isLoading || isPurchasing} onPress={() => setConfirmOpen(true)} style={[local.primaryButton, { backgroundColor: colors.primary, opacity: billingAvailable && selectedPackage && !isLoading ? 1 : .5 }]}><Ionicons name="card-outline" size={18} color={colors.primaryForeground} /><Text style={{ color: colors.primaryForeground, fontWeight: '900', marginLeft: 7 }}>{isPurchasing ? 'Confirming payment…' : priceString ? `Subscribe for ${priceString} / ${effectiveTerm === 'yearly' ? 'year' : 'month'}` : 'Subscription unavailable'}</Text></Pressable> : null}
       {!isPro ? <Pressable disabled={!billingAvailable || isRestoring} onPress={completeRestore} style={[local.restoreButton, { borderColor: colors.primary }]}><Text style={{ color: colors.primary, fontWeight: '900' }}>{isRestoring ? 'Checking purchases…' : 'Restore subscription'}</Text></Pressable> : null}
       {isPro && !isDeveloper ? <Pressable onPress={() => manage().catch(error => setResultMessage(error instanceof Error ? error.message : 'Could not open subscription settings.'))} style={[local.restoreButton, { borderColor: colors.primary }]}><Text style={{ color: colors.primary, fontWeight: '900' }}>Manage subscription</Text></Pressable> : null}
-      {isDeveloper ? <Text style={{ color: colors.mutedForeground, marginTop: 10 }}>Pro looks are available to your verified developer account at no charge.</Text> : null}
+      {isDeveloper ? <Text style={{ color: colors.mutedForeground, marginTop: 10 }}>Pro features are available to your verified developer account at no charge.</Text> : null}
       {productTitle && !isPro ? <Text style={{ color: colors.mutedForeground, fontSize: 12, lineHeight: 17, marginTop: 9 }}>{productTitle} · price and renewal terms are supplied by your app store.</Text> : null}
       {(resultMessage ?? statusMessage) ? <Text accessibilityLiveRegion="polite" style={{ color: colors.mutedForeground, fontSize: 12, lineHeight: 17, marginTop: 9 }}>{resultMessage ?? statusMessage}</Text> : null}
       {isRevenueCatPreview && !isPro ? <Text style={{ color: colors.mutedForeground, fontSize: 11, lineHeight: 16, marginTop: 7 }}>Preview builds do not grant Pro unless RevenueCat returns an active verified entitlement.</Text> : null}
     </Card>
 
-    <Text style={[local.heading, { color: colors.foreground }]}>Your Free Pack remains complete</Text>
+    <Text style={[local.heading, { color: colors.foreground }]}>Included with Pro</Text>
+    <Card>{proBenefits.map(item => <View key={item} style={local.benefitRow}><Ionicons name="checkmark-circle" size={20} color={colors.primary} /><Text style={{ color: colors.foreground, lineHeight: 19, marginLeft: 9, flex: 1 }}>{item}</Text></View>)}</Card>
+    <Text style={[local.heading, { color: colors.foreground }]}>Always in your Free Pack</Text>
     <Card>{freeBenefits.map(item => <View key={item} style={local.benefitRow}><Ionicons name="checkmark-circle" size={20} color={colors.primary} /><Text style={{ color: colors.foreground, lineHeight: 19, marginLeft: 9, flex: 1 }}>{item}</Text></View>)}</Card>
 
 

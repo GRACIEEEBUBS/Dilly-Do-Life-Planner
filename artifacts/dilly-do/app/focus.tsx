@@ -6,11 +6,16 @@ import { useDillyDo, Routine } from '@/context/DillyDoContext';
 import { Card, Field, Header, IconButton, Pill, Screen, styles } from '@/components/ui';
 import { useColors } from '@/hooks/useColors';
 import { confirmAction } from '@/components/confirmAction';
+import { ProFeatureGate } from '@/components/ProFeatureGate';
 
 const pad = (value: number) => String(value).padStart(2, '0');
 const readableSeconds = (seconds: number) => `${pad(Math.floor(seconds / 60))}:${pad(seconds % 60)}`;
 
-export default function FocusAndRoutine() {
+export default function FocusAndRoutineScreen() {
+  return <ProFeatureGate feature="Morning Focus"><FocusAndRoutine /></ProFeatureGate>;
+}
+
+function FocusAndRoutine() {
   const colors = useColors();
   const router = useRouter();
   const {
@@ -85,7 +90,7 @@ export default function FocusAndRoutine() {
   return (
     <Screen>
       <Stack.Screen options={{ headerShown: false }} />
-      <Header eyebrow="MORNING & FOCUS" title="Begin without the rush." action="Exit" onAction={() => router.replace('/')} />
+      <Header eyebrow="MORNING FOCUS · PRO" title="Begin without the rush." action="Exit" onAction={() => router.replace('/')} />
 
       <Card style={{ backgroundColor: colors.accent, borderColor: colors.accent }}>
         <View style={styles.row}><View style={[local.focusIcon, { backgroundColor: colors.card }]}><Ionicons name="leaf-outline" size={25} color={colors.primary} /></View><View style={{ flex: 1, marginLeft: 12 }}><Text style={[local.title, { color: colors.foreground }]}>Peaceful Focus</Text><Text style={{ color: colors.mutedForeground, lineHeight: 20 }}>A quiet in-app timer for one small, intentional block.</Text></View></View>
@@ -114,7 +119,8 @@ export default function FocusAndRoutine() {
         <Field value={active.wakeTime} onChangeText={wakeTime => updateRoutine(active.id, { wakeTime })} placeholder="Wake time · 07:30" />
         <Pressable onPress={() => { void toggleReminder(active); }} style={[local.reminderRow, { borderColor: colors.border }]}><Ionicons name={active.reminder ? 'notifications' : 'notifications-outline'} size={20} color={active.reminder ? colors.primary : colors.mutedForeground} /><View style={{ flex: 1, marginLeft: 10 }}><Text style={{ color: colors.foreground, fontWeight: '800' }}>{active.reminder ? 'Morning reminder on' : 'Turn on morning reminder'}</Text><Text style={{ color: colors.mutedForeground, fontSize: 12, marginTop: 2 }}>{notificationSupported ? 'We will ask only when you enable it, then remind you when it is time to move on to each timed step.' : 'On iPhone or Android, reminders can let you know when it is time to move on to each timed step.'}</Text></View></Pressable>
         <Text style={[local.stepHeading, { color: colors.foreground }]}>Steps</Text>
-         {active.steps.length === 0 ? <Text style={{ color: colors.mutedForeground }}>Add the first tiny step that makes mornings kinder.</Text> : active.steps.map(step => <Pressable key={step.id} onPress={() => toggleRoutineStep(active.id, step.id)} style={[local.step, { borderColor: colors.border }]}><View style={[local.stepTime, { backgroundColor: colors.secondary }]}><Ionicons name="time-outline" size={15} color={colors.primary} /><Text style={{ color: colors.primary, fontSize: 11, fontWeight: '900', marginTop: 2 }}>{step.time ?? '—:—'}</Text></View><View style={{ flex: 1, marginLeft: 11 }}><Text style={{ color: step.completed ? colors.mutedForeground : colors.foreground, textDecorationLine: step.completed ? 'line-through' : 'none', fontWeight: '700' }}>{step.title}</Text><Text style={{ color: colors.mutedForeground, fontSize: 12, marginTop: 2 }}>{step.minutes} min</Text></View><Ionicons name={step.completed ? 'checkmark-circle' : 'ellipse-outline'} size={21} color={step.completed ? colors.primary : colors.mutedForeground} /></Pressable>)}
+         {active.steps.length === 0 ? <Text style={{ color: colors.mutedForeground }}>Add the first tiny step that makes mornings kinder.</Text> : active.steps.map(step => <Pressable key={step.id} accessibilityRole="checkbox" accessibilityState={{ checked: step.completed }} accessibilityLabel={step.title} onPress={() => toggleRoutineStep(active.id, step.id)} style={[local.step, { borderColor: colors.border }]}><View style={[local.stepTime, { backgroundColor: colors.secondary }]}><Ionicons name="time-outline" size={15} color={colors.primary} /><Text style={{ color: colors.primary, fontSize: 11, fontWeight: '900', marginTop: 2 }}>{step.time ?? '—:—'}</Text></View><View style={{ flex: 1, marginLeft: 11 }}><Text style={{ color: step.completed ? colors.mutedForeground : colors.foreground, textDecorationLine: step.completed ? 'line-through' : 'none', fontWeight: '700' }}>{step.title}</Text><Text style={{ color: colors.mutedForeground, fontSize: 12, marginTop: 2 }}>{step.minutes} min</Text></View><Ionicons name={step.completed ? 'checkmark-circle' : 'ellipse-outline'} size={21} color={step.completed ? colors.primary : colors.mutedForeground} /></Pressable>)}
+         {active.steps.length > 0 && completed > 0 ? <Pressable accessibilityRole="button" onPress={() => updateRoutine(active.id, { steps: active.steps.map(step => ({ ...step, completed: false })) })} style={{ paddingVertical: 13 }}><Text style={{ color: colors.primary, fontWeight: '800' }}>Reset checkmarks for a new morning</Text></Pressable> : null}
          <Text style={{ color: colors.mutedForeground, fontSize: 12, marginTop: 14, marginBottom: 7 }}>Add a step to your little timeline</Text>
          <View style={local.stepInputs}><View style={{ flex: 1 }}><Field value={newStep} onChangeText={setNewStep} placeholder="A gentle next step" /></View><View style={local.timeInput}><Field value={newStepTime} onChangeText={setNewStepTime} placeholder="07:45" /></View></View>
          {stepTimeError ? <Text style={[local.timeError, { color: colors.primary }]}>Use a valid time like 07:45</Text> : null}

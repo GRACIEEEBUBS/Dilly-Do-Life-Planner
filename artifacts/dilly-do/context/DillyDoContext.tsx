@@ -10,6 +10,7 @@ import { localDateKey } from '../data/dateKeys';
 import { SeasonalAvailability, springAvailability, summerAvailability, autumnAvailability, winterAvailability, easterAvailability, isIdeaAvailable } from '../data/seasonalAvailability';
 import { useCurrentLocalDate } from '../hooks/useCurrentLocalDate';
 import { customItemIcon } from '../data/customIcons';
+import { CrazyDayAnswers, crazyDayMatchScore, personalizeCrazyDay } from '../data/crazyDay';
 
 export type Task = {
   id: string;
@@ -900,7 +901,7 @@ type ContextValue = State & {
   addRoutine: (name: string, wakeTime: string) => string; updateRoutine: (id: string, routine: Partial<Omit<Routine, 'id'>>) => void; deleteRoutine: (id: string) => void; addRoutineStep: (routineId: string, title: string, minutes: number, time?: string) => void; toggleRoutineStep: (routineId: string, stepId: string) => void; setFocusSettings: (settings: Partial<FocusSettings>) => void;
   requestNotificationPermission: () => Promise<boolean>; scheduleTaskReminder: (task: Task) => Promise<boolean>; cancelTaskReminder: (task: Task) => Promise<void>; scheduleRoutineReminder: (routine: Routine) => Promise<boolean>; cancelRoutineReminder: (routine: Routine) => Promise<void>;
   completeOnboarding: (ids: string[]) => void; updateActivityChoices: (ids: string[]) => void; updateRecommendationAnswers: (answers: RecommendationAnswers) => void; addGeneratedIdeas: (hobbies: Hobby[], activities: Activity[]) => void;
-  generateCrazyDay: (date: string) => Activity[];
+  generateCrazyDay: (date: string, answers?: CrazyDayAnswers) => Activity[];
 };
 const Ctx = createContext<ContextValue | null>(null);
 const id = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -1193,7 +1194,7 @@ export function DillyDoProvider({ children }: { children: ReactNode }) {
     toggleRoutineStep: (routineId, stepId) => update(s => ({ ...s, routines: s.routines.map(routine => routine.id === routineId ? { ...routine, steps: routine.steps.map(step => step.id === stepId ? { ...step, completed: !step.completed } : step) } : routine) })),
     setFocusSettings: settings => update(s => ({ ...s, focusSettings: { ...s.focusSettings, ...settings } })),
     requestNotificationPermission, scheduleTaskReminder, cancelTaskReminder, scheduleRoutineReminder, cancelRoutineReminder,
-     generateCrazyDay: date => {
+     generateCrazyDay: (date, answers) => {
        const availabilityDate = new Date(`${date}T12:00:00`);
       const chosen = state.chosenActivityIds.flatMap(reference => {
         if (reference.startsWith('activity:')) {
@@ -1236,7 +1237,7 @@ export function DillyDoProvider({ children }: { children: ReactNode }) {
        const selected = new Set<string>();
        const pick = (section: DaySection, count: number) => candidates
          .filter(item => daySectionFor(item) === section && !selected.has(item.id))
-         .sort((a, b) => Number(!preferredIds.has(a.id)) - Number(!preferredIds.has(b.id)) || score(a) - score(b))
+         .sort((a, b) => (answers ? crazyDayMatchScore(b, answers) - crazyDayMatchScore(a, answers) : 0) || Number(!preferredIds.has(a.id)) - Number(!preferredIds.has(b.id)) || score(a) - score(b))
          .slice(0, count)
          .map(item => {
            selected.add(item.id);
@@ -1246,11 +1247,11 @@ export function DillyDoProvider({ children }: { children: ReactNode }) {
        if (scheduled.length < 6) {
          candidates
            .filter(item => !selected.has(item.id))
-           .sort((a, b) => score(a) - score(b))
+           .sort((a, b) => (answers ? crazyDayMatchScore(b, answers) - crazyDayMatchScore(a, answers) : 0) || score(a) - score(b))
            .slice(0, 6 - scheduled.length)
            .forEach(item => scheduled.push(item));
        }
-       return scheduled;
+       return personalizeCrazyDay(scheduled, answers);
     },
   }), [state, loading, today]);
   return <ThemeContext.Provider value={{ theme: state.theme, customPalette: state.customPalette }}><Ctx.Provider value={value}>{children}</Ctx.Provider></ThemeContext.Provider>;

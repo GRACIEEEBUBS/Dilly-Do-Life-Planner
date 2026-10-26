@@ -226,14 +226,14 @@ function DiscoverContent({ getToken, isSignedIn }: { getToken: () => Promise<str
   const generalActivities = useMemo(() => availableActivities.filter(activity => !isSeasonalIdea(activity)), [availableActivities]);
   const recommendationProfile = useMemo(() => buildRecommendationProfile(chosenActivityIds, generalHobbies, generalActivities, recommendationAnswers), [chosenActivityIds, generalHobbies, generalActivities, recommendationAnswers]);
   const filterOptions = useMemo(() => optionsFor(mode === 'hobbies' ? hobbies : activities), [mode, hobbies, activities]);
-  const searchHobbies = useMemo(() => (searchTerm || hasActiveFilters ? hobbies : generalHobbies)
+  const searchHobbies = useMemo(() => (searchTerm || hasActiveFilters ? availableHobbies : generalHobbies)
     .filter(hobby => (!searchTerm || searchableText(hobby).includes(searchTerm)) && matchesFilters(hobby, filters))
     .sort((a, b) => searchTerm ? searchRank(a, searchTerm) - searchRank(b, searchTerm) : 0),
-    [hobbies, generalHobbies, searchTerm, hasActiveFilters, filters]);
-  const searchActivities = useMemo(() => (searchTerm || hasActiveFilters ? activities : generalActivities)
+    [availableHobbies, generalHobbies, searchTerm, hasActiveFilters, filters]);
+  const searchActivities = useMemo(() => (searchTerm || hasActiveFilters ? availableActivities : generalActivities)
     .filter(activity => (!searchTerm || searchableText(activity).includes(searchTerm)) && matchesFilters(activity, filters))
     .sort((a, b) => searchTerm ? searchRank(a, searchTerm) - searchRank(b, searchTerm) : 0),
-    [activities, generalActivities, searchTerm, hasActiveFilters, filters]);
+    [availableActivities, generalActivities, searchTerm, hasActiveFilters, filters]);
   const prioritizedHobbies = useMemo(() => searchTerm ? searchHobbies : prioritizeRecommendations(searchHobbies, 'hobbies', recommendationProfile, currentSeason), [searchTerm, searchHobbies, recommendationProfile, currentSeason]);
   const prioritizedActivities = useMemo(() => searchTerm ? searchActivities : prioritizeRecommendations(searchActivities, 'activities', recommendationProfile, currentSeason), [searchTerm, searchActivities, recommendationProfile, currentSeason]);
   const finderMatches = useMemo(() => finderResults
@@ -254,15 +254,15 @@ function DiscoverContent({ getToken, isSignedIn }: { getToken: () => Promise<str
     : 0;
   const otherMode = mode === 'hobbies' ? 'activities' : 'hobbies';
   const otherModeSearchMatches = searchTerm
-    ? (mode === 'hobbies' ? activities : hobbies).filter(item => searchableText(item).includes(searchTerm)).length
+    ? (mode === 'hobbies' ? availableActivities : availableHobbies).filter(item => searchableText(item).includes(searchTerm)).length
     : 0;
   const switchMode = (nextMode: Mode, carrySearch = false) => {
     if (carrySearch && searchTerm) setQueries(current => ({ ...current, [nextMode]: query }));
     setMode(nextMode);
     setShowAll(false);
   };
-  const chosen = hobbies.find(hobby => hobby.id === selectedHobby);
-  const chosenActivity = activities.find(activity => activity.id === selectedActivity);
+  const chosen = availableHobbies.find(hobby => hobby.id === selectedHobby);
+  const chosenActivity = availableActivities.find(activity => activity.id === selectedActivity);
   const question = finderQuestions[finderStep];
 
   const beginFinder = () => {
@@ -286,16 +286,20 @@ function DiscoverContent({ getToken, isSignedIn }: { getToken: () => Promise<str
 
 
   const addHobbyToPlan = (hobby: Hobby) => {
+    if (!isIdeaAvailable(hobby)) return;
     addTask({ title: `Try ${hobby.name}`, date: today, time: 'Anytime', category: 'Hobby', priority: 'low', completed: false, notes: hobby.reason, image: hobby.image, doodle: hobby.image ? undefined : hobby.doodle, sourceType: 'catalog' });
     setSelectedHobby(null);
   };
 
   const openProjectPicker = (item: Hobby | Activity, kind: ProjectLinkTarget['kind']) => {
+    if (!isIdeaAvailable(item)) return;
     setProjectLinkTarget({ kind, id: item.id, name: item.name });
   };
 
   const linkItemToProject = (project: Project) => {
     if (!projectLinkTarget) return;
+    const item = [...availableHobbies, ...availableActivities].find(idea => idea.id === projectLinkTarget.id);
+    if (!item || !isIdeaAvailable(item)) return;
     if (projectLinkTarget.kind === 'hobby') {
       if (!(project.relatedHobbyIds ?? []).includes(projectLinkTarget.id)) {
         updateProject(project.id, { relatedHobbyIds: [...(project.relatedHobbyIds ?? []), projectLinkTarget.id] });
@@ -311,6 +315,8 @@ function DiscoverContent({ getToken, isSignedIn }: { getToken: () => Promise<str
 
   const startProjectForIdea = () => {
     if (!projectLinkTarget) return;
+    const item = [...availableHobbies, ...availableActivities].find(idea => idea.id === projectLinkTarget.id);
+    if (!item || !isIdeaAvailable(item)) return;
     const target = projectLinkTarget;
     setProjectLinkTarget(null);
     setSelectedHobby(null);
@@ -319,6 +325,7 @@ function DiscoverContent({ getToken, isSignedIn }: { getToken: () => Promise<str
   };
 
   const tryIdea = async (item: Hobby | Activity) => {
+    if (!isIdeaAvailable(item)) return;
     if (!isSignedIn) {
       setSelectedHobby(null);
       setSelectedActivity(null);

@@ -57,8 +57,8 @@ export default function Profile() {
         <HubCard icon="albums-outline" title="Scrapbook" detail="Photos, notes & memories" tone="cream" onPress={() => router.push('/scrapbook' as never)} />
         <HubCard icon="compass-outline" title="Hobbies & activities" detail="Explore things to try" tone="sage" onPress={() => router.push('/(tabs)/discover' as never)} />
         <HubCard icon="briefcase-outline" title="Long-term projects" detail={`${longTermProjects.filter(project => !project.archived).length} active · Grow a big idea`} tone="cream" wide onPress={() => router.push('/long-term-projects' as never)} />
-        <HubCard icon="star-outline" title="Important projects" detail={`${importantProjects.length} saved · Keep priorities close`} tone="pink" onPress={() => router.push('/important-projects' as never)} />
-        <HubCard icon="sunny-outline" title="Morning & focus" detail="Routines, reminders & quiet time" tone="cream" onPress={() => router.push('/focus' as never)} />
+        <HubCard icon="star-outline" title="Important projects" detail={`Pro · ${importantProjects.length} saved · Keep priorities close`} tone="pink" onPress={() => router.push('/important-projects' as never)} />
+        <HubCard icon="sunny-outline" title="Morning Focus" detail="Pro · Routine checklists, reminders & quiet time" tone="cream" onPress={() => router.push('/focus' as never)} />
         <HubCard icon="color-palette-outline" title="Colour theme" detail="Design your space with colours" tone="sage" wide onPress={() => router.push('/themes' as never)} />
         <HubCard icon="sparkles-outline" title="Dilly Do Pro" detail="Explore premium colour collections" tone="pro" wide onPress={() => router.push('/pro-pack' as never)} />
       </View>
