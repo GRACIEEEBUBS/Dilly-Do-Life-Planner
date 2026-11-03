@@ -1,7 +1,7 @@
 // Read-only subscription configuration report. Never prints API keys or credentials.
 import { ReplitConnectors } from '@replit/connectors-sdk';
 import { createClient } from '@replit/revenuecat-sdk/client';
-import { listProjects, listApps, listProducts, listEntitlements, listOfferings, listPackages, getProductsFromEntitlement } from '@replit/revenuecat-sdk';
+import { listProjects, listApps, listProducts, listEntitlements, listOfferings, listPackages, getProductsFromEntitlement, getProductStoreState } from '@replit/revenuecat-sdk';
 
 async function getUncachableRevenueCatClient() {
   const connectors = new ReplitConnectors();
@@ -29,7 +29,7 @@ async function main() {
   const { data: offerings } = await listOfferings({ client, path, throwOnError: true });
   console.log(JSON.stringify({
     apps: apps.items.map(item => ({ id: item.id, name: item.name, type: item.type })),
-    products: products.items.map(item => ({ id: item.id, appId: item.app_id, storeIdentifier: item.store_identifier, type: item.type })),
+    products: products.items.map(item => ({ id: item.id, appId: item.app_id, storeIdentifier: item.store_identifier, type: item.type, indicativePrice: item.indicative_price })),
     entitlements: entitlements.items.map(item => ({ id: item.id, lookupKey: item.lookup_key, name: item.display_name })),
     offerings: offerings.items.map(item => ({ id: item.id, lookupKey: item.lookup_key, current: item.is_current })),
   }, null, 2));
@@ -40,6 +40,16 @@ async function main() {
   for (const entitlement of entitlements.items.filter(item => item.lookup_key === 'dilly_do_pro')) {
     const { data } = await getProductsFromEntitlement({ client, path: { ...path, entitlement_id: entitlement.id }, throwOnError: true });
     console.log(JSON.stringify({ entitlement: entitlement.lookup_key, attachedProductIds: data.items.map(item => item.id) }, null, 2));
+  }
+  for (const product of products.items.filter(item => item.store_identifier.includes('monthly'))) {
+    const { data, error } = await getProductStoreState({ client, path: { ...path, product_id: product.id } });
+    console.log(JSON.stringify({
+      monthlyStoreReadiness: product.store_identifier,
+      store: data?.store,
+      status: data?.store_status,
+      warnings: data?.warnings,
+      error: error ? { type: error.type, message: error.message } : undefined,
+    }, null, 2));
   }
 }
 main().catch(error => { console.error(error instanceof Error ? error.message : 'Configuration report failed.'); process.exitCode = 1; });

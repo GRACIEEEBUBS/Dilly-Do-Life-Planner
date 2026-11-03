@@ -13,11 +13,11 @@ On 2026-10-26, after defining the paid features below, the user said: “just fo
 
 ## Paid boundary to restore only on request
 
-The owner specified a Pro price of “5.99 dollars.” Confirm the billing period and dollar currency before changing store prices; do not assume this is a monthly or yearly amount.
+The owner confirmed Pro should cost US$5.99 per month and launch on both iPhone and Android. This does not authorize ending the temporary free-access period.
 
-**Why:** The amount was stated explicitly, but its period and currency were not.
+**Why:** The owner selected Monthly and Both in the US$5.99 pricing form.
 
-**How to apply:** Use the confirmed store price through RevenueCat in checkout rather than hardcoding this amount in the app.
+**How to apply:** Configure the USD monthly price in the corresponding app stores and use store-provided localized prices through RevenueCat in checkout, rather than hardcoding the amount in the app. Do not invent an annual price.
 
 Free includes everyday planning, discovery, memories, goals, Long-term Projects, reminders, and free themes (including Sunrise Glow and Apricot). The user explicitly changed the Pro boundary on 2026-10-26: Important Projects, Morning Focus with routine checklists, and personalized Crazy Day planning are Pro-only, alongside the extra colour combinations. Pro is monthly or yearly. Keep existing saved data when access ends; never delete it as part of locking a feature. One developer account may receive Pro access at no charge after a server-side verified-email check. Never use a password or a device-supplied email to grant access.
 
