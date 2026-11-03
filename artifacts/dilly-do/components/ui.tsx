@@ -11,9 +11,8 @@ export function Screen({ children, scroll = true }: { children: ReactNode; scrol
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const Body = scroll ? ScrollView : View;
-  const bottomPadding = Platform.OS === 'web' ? 128 : 104 + insets.bottom;
+  const bottomPadding = Platform.OS === 'web' ? 32 : 104 + insets.bottom;
   return <View style={[styles.screen, { backgroundColor: colors.background }]}>
-    <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.seasonalMark, { backgroundColor: colors.secondary }]}><Ionicons name={colors.seasonalIcon as keyof typeof Ionicons.glyphMap} size={15} color={colors.primary} /></View>
     <Body style={[styles.screen, { backgroundColor: 'transparent' }]} contentContainerStyle={scroll ? [styles.content, { paddingBottom: bottomPadding }] : undefined} showsVerticalScrollIndicator={false}>{children}</Body>
   </View>;
 }
@@ -29,7 +28,7 @@ export function Card({ children, style, onPress }: { children: ReactNode; style?
 export function IconButton({ name, onPress, color, size = 22, disabled = false, accessibilityLabel }: { name: keyof typeof Ionicons.glyphMap; onPress: () => void; color?: string; size?: number; disabled?: boolean; accessibilityLabel?: string }) {
   const colors = useColors();
   const fallbackLabel = name.replace(/-outline$/, '').replace(/-/g, ' ');
-  return <BubbleButton onPress={onPress} hitSlop={10} disabled={disabled} accessibilityLabel={accessibilityLabel ?? fallbackLabel} accessibilityState={{ disabled }} style={styles.iconButton}><Ionicons name={name} size={size} color={color ?? colors.foreground} /></BubbleButton>;
+  return <BubbleButton onPress={onPress} disabled={disabled} accessibilityLabel={accessibilityLabel ?? fallbackLabel} accessibilityState={{ disabled }} style={styles.iconButton}><Ionicons name={name} size={size} color={color ?? colors.foreground} /></BubbleButton>;
 }
 export function BubbleButton({ children, onPress, style, hitSlop, disabled, accessibilityLabel, accessibilityState }: { children: ReactNode; onPress?: () => void; style?: StyleProp<ViewStyle>; hitSlop?: number; disabled?: boolean; accessibilityLabel?: string; accessibilityState?: AccessibilityState }) {
   const scale = useSharedValue(1);
@@ -57,11 +56,10 @@ export function Pill({ children, active = false }: { children: ReactNode; active
   return <View style={[styles.pill, { backgroundColor: active ? colors.accent : colors.secondary }]}><Text style={{ color: active ? colors.accentForeground : colors.secondaryForeground, fontSize: 12, fontWeight: '600' }}>{children}</Text></View>;
 }
 export const styles = StyleSheet.create({
-  screen: { flex: 1 }, content: { padding: 20, paddingBottom: 110 },
-  seasonalMark: { position: 'absolute', top: 12, right: 16, width: 29, height: 29, borderRadius: 15, alignItems: 'center', justifyContent: 'center', opacity: .72, zIndex: 2 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12, marginBottom: 22, paddingTop: 8 },
-  headerCopy: { flex: 1, minWidth: 0 },
-  eyebrow: { fontFamily: 'PlayfairDisplay_600SemiBold', fontSize: 12, letterSpacing: 1.4, fontWeight: '700', marginBottom: 6 }, title: { fontFamily: 'PlayfairDisplay_700Bold', fontSize: 32, lineHeight: 37, fontWeight: '700', letterSpacing: -.7 }, headerAction: { paddingBottom: 4 },
-  card: { borderRadius: 22, borderWidth: 1, padding: 17, marginBottom: 13, shadowColor: '#4b3535', shadowOpacity: .06, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 2 },
+  screen: { flex: 1, minHeight: 0, minWidth: 0 }, content: { padding: 20, paddingBottom: 110 },
+  header: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12, marginBottom: 22, paddingTop: 8 },
+  headerCopy: { flexGrow: 1, flexShrink: 1, flexBasis: 200, minWidth: 0 },
+  eyebrow: { fontFamily: 'PlayfairDisplay_600SemiBold', fontSize: 12, letterSpacing: 1.4, fontWeight: '700', marginBottom: 6 }, title: { fontFamily: 'PlayfairDisplay_700Bold', fontSize: 32, lineHeight: 37, fontWeight: '700', letterSpacing: -.7 }, headerAction: { minHeight: 44, flexShrink: 0, maxWidth: '100%', justifyContent: 'center', paddingBottom: 4 },
+  card: { minWidth: 0, borderRadius: 22, borderWidth: 1, padding: 17, marginBottom: 13, shadowColor: '#4b3535', shadowOpacity: .06, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 2 },
   row: { flexDirection: 'row', alignItems: 'center' }, iconButton: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }, pill: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 20, alignSelf: 'flex-start' }, field: { borderWidth: 1, borderRadius: 16, paddingHorizontal: 15, paddingVertical: 13, fontSize: 16, marginBottom: 12 },
 });

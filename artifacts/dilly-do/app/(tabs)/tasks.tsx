@@ -8,7 +8,7 @@ import { BubbleButton, Card, Field, Header, IconButton, Pill, Screen, VisualImag
 import { confirmAction } from '@/components/confirmAction';
 import { customItemIcon } from '@/data/customIcons';
 
-type Filter = 'all' | 'open' | 'completed';
+type Filter = 'open' | 'completed';
 
 const readableDate = (date: string) => {
   const parsed = new Date(`${date}T12:00:00`);
@@ -18,12 +18,12 @@ const readableDate = (date: string) => {
 export default function Tasks() {
   const colors = useColors();
   const { tasks, toggleTask, deleteTask, cancelTaskReminder } = useDillyDo();
-  const [filter, setFilter] = useState<Filter>('all');
+  const [filter, setFilter] = useState<Filter>('open');
   const [query, setQuery] = useState('');
   const openCount = tasks.filter(task => !task.completed).length;
   const completedCount = tasks.filter(task => task.completed).length;
   const visible = useMemo(() => tasks
-    .filter(task => filter === 'all' || (filter === 'open' ? !task.completed : task.completed))
+    .filter(task => filter === 'open' ? !task.completed : task.completed)
     .filter(task => `${task.title} ${task.category} ${task.notes ?? ''}`.toLowerCase().includes(query.toLowerCase()))
     .sort((a, b) => `${a.date} ${a.time ?? ''}`.localeCompare(`${b.date} ${b.time ?? ''}`)), [tasks, filter, query]);
   const openTasks = visible.filter(task => !task.completed);
@@ -37,12 +37,12 @@ export default function Tasks() {
     <Screen>
       <Header eyebrow="TASKS" title="Everything in one place." />
       <Card style={{ backgroundColor: colors.secondary, borderColor: colors.secondary }}>
-        <View style={styles.row}><View style={{ flex: 1 }}><Text style={[local.kicker, { color: colors.secondaryForeground }]}>YOUR PROGRESS</Text><Text style={[local.big, { color: colors.foreground }]}>{completedCount} completed</Text><Text style={{ color: colors.mutedForeground, marginTop: 4 }}>{openCount} still in motion · nothing disappears when it is done.</Text></View><View style={[local.progressRing, { borderColor: colors.primary }]}><Text style={{ color: colors.primary, fontWeight: '900' }}>{tasks.length ? Math.round(completedCount / tasks.length * 100) : 0}%</Text></View></View>
+        <View style={styles.row}><View style={{ flex: 1, minWidth: 0 }}><Text style={[local.kicker, { color: colors.secondaryForeground }]}>YOUR PROGRESS</Text><Text style={[local.big, { color: colors.foreground }]}>{completedCount} completed</Text><Text style={{ color: colors.mutedForeground, marginTop: 4 }}>{openCount} still in motion · finished items move to Completed.</Text></View><View style={[local.progressRing, { borderColor: colors.primary }]}><Text style={{ color: colors.primary, fontWeight: '900' }}>{tasks.length ? Math.round(completedCount / tasks.length * 100) : 0}%</Text></View></View>
       </Card>
       <BubbleButton onPress={() => router.push('/plan')} style={[local.planLink, { borderColor: colors.border }]}><Ionicons name="calendar-outline" size={18} color={colors.primary} /><Text style={{ color: colors.primary, fontWeight: '900', marginLeft: 8 }}>Open planner</Text></BubbleButton>
-      <Field value={query} onChangeText={setQuery} placeholder="Search all tasks" />
+      <Field value={query} onChangeText={setQuery} placeholder={filter === 'open' ? 'Search to-do tasks' : 'Search completed tasks'} />
       <View style={[local.filterBar, { backgroundColor: colors.secondary }]}>
-        {(['all', 'open', 'completed'] as Filter[]).map(item => <BubbleButton key={item} onPress={() => setFilter(item)} style={[local.filterButton, filter === item && { backgroundColor: colors.card }]}><Text style={{ color: filter === item ? colors.foreground : colors.secondaryForeground, fontWeight: '800' }}>{item === 'all' ? 'All' : item === 'open' ? 'To do' : 'Completed'}</Text></BubbleButton>)}
+        {(['open', 'completed'] as Filter[]).map(item => <BubbleButton key={item} onPress={() => setFilter(item)} style={[local.filterButton, filter === item && { backgroundColor: colors.card }]}><Text style={{ color: filter === item ? colors.foreground : colors.secondaryForeground, fontWeight: '800' }}>{item === 'open' ? 'To do' : 'Completed'}</Text></BubbleButton>)}
       </View>
 
       {visible.length === 0 ? <Card><Ionicons name="search-outline" size={24} color={colors.primary} /><Text style={[local.emptyTitle, { color: colors.foreground }]}>Nothing here yet.</Text><Text style={{ color: colors.mutedForeground, lineHeight: 20 }}>Try another search or open the planner to add something new.</Text><BubbleButton onPress={() => router.push('/plan')} style={[local.planButton, { backgroundColor: colors.primary }]}><Text style={{ color: colors.primaryForeground, fontWeight: '900' }}>Open planner</Text></BubbleButton></Card> : <>
@@ -60,7 +60,7 @@ function TaskSection({ title, count, tasks, colors, onToggle, onDelete }: { titl
 const local = StyleSheet.create({
   kicker: { fontFamily: 'PlayfairDisplay_600SemiBold', fontSize: 11, fontWeight: '900', letterSpacing: 1.2 },
   big: { fontFamily: 'PlayfairDisplay_700Bold', fontSize: 24, fontWeight: '900', marginTop: 5 },
-  progressRing: { height: 62, width: 62, borderRadius: 31, borderWidth: 5, alignItems: 'center', justifyContent: 'center' },
+  progressRing: { height: 62, width: 62, flexShrink: 0, marginLeft: 10, borderRadius: 31, borderWidth: 5, alignItems: 'center', justifyContent: 'center' },
   filterBar: { flexDirection: 'row', padding: 4, borderRadius: 17, marginBottom: 18 },
   filterButton: { flex: 1, paddingVertical: 10, borderRadius: 13, alignItems: 'center' },
   sectionHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 11 },

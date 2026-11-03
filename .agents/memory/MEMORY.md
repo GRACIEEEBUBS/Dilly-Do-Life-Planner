@@ -12,3 +12,4 @@
 - [iOS More tab overflow](ios-more-tab-overflow.md) — iOS native tabs turn excess tabs into a Create/Journal/More list; keep the Dilly Do hub directly on a visible tab.
 - [Plain backgrounds](plain-backgrounds.md) — patterns distracted from reading; keep all backgrounds plain and activity selection optional, not a first-run gate.
 - [Seasonal discovery restrictions](seasonal-discovery-rules.md) — searches and filters must never bypass seasonal hobby/activity locks.
+- [Completed task visibility](completed-task-visibility.md) — completed tasks leave active lists immediately; retain history and undo in Tasks → Completed.

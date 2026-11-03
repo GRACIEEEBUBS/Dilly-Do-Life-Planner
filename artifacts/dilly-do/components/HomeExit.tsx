@@ -4,6 +4,7 @@ import { usePathname, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useColors } from '@/hooks/useColors';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 export function HomeExit({ always = false, onBeforeExit, warnBeforeExit = false }: {
   always?: boolean;
@@ -43,16 +44,17 @@ export function HomeExit({ always = false, onBeforeExit, warnBeforeExit = false 
 
 // Native modals cover the route-level navigation, so they need their own exit.
 export function HomeModal({ children, onRequestClose, ...props }: Omit<ModalProps, 'onRequestClose'> & { onRequestClose?: () => void }) {
+  const insets = useSafeAreaInsets();
   return <Modal {...props} onRequestClose={onRequestClose}>
     <View style={local.fill}>
       <HomeExit always warnBeforeExit onBeforeExit={onRequestClose} />
-      <View style={local.fill}>{children}</View>
+      <KeyboardAvoidingView enabled={Platform.OS !== 'web'} behavior="padding" style={[local.fill, { paddingBottom: insets.bottom }]}>{children}</KeyboardAvoidingView>
     </View>
   </Modal>;
 }
 
 const local = StyleSheet.create({
-  fill: { flex: 1 },
-  bar: { paddingHorizontal: 20, paddingBottom: 8, borderBottomWidth: StyleSheet.hairlineWidth },
+  fill: { flex: 1, minHeight: 0 },
+  bar: { flexShrink: 0, paddingHorizontal: 20, paddingBottom: 8, borderBottomWidth: StyleSheet.hairlineWidth },
   button: { alignSelf: 'flex-start', minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, borderWidth: 1, borderRadius: 12 },
 });

@@ -51,13 +51,9 @@ function ClassicTabLayout() {
         tabBarLabelStyle: {
           fontFamily: 'PlayfairDisplay_600SemiBold',
         },
-        tabBarHideOnKeyboard: false,
+        tabBarHideOnKeyboard: true,
         tabBarStyle: {
-          position: 'absolute',
-          bottom: 0,
-          left: 0,
-          right: 0,
-          zIndex: 20,
+          position: 'relative',
           backgroundColor: isIOS ? 'transparent' : colors.background,
           borderTopWidth: isWeb ? 1 : 0,
           borderTopColor: colors.border,
